@@ -95,7 +95,6 @@ class DayViewModelUiStateTest {
             date,
             restingTrend = days.map { DayValue(it, if (it == date) 52f else null) },
             restingEstimated = days.map { it == date },
-            hrvTrend = days.map { DayValue(it, 40f) },
         )
         val s = DayViewModel.toUiState(data)
         val label = { d: LocalDate -> d.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()).take(2) }
@@ -103,7 +102,6 @@ class DayViewModelUiStateTest {
         assertEquals("Th", s.restingTrend.last().label)
         assertEquals(52, s.restingHeartRate)
         assertTrue(s.restingEstimated)
-        assertEquals(days.map { TrendPoint(label(it), 40f) }, s.hrvTrend)
     }
 
     @Test fun `the sleep's stages become spans, and only naps with stages get a breakdown`() {

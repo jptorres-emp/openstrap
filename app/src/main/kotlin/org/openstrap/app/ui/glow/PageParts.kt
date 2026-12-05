@@ -45,7 +45,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import org.openstrap.app.ui.theme.Ink
@@ -211,31 +210,6 @@ internal fun StatusDot(text: String, dot: Color, modifier: Modifier = Modifier, 
         if (dotAfter) Canvas(Modifier.size(6.dp)) { drawCircle(dot) }
     }
 }
-
-/**
- * A [PageField] for a whole number, or a [decimal] one: only digits (and a point) get in, at most five, and the
- * keyboard is the number pad. As wide as it's given. An empty [label] leaves the field unlabelled, for a pair like
- * hours and minutes.
- */
-@Composable
-internal fun PageNumberField(
-    value: String,
-    onChange: (String) -> Unit,
-    label: String,
-    unit: String,
-    error: Boolean,
-    modifier: Modifier = Modifier,
-    decimal: Boolean = false,
-) {
-    PageField(
-        value, { v -> onChange(v.filter { it.isDigit() || (decimal && (it == '.' || it == ',')) }.take(NUMBER_FIELD_LENGTH)) },
-        label.ifEmpty { null }, modifier.fillMaxWidth(), unit = unit, error = error,
-        keyboardOptions = KeyboardOptions(keyboardType = if (decimal) KeyboardType.Decimal else KeyboardType.Number),
-    )
-}
-
-/** The most characters a [PageNumberField] takes: a weight like 158.7, or five digits. */
-private const val NUMBER_FIELD_LENGTH = 5
 
 /**
  * One settings group (HaloRewardsSettingsRules board, B2): a grey [heading] above, the card of [rows] ([HaloCard] of rows), and

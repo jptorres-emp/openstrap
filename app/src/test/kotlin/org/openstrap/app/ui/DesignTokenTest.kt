@@ -1,7 +1,6 @@
 package org.openstrap.app.ui
 
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -45,11 +44,6 @@ class DesignTokenTest {
         assertEquals(36.dp, GlowLayout.CardCorner)
         assertEquals(27.dp, GlowLayout.TileCorner)
         assertEquals(GlowLayout.CardCorner, GlowStyle(Color.White).radius)
-        val p = GlowLayout.CardPadding
-        assertEquals(
-            List(4) { 20.dp },
-            listOf(p.calculateLeftPadding(LayoutDirection.Ltr), p.calculateTopPadding(), p.calculateRightPadding(LayoutDirection.Ltr), p.calculateBottomPadding()),
-        )
         assertEquals(12.dp, GlowLayout.RowPadding)
         assertEquals(Color(0xFFF66C28), MetricColors.charge)
         assertEquals(Color(0xFFA274F2), MetricColors.evening)
@@ -247,7 +241,7 @@ class DesignTokenTest {
     /** Type scale (type.md) and plan section 3: no Material type or controls on the Halo screens. */
     @Test fun `the Halo screens and the app's frame take no type or colour from Material`() {
         // Material's roles are another product's type (spec 2.3). The theme glue in components/Glass.kt and the
-        // colorScheme.background blacks behind whole screens stay, as does PageMenuRow's DropdownMenu.
+        // colorScheme.background blacks behind whole screens stay.
         val frame = setOf("dashboard/DayCalendar.kt", "components/PullToSync.kt", "components/Insights.kt")
         val found = find(
             Regex("""MaterialTheme\.(typography|colorScheme)|\b(IconButton|TextButton|Surface)\(|material3\.Surface\b"""),

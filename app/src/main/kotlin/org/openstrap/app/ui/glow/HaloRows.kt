@@ -1,37 +1,16 @@
 package org.openstrap.app.ui.glow
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.NonRestartableComposable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.DpOffset
-import androidx.compose.ui.unit.dp
-import org.openstrap.app.R
 import org.openstrap.app.ui.components.cardNumber
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.Greys
 import org.openstrap.app.ui.theme.IconSize
 import org.openstrap.app.ui.theme.Ink
 
@@ -151,60 +130,6 @@ fun ItemRow(
     trail = trailing ?: if (action != null && onAction != null) ({ RowTrail.Action(action, onAction) }) else null,
     onClick = onClick, divider = divider,
 )
-
-/**
- * A setting picked from a short list: the [title] and the chosen value on the right, then a down caret. A tap opens a
- * menu at the row's end with every option and a tick on the chosen one; picking one calls [onPick] and closes it.
- * [note] is a line under the row (shown only when something needs saying).
- */
-@Composable
-fun <T> PageMenuRow(
-    title: String,
-    options: List<T>,
-    selected: T?,
-    label: (T) -> String,
-    onPick: (T) -> Unit,
-    modifier: Modifier = Modifier,
-    divider: Boolean = true,
-    enabled: Boolean = true,
-    note: String? = null,
-    quiet: (T) -> Boolean = { false },
-) {
-    var open by remember { mutableStateOf(false) }
-    val changeLabel = stringResource(R.string.glow_page_change)
-    Column(modifier.fillMaxWidth()) {
-        Box(Modifier.fillMaxWidth()) {
-            HaloRow(
-                title, value = selected?.let(label),
-                valueInk = if (selected?.let(quiet) == true) Ink.Tertiary else Ink.Strong,
-                trail = { RowTrail.Down() },
-                onClick = { open = true }, role = Role.DropdownList, clickLabel = changeLabel,
-                divider = divider, enabled = enabled,
-            )
-            Box(Modifier.align(Alignment.BottomEnd).rowSides()) {
-                DropdownMenu(
-                    expanded = open, onDismissRequest = { open = false },
-                    offset = DpOffset(0.dp, 4.dp), shape = Corner.Inner, containerColor = Greys.Control,
-                    tonalElevation = 0.dp, shadowElevation = 12.dp, border = BorderStroke(1.dp, Ink.Edge),
-                ) {
-                    options.forEach { o ->
-                        val on = o == selected
-                        DropdownMenuItem(
-                            text = { Text(label(o), style = GlowType.body, color = if (on) Color.White else Ink.Strong) },
-                            onClick = { open = false; if (!on) onPick(o) },
-                            trailingIcon = if (on) ({ RowTrail.Check() }) else null,
-                            modifier = Modifier.widthIn(min = 180.dp).semantics { this.selected = on },
-                        )
-                    }
-                }
-            }
-        }
-        if (note != null) Text(
-            note, color = GlowType.noteInk, style = GlowType.secondary,
-            modifier = Modifier.rowSides().padding(bottom = RowSpec.Pad),
-        )
-    }
-}
 
 /**
  * A metric as a row of a list or a detail's related list: the metric's [icon] on a tile in its ink [color] (or in

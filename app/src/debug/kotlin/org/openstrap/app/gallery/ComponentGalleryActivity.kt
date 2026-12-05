@@ -34,13 +34,10 @@ import org.openstrap.app.ui.glow.DotMatrixText
 import org.openstrap.app.ui.glow.draw.DotSize
 import org.openstrap.app.ui.glow.Rim
 import org.openstrap.app.ui.glow.GlowGrid
-import org.openstrap.app.ui.glow.GlowGridRow
 import org.openstrap.app.ui.glow.draw.GlowMood
 import org.openstrap.app.ui.glow.draw.GlowMotion
 import org.openstrap.app.ui.glow.draw.GlowStyle
 import org.openstrap.app.ui.glow.GlowType
-import org.openstrap.app.ui.glow.GridCard
-import org.openstrap.app.ui.glow.packGrid
 import org.openstrap.app.ui.glow.draw.LightAngle
 import org.openstrap.app.ui.glow.ListPanel
 import org.openstrap.app.ui.glow.MetricRow
@@ -194,31 +191,6 @@ private fun Gallery(liveOnly: Boolean, picturesOnly: Boolean = false) {
             MetricRow("Breathing rate", MetricColors.sleepLight, null, "After your first night")
         }
 
-        Heading("Grid rows")
-        GlowGridColumn(
-            listOf(
-                GridCard(CardSize.Large) { m -> HaloCard(
-                    m, tone = CardTone.lit(glow(MetricColors.readiness, LightAngle.LowerLeft)),
-                ) { GlowText("Large", "78", "The hero of the moment") } },
-                GridCard(CardSize.Small) { m -> HaloCard(m) { CardText("Small", "52", "Usual") } },
-                GridCard(CardSize.Small) { m -> HaloCard(m) { CardText("Small", "41", "Below your normal") } },
-                GridCard(CardSize.Tall) { m -> HaloCard(
-                    m, tone = CardTone.lit(Charge.copy(lightLevel = 0.55f, second = true)),
-                ) { GlowText("Tall", "55", "Charge") } },
-                GridCard(CardSize.Small) { m -> HaloCard(m) { CardText("Small", "97%", "Usual") } },
-                GridCard(CardSize.Small) { m -> HaloCard(m) { CardText("Small", "28", "Usual") } },
-                GridCard(CardSize.Wide) { m -> HaloCard(m) { CardText("Wide", "7:40", "Last night") } },
-                GridCard(CardSize.Strip) { m -> HaloCard(m) { StripText("Strip", "Start a workout") } },
-                GridCard(CardSize.Small) { m -> HaloCard(m) { CardText("A lone small, now wide", "38", "Habit Age") } },
-                GridCard(CardSize.List) { m ->
-                    ListPanel(m, title = "List") {
-                        MetricRow("Time to recover", MetricColors.load, "14", "Hours")
-                        MetricRow("Energy", MetricColors.temperature, "2,140", "Calories so far")
-                    }
-                },
-            ),
-        )
-
         GlowMood.entries.forEach { mood ->
             Heading("Mood: ${mood.name}")
             CompositionLocalProvider(LocalGlowMood provides mood) {
@@ -315,15 +287,6 @@ private fun Label(text: String) {
     )
 }
 
-/** Packs [cards] with [packGrid] and lays the rows out one under the other, [GlowGrid.Gap] apart. */
-// The gallery builds its card lists once and never changes them in place.
-@Composable
-private fun GlowGridColumn(cards: List<GridCard>, modifier: Modifier = Modifier) {
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(GlowGrid.Gap)) {
-        packGrid(cards.map { it.size to it }).forEach { GlowGridRow(it) }
-    }
-}
-
 @Composable
 private fun Heading(text: String) {
     Text(text, color = Color.White, fontSize = 20.sp, modifier = Modifier.padding(top = 20.dp, bottom = 4.dp))
@@ -365,12 +328,4 @@ private fun ColumnScope.CardText(title: String, value: String, status: String, v
 @Composable
 private fun GlowText(title: String, value: String, status: String) {
     Column(Modifier.fillMaxSize()) { CardText(title, value, status) }
-}
-
-@Composable
-private fun ColumnScope.StripText(title: String, action: String) {
-    Row(Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, color = Color.White, style = GlowType.cardTitle, modifier = Modifier.weight(1f))
-        Text(action, color = Ink.Secondary, style = GlowType.secondary)
-    }
 }

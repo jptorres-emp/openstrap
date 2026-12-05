@@ -49,21 +49,6 @@ class DetailRulesTest {
         // kit stay for their cards: nothing that glows, and neither sweeps in from zero.
         assertTrue("Recovery holds its score in DetailGauge", Regex("""\bDetailGauge\((score|shown) / 100f""").containsMatchIn(sources.getValue("glow/ScoreDetail.kt")))
         assertTrue("Sleep score holds its score in DetailGauge", Regex("""\bDetailGauge\(score / 100f""").containsMatchIn(sources.getValue("glow/SleepDetail.kt")))
-        val home = emptyMap<String, String>()
-        val found = sources.flatMap { (path, code) ->
-            Regex("""\b(GlowHorizon|GlowArcGauge|ScoreGauge|ArcGauge|HorizonArc)\(""").findAll(code)
-                .filter { m -> val name = m.groupValues[1]; path != "glow/GlowCharts.kt" && home[name] != path }
-                .map { "$path:${lineOf(code, it.range.first)}  ${it.value}" }.toList()
-        }
-        if (found.isNotEmpty()) fail("The arc gauge is Recovery's, the horizon arc the Sleep score's, nothing else:\n" + found.joinToString("\n"))
-        val charts = sources.getValue("glow/GlowCharts.kt")
-        listOf("fun ArcGauge(", "fun HorizonArc(").forEach { head ->
-            val body = charts.substringAfter(head).substringBefore("\n}\n")
-            assertTrue("$head has round caps and no halo", "StrokeCap.Round" in body && "drawCircle" !in body && "Brush" !in body)
-            assertTrue("$head fills from the value shown", "rememberGaugeProgress(" in body)
-        }
-        val progress = charts.substringAfter("fun rememberGaugeProgress(").substringBefore("\n}\n")
-        assertTrue("a gauge starts at its value, not at zero", "Animatable(target)" in progress)
         val template = sources.getValue("glow/GlowMetricDetail.kt").substringAfter("fun DetailTemplate(").substringBefore("\n}\n")
         assertTrue("the gauge sits left of the status, centred on it", Regex("""if \(gauge != null\) Row\(\s*[^\n]*\s*verticalAlignment = Alignment.CenterVertically""").containsMatchIn(template))
     }

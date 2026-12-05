@@ -19,8 +19,8 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.openstrap.app.presentation.StageSpan
-import org.openstrap.app.ui.glow.Rim
 import org.openstrap.app.ui.glow.draw.ChartInk
+import org.openstrap.app.ui.glow.draw.Rim
 import org.openstrap.app.ui.glow.draw.stageColor
 import org.openstrap.app.ui.glow.drawZoneLine
 import java.time.LocalTime
@@ -33,33 +33,13 @@ import org.openstrap.app.ui.theme.Ink
 /*
  * The line-like pictures (spec 2.7): Heart rate's day line through your resting band, Stress's day strip, Skin
  * temperature's dial, Sleep regularity's bed and wake bars and the day with the naps on it. Each draws in its metric's
- * ink to fill its modifier, solid, never dotted or dashed and with no digits (but the dial's reading), and each but the
- * naps has a rim function saying where on the card the off part sits (spec 2.5). The geometry is in plain functions so it
- * is tested without a screen.
+ * ink to fill its modifier, solid, never dotted or dashed and with no digits (but the dial's reading). The geometry is
+ * in plain functions so it is tested without a screen.
  */
 
 /* ------------------------------------------------------------------------------------------------ */
 /* Where a picture sits on its card                                                                  */
 /* ------------------------------------------------------------------------------------------------ */
-
-/** A Small's picture area starts 20 dp in from either side of its 176 dp. */
-internal const val SMALL_INSET_X = 20f / 176f
-
-/** A Wide's picture area starts 20 dp in from either side of a 364 dp card. */
-internal const val WIDE_INSET_X = 20f / 364f
-
-/** The picture's band down the card: under the title row, over the number. */
-internal const val PICTURE_TOP_Y = 0.33f
-internal const val PICTURE_BOTTOM_Y = 0.62f
-
-/** Where [f], a fraction across the picture, lands across the card at [size]. */
-internal fun lineCardX(f: Float, size: PictureSize): Float {
-    val inset = if (size == PictureSize.Small) SMALL_INSET_X else WIDE_INSET_X
-    return inset + f.coerceIn(0f, 1f) * (1f - 2 * inset)
-}
-
-/** Where [f], a fraction down the picture, lands down the card. */
-internal fun lineCardY(f: Float): Float = PICTURE_TOP_Y + f.coerceIn(0f, 1f) * (PICTURE_BOTTOM_Y - PICTURE_TOP_Y)
 
 /** The least room a picture takes when its modifier gives it none. */
 private fun Modifier.pictureArea(size: PictureSize): Modifier =
@@ -140,15 +120,6 @@ fun DayLine(
     }
 }
 
-/**
- * Where Heart rate's card lights when off (spec 2.5): at the line's end, over the top of the card when [high] and the
- * foot when low. [values] and [slots] as given to [DayLine]. Null with no reading.
- */
-fun dayLineRim(values: List<Float?>, high: Boolean, size: PictureSize, slots: Int = values.size): Rim? {
-    val last = lastReading(values) ?: return null
-    return Rim(lineCardX(slotX(last, slots), size), if (high) 0f else 1f, reachX = 0.7f, reachY = 0.85f)
-}
-
 /* ------------------------------------------------------------------------------------------------ */
 /* Stress: the day as one strip, calm to high                                                         */
 /* ------------------------------------------------------------------------------------------------ */
@@ -186,12 +157,6 @@ fun DayStrip(levels: List<Float?>, ink: Color, size: PictureSize, modifier: Modi
             }
         }
     }
-}
-
-/** Where Stress's card lights when its latest reading is High (spec 2.5): at the strip's end, the latest stretch. Null with none. */
-fun dayStripRim(levels: List<Float?>, size: PictureSize, slots: Int = levels.size): Rim? {
-    val last = stripStretches(levels, slots).lastOrNull() ?: return null
-    return Rim(lineCardX(last.x1, size), lineCardY(0.5f), reachX = 0.6f, reachY = 1.1f)
 }
 
 /* ------------------------------------------------------------------------------------------------ */
@@ -298,13 +263,6 @@ private val DialCool = org.openstrap.app.ui.theme.MetricColors.temperatureCool.c
 private val DialWarm = org.openstrap.app.ui.theme.MetricColors.temperatureWarm.copy(alpha = 0.55f)
 private val DialMarker = Ink.Strong
 
-/** The share of the dial's radius left clear of the needle, which starts 55% of the way out. */
-private const val DIAL_CLEAR_SHARE = 0.55f
-
-/** Whether a [width] by [height] text, centred on the foot of a dial of [radius], stays inside the needle's reach. */
-internal fun dialReadingFits(width: Float, height: Float, radius: Float): Boolean =
-    kotlin.math.hypot(width / 2, height) <= radius * DIAL_CLEAR_SHARE
-
 /** Where a Wide's dial sits across the card: in a square-ish box at the right, after the number. */
 const val WIDE_DIAL_CENTER_X = 0.78f
 
@@ -398,21 +356,6 @@ fun BedWakeBars(
             )
         }
     }
-}
-
-/**
- * Where Sleep regularity's card lights when off (spec 2.5): next to the off nights, across at their middle, at the foot
- * when they went to bed late and the top when early. Null when no night is off.
- */
-fun bedWakeRim(nights: List<BedWake?>, usual: BedWake?, size: PictureSize, band: Int = USUAL_BAND_MINUTES): Rim? {
-    if (usual == null) return null
-    val off = offNights(nights, usual, band)
-    val idx = off.indices.filter { off[it] }
-    if (idx.isEmpty()) return null
-    val x = idx.map { nightX(it, nights.size) }.average().toFloat()
-    val ub = sinceNoon(usual).first
-    val late = idx.sumOf { sinceNoon(nights[it]!!).first - ub } >= 0
-    return Rim(lineCardX(x, size), if (late) 1f else 0f, reachX = 0.5f, reachY = 0.8f)
 }
 
 /* ------------------------------------------------------------------------------------------------ */

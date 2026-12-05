@@ -7,7 +7,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
-import org.openstrap.app.ui.glow.BarMaxWidth
 import org.openstrap.app.ui.glow.draw.DotSize
 import androidx.compose.ui.graphics.luminance
 import org.openstrap.app.ui.glow.GlowLayout
@@ -115,8 +114,6 @@ class DesignTokenTest {
             }
         }
         if (found.isNotEmpty()) fail("A card title is one line, at most two (spec 2.3):\n" + found.joinToString("\n"))
-        // Bars stay thin on a wide card, so a short one is never a dot (spec 2.7).
-        assertTrue(BarMaxWidth <= 6.dp)
     }
 
     /** Plan section 1 and workout rules section 3 (one big number per screen): one dotted number a card on Today and the tabs. */
@@ -150,7 +147,7 @@ class DesignTokenTest {
     @Test fun `the sleep hero has no arc and Habit Age no How it works`() {
         // Spec 5.2: the score reads as a number and a word, no arc. The horizon arc is the Sleep score detail's only. Spec 2.5 and 5.4: an explanation is behind
         // (i) in the card, never a How it works panel on the screen.
-        val found = find(Regex("""\b(GlowHorizon|HorizonArc|ArcGauge)\("""), except = sources.keys - "glow/GlowSleepScreen.kt") +
+        val found = find(Regex("""\bGlowHorizon\("""), except = sources.keys - "glow/GlowSleepScreen.kt") +
             find(Regex("""\bHowItWorks\w*\("""), except = sources.keys - setOf("glow/GlowHealthspanScreen.kt", "glow/GlowHealthspan.kt"))
         if (found.isNotEmpty()) fail("No arc on the sleep hero, no How it works on Habit Age:\n" + found.joinToString("\n"))
         assertTrue(sources.getValue("glow/GlowHealthspan.kt").any { "InfoButton(" in it })

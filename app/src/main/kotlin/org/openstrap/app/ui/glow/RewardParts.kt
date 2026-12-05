@@ -39,10 +39,10 @@ internal fun RewardsView.face(b: Rewards.Badge): String =
 /** [items] as a grid of three, 16 apart (rules A3), each cell given its column's width. */
 // The items arrive whole with each reading and never change in place.
 @Composable
-internal fun <T> TokenGrid(items: List<T>, cell: @Composable (T, Modifier) -> Unit) {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(GRID_GAP)) {
+internal fun <T> TokenGrid(items: List<T>, modifier: Modifier = Modifier, cell: @Composable (T, Modifier) -> Unit) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.S16)) {
         items.chunked(GRID_COLUMNS).forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GRID_GAP)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.S16)) {
                 row.forEach { cell(it, Modifier.weight(1f)) }
                 repeat(GRID_COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
             }
@@ -75,5 +75,4 @@ internal fun DayPills(days: List<Pair<String, Boolean>>, today: Int?, modifier: 
 }
 
 private const val GRID_COLUMNS = 3
-private val GRID_GAP = 16.dp
 private val PILL_HEIGHT = 44.dp

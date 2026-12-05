@@ -80,7 +80,6 @@ data class DayUiState(
     /** True when [restingHeartRate] is our own estimate rather than the strap's value. */
     val restingEstimated: Boolean = false,
     val restingTrend: List<TrendPoint> = emptyList(),
-    val hrvTrend: List<TrendPoint> = emptyList(),
     /** The main sleep, carrying the strap's own score and stage totals when it reported them. */
     val sleep: SleepSession? = null,
     /** The strap's score for the night before, to show which way sleep moved. */
@@ -111,8 +110,6 @@ data class DayUiState(
     val baselines: Baselines = Baselines(),
     /** Blood oxygen measured during the night's sleep (type 38), separate from daytime [spo2]. */
     val sleepSpo2: List<ChartPoint> = emptyList(),
-    /** HRV as SDNN (type 78). On a real strap these come every hour or two through the day, not once a night. */
-    val hrvSdnn: List<ChartPoint> = emptyList(),
     /** The strap's sleep-apnea summary for the night; units unverified, see [OsaResultRow]. */
     val osaResult: OsaResultRow? = null,
     /** Oxygen-drop events during the night. */
@@ -121,8 +118,6 @@ data class DayUiState(
     val dailyMaxHeartRate: Int? = null,
     /** Distance walked from the extended activity record (cm per minute, about 75 cm a step); null without data. */
     val distanceMeters: Int? = null,
-    /** Calories from the extended activity record; looks like active kcal per minute, not yet verified. */
-    val activeCalories: Int? = null,
     /** Alerts the strap pushed during the day. */
     val alerts: List<HealthAlertRow> = emptyList(),
     /** The [SLEEP_NIGHTS] nights ending on this day, oldest first; nights without sleep have no session. */
@@ -527,7 +522,6 @@ class DayViewModel(
                 restingHeartRate = data.restingTrend.lastOrNull()?.value?.toInt(),
                 restingEstimated = data.restingEstimated.lastOrNull() ?: false,
                 restingTrend = data.restingTrend.trend(),
-                hrvTrend = data.hrvTrend.trend(),
                 sleep = sleep.main,
                 previousSleepScore = sleep.previousScore,
                 naps = sleep.naps,
@@ -546,14 +540,9 @@ class DayViewModel(
                 skinTemperature = data.skin.map { ChartPoint(it.timestamp, it.celsius) },
                 breathRate = data.breath.map { ChartPoint(it.timestamp, it.perMinute.toFloat()) },
                 pai = data.pai,
-                baselines = data.baselines,
                 sleepSpo2 = data.sleepSpo2.map { ChartPoint(it.timestamp, it.percent.toFloat()) },
-                hrvSdnn = data.hrvSdnn.map { ChartPoint(it.timestamp, it.milliseconds) },
-                osaResult = data.osaResult,
-                osaEvents = data.osaEvents,
                 dailyMaxHeartRate = data.dailyMaxHeartRate,
                 distanceMeters = data.distanceMeters,
-                activeCalories = data.activeCalories,
                 alerts = data.alerts,
                 nights = data.nights,
                 sleepHeartRate = Summaries.bucketAverage(nightSeries).map {

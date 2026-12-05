@@ -35,7 +35,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import java.time.Instant
 import java.time.LocalDate
@@ -73,10 +72,8 @@ import org.openstrap.app.presentation.topSports
 import org.openstrap.app.presentation.LoadBands
 import org.openstrap.app.data.History
 import org.openstrap.app.ui.components.scrub
-import org.openstrap.app.ui.components.cardNumber
 import org.openstrap.app.ui.dashboard.GoalFacts
 import org.openstrap.app.ui.dashboard.GoalMetric
-import org.openstrap.app.ui.dashboard.NewsTag
 import org.openstrap.app.ui.dashboard.OffStatus
 import org.openstrap.app.ui.dashboard.OffWords
 import org.openstrap.app.ui.dashboard.goalTag
@@ -301,7 +298,7 @@ private fun StepsGlow(state: DayUiState, usual: List<Float>?, history: ActivityH
             val (count, label) = if (h != null && picked != null) Math.round(picked) to ActivityCopy.hourLabel(h)
             else state.steps to ActivityCopy.activityLine(state.steps, goal, pace, isToday)
             Column(verticalArrangement = Arrangement.spacedBy(Space.S8)) {
-                TaggedNumber(Units.count(count, Units.DOT_LOCALE), null, goalTag.takeIf { h == null || picked == null }, dot = DotSize.Second)
+                CardNumber(Units.count(count, Units.DOT_LOCALE), null, goalTag.takeIf { h == null || picked == null }, dot = DotSize.Second)
                 Text(
                     label,
                     color = Ink.Secondary, style = GlowType.secondary, maxLines = 2,
@@ -370,12 +367,12 @@ private fun DayLoadCard(r: RecoveryResult?, onClick: () -> Unit) {
             Spacer(Modifier.height(GlowLayout.TitleGap))
             LevelFill(load, band, MetricColors.load, PictureSize.Wide, Modifier.fillMaxWidth().height(LevelFillHeight))
         }
-        TaggedNumber(
+        CardNumber(
             load?.roundToInt()?.toString(),
             stringResource(if (past) R.string.glow_activity_load_that_day else R.string.glow_activity_load_today), tag,
             Modifier.padding(top = Space.S12),
         )
-        StatusLine(if (r == null) NO_READING else band?.let(ActivityCopy::usualBandLabel) ?: TabCopy.loadUsual(usual))
+        CardStatus(if (r == null) NO_READING else band?.let(ActivityCopy::usualBandLabel) ?: TabCopy.loadUsual(usual), Space.S8, 2)
     }
 }
 
@@ -411,14 +408,15 @@ private fun HeartRateCard(state: DayUiState, live: Int?, resting: History.Normal
                     .scrub(values) { x -> picked = x?.let { nearestReading(values, it, width.toFloat(), pad) } },
             )
         }
-        TaggedNumber(
+        CardNumber(
             now?.toString(), stringResource(R.string.glow_unit_bpm), null, Modifier.padding(top = Space.S12),
         )
         val at = scrubbed?.second ?: state.heartRate.lastOrNull()?.x
         // A held point is the average of a 10-minute stretch, not one reading.
-        StatusLine(
+        CardStatus(
             if (scrubbed != null) stringResource(R.string.core_today_heart_average_from, step / SECONDS_PER_MINUTE, clock(scrubbed.second))
             else TodayCopy.heartAt(live != null, at?.let(::clock)),
+            Space.S8, 2,
         )
     }
 }
@@ -453,8 +451,8 @@ private fun PictureSmall(
         } else {
             Spacer(Modifier.weight(1f))
         }
-        TaggedNumber(value, unit, null, Modifier.padding(top = Space.S8))
-        StatusLine(status)
+        CardNumber(value, unit, null, Modifier.padding(top = Space.S8))
+        CardStatus(status, Space.S8, 2)
     }
 }
 
@@ -473,32 +471,6 @@ internal fun heartPointsWeek(
 }
 
 /* ---------------------------------------------- Numbers --------------------------------------------- */
-
-/**
- * A card's number in dots with its [unit] and news [tag] after it ([NumberWithTag]), or the waiting dash. The number
- * stays white, whatever the tag says (spec 2.2).
- */
-@Composable
-private fun TaggedNumber(value: String?, unit: String?, tag: NewsTag?, modifier: Modifier = Modifier, dot: DotSize = DotSize.Edge) {
-    NumberWithTag(tag.takeIf { value != null }, modifier) {
-        Row(verticalAlignment = Alignment.Bottom) {
-            if (value != null) HaloBigNumber(value, cardNumberSize(dot), Modifier.cardNumber(value))
-            else WaitingDash(Modifier.padding(vertical = Space.S8), onTile = true)
-            if (unit != null && value != null) {
-                Text(unit, color = Ink.Secondary, style = GlowType.secondary, modifier = Modifier.padding(start = Space.S8))
-            }
-        }
-    }
-}
-
-/** A card's status line, in Secondary. */
-@Composable
-private fun StatusLine(text: String) {
-    Text(
-        text, color = Ink.Secondary, style = GlowType.secondary,
-        modifier = Modifier.padding(top = Space.S8), maxLines = 2, overflow = TextOverflow.Ellipsis,
-    )
-}
 
 /* ------------------------------------------------ Facts --------------------------------------------- */
 

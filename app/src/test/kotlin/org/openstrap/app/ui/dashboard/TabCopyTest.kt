@@ -284,4 +284,12 @@ class TabCopyTest {
         assertEquals(listOf("Poor", "Fair", "Good", "Great"), listOf(59, 60, 80, 90).map(TabCopy::sleepScoreWord))
         assertEquals(listOf("Holding back", "Holding back a little", "Your normal", "Helping"), listOf(10, Recovery.FAIR_FROM, 70, 85).map(TabCopy::contributorWord))
     }
+
+    @Test fun `charge rows carry their amount and direction as fields`() {
+        val rows = TabCopy.chargeRows(32.7f, 12.2f, 0f, 0.4f)
+        assertEquals(listOf(32, 12, 0, 0), rows.map { it.amount })
+        assertEquals(listOf(true, false, false, false), rows.map { it.up })
+        // Nothing recharged has no plus.
+        assertEquals(false, TabCopy.chargeRows(0.2f, 1f, 1f, 1f).first().up)
+    }
 }

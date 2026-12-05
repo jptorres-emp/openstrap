@@ -1,5 +1,6 @@
 package org.openstrap.app.widget
 
+import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.R
 import org.openstrap.app.data.Recovery
 import org.openstrap.app.data.RecoveryResult
@@ -9,7 +10,6 @@ import org.openstrap.app.presentation.Metric
 import org.openstrap.app.presentation.TabCopy
 import org.openstrap.app.presentation.TodayCopy
 import java.time.LocalDate
-import java.time.format.TextStyle
 import java.util.Locale
 
 /**
@@ -128,7 +128,7 @@ data class RecoveryWidgetModel(
 
         private fun scored(d: RecoveryDay, note: String, locale: Locale, strings: Strings): RecoveryWidgetModel {
             val week = d.week.takeIf { w -> w.count { it.second != null } >= 2 }.orEmpty().mapIndexed { i, (day, score) ->
-                RecoveryWeekDay(day.dayOfWeek.getDisplayName(TextStyle.NARROW, locale), score, i == d.week.lastIndex)
+                RecoveryWeekDay(DayWords.weekdayNarrow(day, locale), score, i == d.week.lastIndex)
             }
             return RecoveryWidgetModel(
                 date = d.date,

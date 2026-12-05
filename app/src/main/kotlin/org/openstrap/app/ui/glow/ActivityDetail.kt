@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.app.presentation.DayClock
 import org.openstrap.app.ui.theme.Space
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
@@ -777,7 +778,7 @@ private fun HourlyKcal(e: org.openstrap.app.data.EnergyExpenditure.Day, color: C
         HaloTitle(stringResource(R.string.glow_activity_by_the_hour), variant = TitleVariant.OutOfCard, note = CaloriesCopy.peak(h.total))
         val colors = listOf(color, WalkingKcal, EverydayKcal)
         StackedBars(
-            stacks, { _, k -> colors[k] }, goal = null, labels = listOf("00", "06", "12", "18", "24"), spread = true,
+            stacks, { _, k -> colors[k] }, goal = null, labels = DayClock.HOUR_LABELS, spread = true,
             Modifier.padding(top = Space.S16), height = 140.dp, onPick = onPick,
         )
         Legend(
@@ -889,6 +890,9 @@ private fun StackedBars(
 
 /* ---------------------------------------------- Distance -------------------------------------------- */
 
+/** The day's distance in metres: [ours] from your steps and height, or the strap's own figure ([strapMeters]) without it. */
+internal fun dayDistance(ours: Float?, strapMeters: Int?): Float? = ours ?: strapMeters?.toFloat()
+
 /** Distance: the day's kilometres from your steps and height, or the strap's own figure. */
 @Composable
 private fun DistanceDetail(ctx: ActivityDetailContext) {
@@ -896,7 +900,7 @@ private fun DistanceDetail(ctx: ActivityDetailContext) {
     var info by rememberSaveable { mutableStateOf(false) }
     // TODO(step 6): Week and longer need each day's distance, which the engine works out only for the day shown.
     val ours = ctx.r?.activity?.distanceMeters
-    val meters = ours ?: ctx.state.distanceMeters?.toFloat()
+    val meters = dayDistance(ours, ctx.state.distanceMeters)
     val km = meters?.let { Units.major(it, Units.Precision.Day, Units.DOT_LOCALE) }
     val headline = if (km != null) DetailHeadline(km, ActivityCopy.distanceSource(ours != null), null)
     else DetailHeadline.none(stringResource(R.string.glow_no_reading_yet), DetailCopy.noValue(Metric.Steps, Range.Day, ctx.isToday))

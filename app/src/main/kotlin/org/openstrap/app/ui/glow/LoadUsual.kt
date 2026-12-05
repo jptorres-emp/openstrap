@@ -90,8 +90,9 @@ internal fun WorkoutLoadCard(a: WorkoutAnalysis, usual: Float?, drop: String? = 
             )
         }
         if (load != null) {
-            val recover = SummaryCopy.recoverSpan(a.recoveryMinutes)
-            val (number, unit) = recover?.split(" ", limit = 2)?.let { it[0] to it.getOrNull(1) } ?: (null to null)
+            val recover = SummaryCopy.recoverFigure(a.recoveryMinutes)
+            val number = recover?.number?.toString()
+            val unit = recover?.unit
             HaloFigures(
                 listOfNotNull(
                     "$load" to (range?.let { stringResource(R.string.glow_summary_load_usual, it.words()) }

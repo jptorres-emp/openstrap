@@ -122,4 +122,14 @@ class SummaryCopyTest {
         listOfNotNull(SummaryCopy.targetLine("k:400", 2290, 431), SummaryCopy.targetLine("k:300", null, 212))
             .forEach { l -> listOf("·", ";", "—").forEach { b -> assertFalse("$l has $b", l.contains(b)) } }
     }
+
+    @Test
+    fun recoverFigureSplitsTheSpanIntoNumberAndUnit() {
+        assertEquals(RecoverFigure("40 min", 40, "min"), SummaryCopy.recoverFigure(40))
+        assertEquals(RecoverFigure("14 h", 14, "h"), SummaryCopy.recoverFigure(14 * 60))
+        assertEquals("2 h", SummaryCopy.recoverFigure(90)?.text)
+        assertNull(SummaryCopy.recoverFigure(0))
+        assertNull(SummaryCopy.recoverFigure(null))
+        assertEquals(SummaryCopy.recoverFigure(500)?.text, SummaryCopy.recoverSpan(500))
+    }
 }

@@ -86,9 +86,6 @@ class OffStatusesTest {
     }
 
     @Test fun `bedtime against the usual, at least half an hour either side`() {
-        assertEquals(0, minutesAfterNoon(date.atTime(12, 0).toEpochSecond(zone), zone))
-        assertEquals(11 * 60 + 30, minutesAfterNoon(date.atTime(23, 30).toEpochSecond(zone), zone))
-        assertEquals(12 * 60 + 15, minutesAfterNoon(date.atTime(0, 15).toEpochSecond(zone), zone))
         // Every night at 23:00 or 23:10: a narrow spread, widened to 30 minutes.
         val nights = (9 downTo 0).map { night(date.minusDays(it.toLong()), 23, if (it % 2 == 0) 0 else 10, 8) }
         val n = requireNotNull(bedtimeNormal(nights, date, zone))

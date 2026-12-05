@@ -86,6 +86,10 @@ object DayWords {
     fun weekdayShort(date: LocalDate, locale: Locale = Locale.getDefault()): String =
         date.dayOfWeek.getDisplayName(TextStyle.SHORT, locale)
 
+    /** A weekday's narrow name, a letter or so, for a week's strip of rings or bars: "T". */
+    fun weekdayNarrow(date: LocalDate, locale: Locale = Locale.getDefault()): String =
+        date.dayOfWeek.getDisplayName(TextStyle.NARROW, locale)
+
     /** The weekday in full with the day and month, for a date further out: "Sunday 22 Nov". */
     fun weekdayDayMonth(date: LocalDate, locale: Locale = Locale.getDefault()): String =
         date.format(Formatters.of("EEEE d MMM", locale))

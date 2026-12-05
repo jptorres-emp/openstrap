@@ -1,21 +1,6 @@
 package org.openstrap.app.ui.dashboard
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import org.openstrap.app.R
 import org.openstrap.app.data.History
 import org.openstrap.app.data.SleepHistory
@@ -23,14 +8,11 @@ import org.openstrap.app.data.SleepRegularity
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.app.presentation.Units
-import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.MetricColors
 import java.time.Instant
 import java.time.LocalTime
 import org.openstrap.app.ui.glow.pictures.BedWake
 import java.time.ZoneId
-import java.time.format.TextStyle as DayStyle
-import java.util.Locale
 import kotlin.math.roundToInt
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
 import org.openstrap.app.presentation.DetailCopy
@@ -167,70 +149,6 @@ internal fun napDaySpan(date: java.time.LocalDate, naps: List<org.openstrap.app.
     val start = minOf(from, naps.minOfOrNull { Math.floorDiv(it.start, hour) * hour } ?: from)
     val end = maxOf(to, naps.maxOfOrNull { Math.floorDiv(it.end + hour - 1, hour) * hour } ?: to)
     return start..end
-}
-
-/**
- * Bed and wake bars (chart kit): one bar per night on a clock running down the chart (evening at the top, morning at
- * the bottom), from falling asleep to waking, the [selected] night (the last, without one) in white. Your usual
- * bedtime and wake time are dim bands across, so nights that drift stand out. With [onNight], tapping a night picks it.
- */
-@Composable
-internal fun SleepWindows(
-    week: List<SleepNight>, usual: SleepHistory.UsualTimes?, zone: ZoneId,
-    selected: java.time.LocalDate? = null, onNight: ((java.time.LocalDate) -> Unit)? = null, height: androidx.compose.ui.unit.Dp = 110.dp,
-) {
-    val measurer = rememberTextMeasurer()
-    val axis = TextStyle(color = Ink.Tertiary, fontSize = 10.sp)
-    val today = axis.copy(color = Color.White)
-
-    // Minutes since the noon before each night, so a night never wraps.
-    fun sinceNoon(epoch: Long, wake: Boolean): Int {
-        val t = Instant.ofEpochSecond(epoch).atZone(zone).toLocalTime()
-        val m = t.hour * 60 + t.minute
-        return if (wake) m + 12 * 60 else Math.floorMod(m - 12 * 60, 24 * 60)
-    }
-    val spans = week.map { n -> n.session?.let { sinceNoon(it.start, false) to sinceNoon(it.end, true).coerceAtLeast(sinceNoon(it.start, false) + 1) } }
-    val known = spans.filterNotNull()
-    val usualBed = usual?.let { it.bedtime - 12 * 60 }
-    val usualWake = usual?.let { it.wake + 12 * 60 }
-    val top = (listOfNotNull(known.minOfOrNull { it.first }, usualBed).minOrNull() ?: (10 * 60)) - 30
-    val bottom = (listOfNotNull(known.maxOfOrNull { it.second }, usualWake).maxOrNull() ?: (20 * 60)) + 30
-
-    val tap = if (onNight == null || week.isEmpty()) Modifier else Modifier.pointerInput(week, onNight) {
-        detectTapGestures { o ->
-            val i = (o.x / (size.width.toFloat() / week.size)).toInt().coerceIn(0, week.lastIndex)
-            onNight(week[i].date)
-        }
-    }
-    Canvas(Modifier.fillMaxWidth().height(height).then(tap)) {
-        val labelH = 16.dp.toPx()
-        val chartBottom = size.height - labelH
-        val slot = size.width / week.size.coerceAtLeast(1)
-        fun yOf(m: Int) = chartBottom * (m - top).toFloat() / (bottom - top).coerceAtLeast(1)
-        val band = 14.dp.toPx()
-        listOfNotNull(usualBed, usualWake).forEach { m ->
-            drawRect(MetricColors.sleepDeep.copy(alpha = 0.16f), Offset(0f, yOf(m) - band / 2), Size(size.width, band))
-        }
-        val width = 16.dp.toPx().coerceAtMost(slot * 0.5f)
-        week.forEachIndexed { i, n ->
-            val cx = slot * i + slot / 2
-            val last = if (selected != null) n.date == selected else i == week.lastIndex
-            val name = n.date.dayOfWeek.getDisplayName(DayStyle.SHORT, Locale.getDefault()).take(2)
-            val label = measurer.measure(name, if (last) today else axis)
-            drawText(label, topLeft = Offset(cx - label.size.width / 2, chartBottom + 3.dp.toPx()))
-            val span = spans[i]
-            if (span == null) {
-                drawCircle(Ink.Disabled, 2.5.dp.toPx(), Offset(cx, chartBottom / 2))
-                return@forEachIndexed
-            }
-            val y0 = yOf(span.first)
-            val y1 = yOf(span.second)
-            drawRoundRect(
-                if (last) Color.White else MetricColors.sleepLight,
-                Offset(cx - width / 2, y0), Size(width, (y1 - y0).coerceAtLeast(width)), CornerRadius(width / 2),
-            )
-        }
-    }
 }
 
 private fun clockOf(epochSeconds: Long): String = TimeOfDay.format(epochSeconds, ZoneId.systemDefault())

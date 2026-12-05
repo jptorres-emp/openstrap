@@ -38,9 +38,6 @@ object InfoCopy {
     /** Recovery's bands, low to high, in the words beside the score ([TodayCopy.recoveryWord]). */
     val RECOVERY_SCALE: List<String> get() = RecoveryBands.WORDS
 
-    /** Charge's bands, low to high. */
-    val CHARGE_SCALE: List<String> get() = chargeWords()
-
     /** The Sleep score's bands, low to high, in the words beside it ([TabCopy.sleepScoreWord]). */
     val SLEEP_SCALE: List<String> get() = SleepBands.WORDS
 
@@ -73,7 +70,7 @@ object InfoCopy {
     /** Which bar of [RECOVERY_SCALE] a score is in. */
     fun recoveryBar(score: Int): Int = RecoveryBands.bar(score)
 
-    /** Which bar of [CHARGE_SCALE] a Charge is in, by quarters. */
+    /** Which bar of [chargeWords] a Charge is in, by quarters. */
     fun chargeBar(charge: Int): Int = (charge / 25).coerceIn(0, 3)
 
     /**
@@ -286,15 +283,13 @@ object InfoCopy {
     )
 
     /** Habit Age's bands, against your age: [habitAgeBar] says which one you're in. */
-    val HABIT_AGE_SCALE: List<String> get() = habitAgeScale()
-
     private fun habitAgeScale(strings: Strings = Strings.app) = listOf(
         strings.get(R.string.day_info_scale_habit_younger),
         strings.get(R.string.day_info_scale_habit_same),
         strings.get(R.string.day_info_scale_habit_older),
     )
 
-    /** Which bar of [HABIT_AGE_SCALE] an estimate [years] younger than your age is in. */
+    /** Which bar of [habitAgeScale] an estimate [years] younger than your age is in. */
     fun habitAgeBar(years: Int): Int = when {
         years > 0 -> 0
         years < 0 -> 2

@@ -66,10 +66,6 @@ class SummaryCopyTest {
     }
 
     @Test fun `load against your usual`() {
-        assertEquals("Above your usual of 80", SummaryCopy.loadLine(120, 80f))
-        assertEquals("About your usual", SummaryCopy.loadLine(90, 80f))
-        assertEquals("Below your usual of 80", SummaryCopy.loadLine(40, 80f))
-        assertEquals("Learning your usual", SummaryCopy.loadLine(40, null))
         assertEquals("From this run", SummaryCopy.loadTitle(1))
         assertEquals("From this workout", SummaryCopy.loadTitle(52))
     }

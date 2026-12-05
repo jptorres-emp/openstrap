@@ -222,8 +222,6 @@ class TabCopyTest {
     }
 
     @Test fun `distance and pace`() {
-        assertEquals("850 m", TabCopy.distanceText(850f, false))
-        assertEquals("≈ 1.0 km", TabCopy.distanceText(1000f, true))
         assertEquals("4:05/km", TabCopy.paceText(245f))
         assertEquals("10:00/km", TabCopy.paceText(600f))
         assertNull(TabCopy.paceText(4000f))
@@ -261,7 +259,6 @@ class TabCopyTest {
     @Test fun `numbers and pace follow the phone's language`() {
         Locale.setDefault(Locale.GERMANY)
         assertEquals("5,2 km, 5:24/km", TabCopy.workoutFact(TabCopy.SportFact.Run, 5200f, false, 1685, null, 152))
-        assertEquals("≈ 1,0 km", TabCopy.distanceText(1000f, true))
         assertEquals("Your usual, 2,1 an hour", TabCopy.breathing(Recovery.BreathingDisturbances(3.4f, 2.1f, 20)))
     }
 

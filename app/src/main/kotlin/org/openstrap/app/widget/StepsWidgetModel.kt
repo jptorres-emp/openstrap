@@ -84,7 +84,6 @@ data class StepsWidgetModel(
     companion object {
         val TITLE: String get() = Strings.app.get(R.string.widget_steps_name)
         val TODAY: String get() = Strings.app.get(R.string.system_widget_steps_today)
-        val GOAL_MET: String get() = Strings.app.get(R.string.system_widget_steps_goal_met)
         val THIS_WEEK: String get() = Strings.app.get(R.string.system_widget_this_week)
 
         /**
@@ -293,13 +292,6 @@ object StepsLayout {
         return NumberRow(fitDot(stepsText, width - right, maxDot), word = false)
     }
 
-    /**
-     * How tall the Wide's line can be in [height] dp under the title and [row]: up to [LINE_DP], null when less than
-     * [MIN_LINE_DP] is left, so a large font drops the line before anything clips.
-     */
-    fun wideLine(height: Float, row: NumberRow, fontScale: Float): Float? =
-        lineIn(height - WidgetText.line(WidgetText.TITLE_SP, fontScale) - row.height(fontScale) - 2 * MIN_GAP_DP)
-
     /** The Large's week: the bars' column width, whether "This week" fits beside the count, and the height. */
     data class Week(val column: Float, val title: Boolean, val height: Float)
 
@@ -320,10 +312,6 @@ object StepsLayout {
         val bars = ringHeight(column) + 4f + WidgetText.line(WidgetText.CAPTION_SP, fontScale)
         return Week(column, title, WidgetText.line(sp, fontScale) + WEEK_LINE_GAP_DP + bars)
     }
-
-    /** How tall the Large's line can be in [height] dp, as [wideLine] with the [week] row under it too. */
-    fun largeLine(height: Float, row: NumberRow, week: Week, fontScale: Float): Float? =
-        lineIn(height - WidgetText.line(WidgetText.TITLE_SP, fontScale) - row.height(fontScale) - week.height - 3 * MIN_GAP_DP)
 
     private fun lineIn(room: Float): Float? = room.coerceAtMost(LINE_DP).takeIf { it >= MIN_LINE_DP }
 

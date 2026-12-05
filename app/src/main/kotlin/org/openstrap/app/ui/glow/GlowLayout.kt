@@ -315,13 +315,6 @@ internal fun uniqueKeys(keys: List<String>): List<String> {
  */
 val LocalCardOpens = compositionLocalOf { false }
 
-/** The tap caret (spec 2.5): 14 dp, in [tint]: Tertiary after a card's title and Disabled at a row's end. */
-@Composable
-internal fun TapCaret(tint: Color, modifier: Modifier = Modifier) =
-    Icon(AppIcons.TapCaret, null, tint = tint, modifier = modifier.size(CaretSize))
-
-internal val CaretSize = 14.dp
-
 /**
  * (i) on a card (spec 2.5): a 32 dp round button at 10% white with a 16 dp icon at 72%, at the right of the title
  * row. The same on every card that has an explanation; it opens that card's info sheet.

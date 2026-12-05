@@ -109,7 +109,7 @@ internal fun groupName(group: Rewards.Group): String = stringResource(
 
 /**
  * How [b] is earned, in a sentence, with its count for the milestones and the weeks in a row. Null for a badge with
- * no sentence in [BADGE_HOW] yet: its sheet shows without one rather than crash.
+ * no sentence in [BadgeArt] yet: its sheet shows without one rather than crash.
  */
 @Composable
 @ReadOnlyComposable
@@ -118,8 +118,8 @@ private fun howToEarn(b: Rewards.Badge): String? {
     return when {
         b.id.startsWith(WORKOUTS_PREFIX) -> stringResource(R.string.core_badge_how_workouts, need)
         b.id.startsWith(KM_PREFIX) -> stringResource(R.string.core_badge_how_km, need)
-        b.id.startsWith(GOAL_PREFIX) && b.id != GOAL_FIRST_ID -> stringResource(R.string.core_badge_how_goal_run, need)
-        else -> BADGE_HOW[b.id]?.let { stringResource(it) }
+        b.id.startsWith(GOAL_PREFIX) && b.id != GOAL_FIRST -> stringResource(R.string.core_badge_how_goal_run, need)
+        else -> badgeArt(b.id)?.how?.let { stringResource(it) }
     }
 }
 
@@ -145,29 +145,8 @@ private fun whenSet(best: PersonalBest, view: RewardsView): String {
 }
 
 /** Whether [b] is counted from workouts, which count from 10 minutes when you start or keep them; not the steps or distance. */
-private fun countsWorkouts(b: Rewards.Badge): Boolean = !b.id.startsWith(KM_PREFIX) && b.id !in STEPS_BADGES
-
-/** Each badge earned by a single thing done, by id, with the sentence on how. */
-private val BADGE_HOW: Map<String, Int> = mapOf(
-    "first_workout" to R.string.core_badge_how_first_workout,
-    "first_10k_steps" to R.string.core_badge_how_first_10k_steps,
-    "steps_1m" to R.string.core_badge_how_steps_1m,
-    "goal_first" to R.string.core_badge_how_goal_first,
-    "first_run" to R.string.core_badge_how_first_run,
-    "first_5k" to R.string.core_badge_how_first_5k,
-    "first_10k" to R.string.core_badge_how_first_10k,
-    "first_indoor" to R.string.core_badge_how_first_indoor,
-    "first_log" to R.string.core_badge_how_first_log,
-    "first_tabata" to R.string.core_badge_how_first_tabata,
-    "first_reps" to R.string.core_badge_how_first_reps,
-    "first_mind" to R.string.core_badge_how_first_mind,
-    "first_game" to R.string.core_badge_how_first_game,
-)
-
-/** The badges counted from the strap's steps, not from workouts. */
-private val STEPS_BADGES = setOf("first_10k_steps", "steps_1m")
+private fun countsWorkouts(b: Rewards.Badge): Boolean = !b.id.startsWith(KM_PREFIX) && badgeArt(b.id)?.steps != true
 
 private const val WORKOUTS_PREFIX = "workouts_"
 private const val KM_PREFIX = "km_"
 private const val GOAL_PREFIX = "goal_"
-private const val GOAL_FIRST_ID = "goal_first"

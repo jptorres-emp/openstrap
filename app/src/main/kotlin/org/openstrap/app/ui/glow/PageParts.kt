@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -49,7 +48,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.theme.AppIcons
 import java.time.ZoneId
 
 /*
@@ -63,12 +61,6 @@ import java.time.ZoneId
 /** The red of a destructive button's text on its dark pill (HaloDeleteSleepSheet board, #FF5A5F). */
 val DestructiveInk = MetricColors.heart
 
-
-/** The small chevron at the end of a row that opens something (HaloYou board: 14, #6E7480). */
-@Composable
-internal fun RowChevron() = Icon(AppIcons.TapCaret, null, tint = ChevronInk, modifier = Modifier.size(CaretSize))
-
-private val ChevronInk = Ink.Tertiary
 
 /**
  * Something new waits behind what it sits on (a new version, on the avatar and the Updates row): a small white dot,

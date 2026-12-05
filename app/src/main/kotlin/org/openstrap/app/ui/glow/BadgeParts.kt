@@ -42,7 +42,7 @@ import org.openstrap.app.ui.components.pressClickable
 internal fun BestsPanel(view: RewardsView, onOpen: (String) -> Unit) {
     val set = view.bests.associateBy { it.kind }
     val kinds = (ALL_BESTS + view.bests.map { it.kind }.filter { Rewards.Kind.liftName(it) != null }).sortedBy(::order)
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(GRID_GAP)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.S16)) {
         HaloTitle(
             stringResource(R.string.glow_goals_personal_bests), variant = TitleVariant.OutOfCard,
             note = stringResource(R.string.glow_goals_set_count, kinds.count { it in set }, kinds.size),
@@ -66,7 +66,7 @@ internal fun BestsGrid(bests: List<PersonalBest>, onOpen: (String) -> Unit) {
 internal fun NextBadgeCard(badge: Rewards.Badge, view: RewardsView, onOpen: (Rewards.Badge) -> Unit) {
     val ink = badgeInk(badge)
     val (have, need) = view.progress[badge.id] ?: (0L to 1L)
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(GRID_GAP)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.S16)) {
         HaloTitle(stringResource(R.string.glow_goals_next_badge), variant = TitleVariant.OutOfCard)
         HaloCard(onClick = { onOpen(badge) }) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S12)) {
@@ -76,7 +76,7 @@ internal fun NextBadgeCard(badge: Rewards.Badge, view: RewardsView, onOpen: (Rew
                     Text(RewardsCopy.progressLine(have, need, badge.unit), color = GlowType.noteColor, style = GlowType.secondary)
                     HaloProgress(have.toFloat() / need, Modifier.fillMaxWidth(), ink)
                 }
-                RowChevron()
+                RowTrail.Chevron()
             }
         }
     }
@@ -91,7 +91,7 @@ internal fun BadgesPanel(view: RewardsView, onOpen: (Rewards.Badge) -> Unit) {
     val earned = view.earned.sortedByDescending { it.earnedAt }.mapNotNull { Rewards.badge(it.id) }
     val got = earned.map { it.id }.toSet()
     val next = Rewards.BADGES.filter { it.id !in got }.sortedByDescending { share(view, it) }
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(GRID_GAP)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.S16)) {
         HaloTitle(
             stringResource(R.string.glow_goals_badges), variant = TitleVariant.OutOfCard,
             note = stringResource(R.string.glow_goals_earned_count, view.earned.size, Rewards.BADGES.size),
@@ -201,6 +201,5 @@ private const val ROUNDS_ORDER = 100_002
 private const val LIFT_ORDER = 100_003
 private const val STEPS_ORDER = 100_004
 private const val PANEL_BADGES = 9
-private val GRID_GAP = 16.dp
 private val CELL_BAR = 58.dp
 

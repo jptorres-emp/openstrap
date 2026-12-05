@@ -8,7 +8,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.getValue
@@ -312,7 +311,6 @@ internal enum class SegmentSize(val height: Dp, val label: TextStyle) {
  * screen reader (a tab for the ranges that switch a detail's chart).
  */
 // Every caller builds its labels in place, so a stable list type wouldn't let this skip any more often.
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 @Composable
 internal fun GlowSegments(
     options: List<String>,

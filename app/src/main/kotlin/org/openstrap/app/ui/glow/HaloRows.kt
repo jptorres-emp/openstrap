@@ -157,7 +157,6 @@ fun ItemRow(
  * menu at the row's end with every option and a tick on the chosen one; picking one calls [onPick] and closes it.
  * [note] is a line under the row (shown only when something needs saying).
  */
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 @Composable
 fun <T> PageMenuRow(
     title: String,

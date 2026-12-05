@@ -37,7 +37,6 @@ import org.openstrap.app.ui.glow.draw.drawStageBar
 import org.openstrap.app.ui.glow.draw.renderToBitmap
 import org.openstrap.app.ui.glow.draw.stageColor
 import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.MetricColors
 
 /**
  * The Sleep widget (widgets spec 3.2): last night's score, time asleep and stages, as the Sleep tab's hero tells them.

@@ -10,9 +10,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import org.openstrap.app.ui.glow.Rim
 import kotlin.math.ceil
@@ -154,7 +152,6 @@ private fun aspectOf(size: PictureSize) = if (size == PictureSize.Small) 136f / 
  * (scores) and Breathing disturbances (per hour).
  */
 // The lists arrive whole with each update and never change in place.
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 @Composable
 fun WeekOfDots(values: List<Float?>, usual: ClosedFloatingPointRange<Float>?, ink: Color, size: PictureSize, modifier: Modifier = Modifier) {
     Canvas(modifier) {
@@ -317,7 +314,6 @@ internal fun dayBarsGeometry(values: List<Float?>, target: Float?): DayBarsGeome
  * a solid hairline in white at 40%. Never off, so no rim.
  */
 // The lists arrive whole with each update and never change in place.
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 @Composable
 fun DayBars(values: List<Float?>, ink: Color, size: PictureSize, modifier: Modifier = Modifier, target: Float? = null) {
     Canvas(modifier) {
@@ -417,7 +413,6 @@ internal fun splitBarParts(parts: List<Float>, width: Float, gap: Float): List<S
  * given, else fainter by size. No rim ever.
  */
 // The lists arrive whole with each update and never change in place.
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 @Composable
 fun SplitBar(parts: List<Float>, ink: Color, size: PictureSize, modifier: Modifier = Modifier, deep: Color? = null) {
     Canvas(modifier) {
@@ -449,7 +444,6 @@ internal fun weekRingsGeometry(width: Float, height: Float, stroke: Float, count
  * ring dimmer. Steps' lime ([org.openstrap.app.ui.theme.MetricColors.steps]). No rim.
  */
 // The lists arrive whole with each update and never change in place.
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 @Composable
 fun WeekRings(shares: List<Float?>, ink: Color, size: PictureSize, modifier: Modifier = Modifier, today: Int = -1) {
     Canvas(modifier) { drawWeekRingDots(shares, ink, (if (size == PictureSize.Small) 3.dp else 4.dp).toPx(), today) }

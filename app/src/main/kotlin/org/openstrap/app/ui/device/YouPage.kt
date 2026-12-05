@@ -7,10 +7,8 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import org.openstrap.app.BuildConfig
 import org.openstrap.app.R
 import org.openstrap.app.data.settings.BackupState
@@ -19,11 +17,9 @@ import org.openstrap.app.data.settings.HealthConnectAuto
 import org.openstrap.app.data.settings.UserProfile
 import org.openstrap.app.health.HcAvailability
 import org.openstrap.app.i18n.Strings
-import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.Stamp
 import org.openstrap.app.presentation.Units
 import java.util.concurrent.TimeUnit.MINUTES
-import org.openstrap.app.ui.glow.GlowLayout
 import org.openstrap.app.update.UpdateCopy
 import org.openstrap.app.ui.glow.PageGroup
 import org.openstrap.app.ui.glow.NavRow

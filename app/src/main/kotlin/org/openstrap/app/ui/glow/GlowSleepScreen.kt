@@ -61,7 +61,6 @@ import org.openstrap.app.ui.glow.pictures.Nap
 import org.openstrap.app.ui.glow.pictures.NapDay
 import org.openstrap.app.ui.glow.pictures.PictureSize
 import org.openstrap.app.ui.glow.pictures.WeekOfDots
-import org.openstrap.app.ui.glow.pictures.bedWakeRim
 import org.openstrap.app.ui.glow.pictures.weekOfDotsRim
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.style.TextOverflow

@@ -11,7 +11,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -35,7 +34,6 @@ import org.openstrap.app.ui.glow.DotMatrixText
 import org.openstrap.app.ui.glow.draw.DotSize
 import org.openstrap.app.ui.glow.Rim
 import org.openstrap.app.ui.glow.GlowGrid
-import org.openstrap.app.ui.glow.GlowLayout
 import org.openstrap.app.ui.glow.GlowGridRow
 import org.openstrap.app.ui.glow.draw.GlowMood
 import org.openstrap.app.ui.glow.draw.GlowMotion
@@ -50,7 +48,6 @@ import org.openstrap.app.ui.glow.LocalGlowMood
 import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.theme.OpenStrapTheme
-import androidx.compose.foundation.layout.Box
 import org.openstrap.app.data.Phase
 import org.openstrap.app.data.db.AppWorkout
 import org.openstrap.app.device.WorkoutState
@@ -320,7 +317,6 @@ private fun Label(text: String) {
 
 /** Packs [cards] with [packGrid] and lays the rows out one under the other, [GlowGrid.Gap] apart. */
 // The gallery builds its card lists once and never changes them in place.
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 @Composable
 private fun GlowGridColumn(cards: List<GridCard>, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(GlowGrid.Gap)) {

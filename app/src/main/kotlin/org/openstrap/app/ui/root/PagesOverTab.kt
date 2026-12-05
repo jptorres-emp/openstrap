@@ -137,7 +137,6 @@ internal fun PagesOverTab(
  * ([closeAll]). A page opened on its own (Profile from a card) is one centred column.
  */
 // The stack of pages is a new list on each change and is read whole, so its stability changes nothing here.
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 @Composable
 private fun OverPages(
     pages: List<Page>,

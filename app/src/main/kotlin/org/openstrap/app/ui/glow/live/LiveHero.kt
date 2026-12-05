@@ -19,8 +19,6 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.openstrap.app.device.WorkoutState
-import org.openstrap.app.ui.glow.BigNumber
-import org.openstrap.app.ui.glow.BigNumberText
 import org.openstrap.app.ui.glow.GlowType
 import org.openstrap.app.ui.glow.draw.heroStyle
 import org.openstrap.app.ui.theme.Ink

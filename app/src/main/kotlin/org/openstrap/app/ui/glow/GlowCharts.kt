@@ -710,7 +710,7 @@ fun TrendDots(values: List<Int?>, modifier: Modifier = Modifier, height: Dp = 52
 internal fun NormalTrend(
     values: List<Float?>,
     // Arrives whole with each day and never changes in place, as before its type moved to presentation.
-    @Suppress("UnstableCollections", "ComposeUnstableCollections") levels: List<DetailCopy.Level?>,
+    levels: List<DetailCopy.Level?>,
     color: Color,
     modifier: Modifier = Modifier,
     height: Dp = 230.dp,
@@ -830,7 +830,6 @@ data class Segment(val weight: Float, val color: Color, val filled: Float = 0f, 
  */
 @Composable
 // The parts arrive whole with each reading and never change in place.
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 fun SegmentBar(
     segments: List<Segment>,
     modifier: Modifier = Modifier,
@@ -883,7 +882,6 @@ enum class LegendLayout { Row, Flow, Spread }
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 // The keys arrive whole with each chart and never change in place.
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 fun Legend(
     items: List<Pair<String, Color>>,
     modifier: Modifier = Modifier,
@@ -961,7 +959,6 @@ enum class LineDots { None, Last, Ends, Highest }
  */
 @Composable
 // The readings arrive whole with each update and never change in place.
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 fun PlainLine(
     values: List<Float?>,
     color: Color,
@@ -1015,7 +1012,6 @@ fun PlainLine(
  */
 @Composable
 // The peaks arrive whole with each round and never change in place.
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 fun PeakBars(
     peaks: List<Int?>,
     colorOf: (Int) -> Color,
@@ -1066,7 +1062,6 @@ internal inline fun DrawScope.drawZoneLine(count: Int, stroke: Float, at: (Int) 
  */
 @Composable
 // The list arrives whole with each day or night and never changes in place. Kept from before its type moved to presentation.
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 fun StageStrip(spans: List<StageSpan>, modifier: Modifier = Modifier, height: Dp = 6.dp) {
     Canvas(modifier.fillMaxWidth().height(height)) {
         // The same geometry a widget's strip is drawn from (widgets spec 6.2).

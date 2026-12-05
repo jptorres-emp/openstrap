@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import org.openstrap.app.ui.theme.Corner
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -42,7 +41,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import java.time.Instant
 import java.time.ZoneId
 import kotlin.math.roundToInt
@@ -74,7 +72,6 @@ import org.openstrap.app.ui.dashboard.goalTag
 import org.openstrap.app.ui.dashboard.offTag
 import org.openstrap.app.ui.dashboard.rimLit
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.foundation.layout.fillMaxHeight
 import org.openstrap.app.ui.glow.draw.level
 import org.openstrap.app.ui.glow.pictures.DayLine
 import org.openstrap.app.ui.glow.pictures.DayStrip
@@ -660,7 +657,6 @@ internal fun ActivityCard(
  */
 @Composable
 // The hours arrive whole with each update and never change in place.
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 private fun HourBars(hourly: List<Float>, ink: Color, modifier: Modifier = Modifier) {
     androidx.compose.foundation.Canvas(modifier) { drawHourDots(hourly, null, ink) }
 }
@@ -785,7 +781,6 @@ private fun meaningPhrase(score: Int, alert: Boolean): Int = when {
  * band, half bright, and the latest is bigger and full. A night with no score leaves its place empty.
  */
 // The list arrives whole with each update and never changes in place.
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 @Composable
 private fun NightDots(scores: List<Float?>, ink: Color, modifier: Modifier = Modifier) {
     val nights = scores.takeLast(NIGHTS)

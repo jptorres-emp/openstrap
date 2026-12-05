@@ -19,7 +19,6 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.openstrap.app.presentation.StageSpan
-import org.openstrap.app.ui.glow.GlowType
 import org.openstrap.app.ui.glow.Rim
 import org.openstrap.app.ui.glow.draw.ChartInk
 import org.openstrap.app.ui.glow.draw.stageColor
@@ -111,7 +110,6 @@ internal fun lastReading(values: List<Float?>): Int? = values.indexOfLast { it !
  */
 @Composable
 // The readings arrive whole with each update and never change in place.
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 fun DayLine(
     values: List<Float?>,
     band: ClosedFloatingPointRange<Float>?,
@@ -175,7 +173,6 @@ internal fun stripStretches(levels: List<Float?>, slots: Int = levels.size): Lis
  */
 @Composable
 // The levels arrive whole with each update and never change in place.
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 fun DayStrip(levels: List<Float?>, ink: Color, size: PictureSize, modifier: Modifier = Modifier, slots: Int = levels.size) {
     val stretches = stripStretches(levels, slots)
     Canvas(modifier.pictureArea(size)) {
@@ -371,7 +368,6 @@ internal fun nightX(i: Int, count: Int): Float = (i + 0.5f) / count.coerceAtLeas
  */
 @Composable
 // The week arrives whole with each update and never changes in place.
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 fun BedWakeBars(
     nights: List<BedWake?>,
     usual: BedWake?,
@@ -463,7 +459,6 @@ private val NapStrip: Dp = 10.dp
  */
 @Composable
 // The naps arrive whole with each update and never change in place.
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 fun NapDay(naps: List<Nap>, dayStart: Long, dayEnd: Long, ink: Color, size: PictureSize, modifier: Modifier = Modifier) {
     Canvas(modifier.pictureArea(size)) {
         val h = min(NapStrip.toPx(), this.size.height)

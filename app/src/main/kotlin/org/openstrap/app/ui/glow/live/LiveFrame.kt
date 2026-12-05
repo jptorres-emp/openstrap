@@ -8,11 +8,8 @@ import org.openstrap.app.ui.glow.HeaderVariant
 import org.openstrap.app.ui.glow.HaloPageHeader
 import org.openstrap.app.ui.glow.BannerKind
 import org.openstrap.app.ui.glow.HaloBanner
-import org.openstrap.app.ui.glow.HaloCard
 import org.openstrap.app.ui.glow.HaloPageColumn
-import org.openstrap.app.ui.glow.HaloTitle
 import org.openstrap.app.ui.theme.IconSize
-import org.openstrap.app.ui.theme.Corner
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.ui.theme.Greys
 import kotlinx.coroutines.delay
@@ -81,28 +78,15 @@ import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.theme.SportIcons
 import androidx.activity.compose.BackHandler
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextAlign
-import org.openstrap.app.ui.theme.FunnelSans
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.em
-import androidx.compose.ui.unit.sp
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import androidx.compose.foundation.shape.RoundedCornerShape
 import org.openstrap.app.presentation.WorkoutCopy
 import org.openstrap.app.data.WorkoutRecorder
-import org.openstrap.app.ui.glow.draw.DotSize
 import org.openstrap.app.ui.dashboard.LocalHeartZones
 import androidx.compose.ui.res.stringResource
 import org.openstrap.app.R
@@ -370,7 +354,6 @@ private fun TotalTime(time: () -> Long, paused: Boolean) {
  * its colour with a dot before it and the total time under it in the middle, the strap and GPS lines at the right.
  * [title] is the words when more than the sport's name; [quiet] leaves the strap lines out (mind and body).
  */
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 @Composable
 internal fun LiveTopBar(
     r: WorkoutState.Recording, connected: Boolean, controls: LiveControls, title: String?, time: (() -> Long)?,

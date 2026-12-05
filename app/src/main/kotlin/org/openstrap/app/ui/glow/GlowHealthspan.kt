@@ -19,7 +19,6 @@ import org.openstrap.app.ui.dashboard.offTag
 import org.openstrap.app.ui.glow.draw.DotSize
 import org.openstrap.app.ui.glow.pictures.AgeScalePicture
 import org.openstrap.app.ui.glow.pictures.PictureSize
-import org.openstrap.app.ui.glow.pictures.ageScaleRim
 import org.openstrap.app.ui.glow.pictures.ageScaleX
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer

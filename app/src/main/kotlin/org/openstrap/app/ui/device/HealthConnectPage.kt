@@ -21,7 +21,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.health.connect.client.HealthConnectClient
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -31,7 +30,6 @@ import org.openstrap.app.health.HcAvailability
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.ui.glow.HaloButton
 import org.openstrap.app.ui.glow.HaloButtonVariant
-import org.openstrap.app.ui.glow.GlowLayout
 import org.openstrap.app.ui.glow.SwitchRow
 import org.openstrap.app.ui.glow.NavRow
 import org.openstrap.app.ui.glow.ActionRow

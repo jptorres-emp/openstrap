@@ -10,7 +10,6 @@ import org.openstrap.app.presentation.StageSpan
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
 import org.openstrap.app.presentation.SLEEP_NAMES
 import org.openstrap.app.presentation.TabCopy
-import org.openstrap.app.presentation.TodayCopy
 import org.openstrap.app.ui.glow.draw.DotSize
 import org.openstrap.app.ui.glow.draw.stageTotals
 import java.time.LocalDate

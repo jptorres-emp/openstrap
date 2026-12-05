@@ -6,7 +6,6 @@ import org.openstrap.app.ui.theme.Greys
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import org.openstrap.app.ui.theme.Ink
-import sv.lib.squircleshape.SquircleShape
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.StrokeCap
@@ -160,7 +159,6 @@ internal object Trim {
  * a [length] apart, as they stop at the reach. The clocks of the reach's ends sit under it.
  */
 // The readings and the moments to keep arrive whole with the workout or the sleep and never change in place.
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 @Composable
 internal fun TrimBar(
     points: List<Float?>,

@@ -227,7 +227,6 @@ internal fun SheetTokenLine(text: String, color: Color = GlowType.noteColor, sty
  * name may wrap between its words but never inside one: when the widest word of any name doesn't fit its bar, every
  * name steps down to the caption role together, so the row keeps one type size from the design system.
  */
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 @Composable
 internal fun SheetScale(labels: List<String>, color: Color, here: Int?, modifier: Modifier = Modifier) {
     val gap = SheetSpec.ScaleGap

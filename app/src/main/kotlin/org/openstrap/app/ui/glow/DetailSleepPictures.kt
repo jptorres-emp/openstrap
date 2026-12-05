@@ -1,4 +1,4 @@
-@file:Suppress("MagicNumber", "UnstableCollections", "ComposeUnstableCollections")
+@file:Suppress("MagicNumber")
 
 package org.openstrap.app.ui.glow
 

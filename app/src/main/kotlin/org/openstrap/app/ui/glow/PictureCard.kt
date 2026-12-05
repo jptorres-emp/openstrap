@@ -1,18 +1,8 @@
 package org.openstrap.app.ui.glow
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.padding
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import org.openstrap.app.ui.components.LocalCardNumbers
-import org.openstrap.app.ui.components.cardOpening
-import org.openstrap.app.ui.components.pressClickable
 import org.openstrap.app.ui.theme.Ink
 
 /*

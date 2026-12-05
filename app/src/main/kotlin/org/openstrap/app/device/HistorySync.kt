@@ -30,7 +30,6 @@ import org.openstrap.app.data.db.HeartRateSample
 import org.openstrap.app.data.db.HrvSample
 import org.openstrap.app.data.db.HrvSdnnSample
 import org.openstrap.app.data.db.SportEffectRow
-import org.openstrap.app.data.db.StrapReadinessRow
 import org.openstrap.app.data.db.Workout
 import org.openstrap.app.data.db.WorkoutHeartRate
 import org.openstrap.app.data.db.PaiSample
@@ -55,7 +54,6 @@ import org.openstrap.protocol.history.GdspClient
 import org.openstrap.protocol.history.GdspFetch
 import org.openstrap.protocol.history.PreviousChunk
 import org.openstrap.protocol.history.GdspMessage
-import org.openstrap.protocol.history.GdspStatus
 import org.openstrap.protocol.history.WorkoutFetch
 import org.openstrap.protocol.history.HistoryDataType
 import org.openstrap.protocol.history.HistoryRecord
@@ -80,9 +78,7 @@ import org.openstrap.protocol.history.HeartRateSentinel
 import org.openstrap.protocol.history.SpO2Reading
 import org.openstrap.protocol.history.SpotHeartRate
 import org.openstrap.protocol.services.Endpoints
-import org.openstrap.protocol.services.ReadinessCodec
 import org.openstrap.protocol.services.PaiCodec
-import org.openstrap.protocol.u8
 import org.openstrap.protocol.toHex
 import java.time.Instant
 import java.time.LocalDate

@@ -1,6 +1,5 @@
 package org.openstrap.app.ui.glow
 
-import org.openstrap.app.ui.theme.IconSize
 import org.openstrap.app.ui.theme.Corner
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.ui.theme.Greys
@@ -13,7 +12,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -49,7 +47,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Rect
@@ -140,7 +137,7 @@ private fun choosePageMotion(): ContentTransform =
     ContentTransform(fadeIn(tween(Motion.SWIFT, easing = Motion.easing)), fadeOut(tween(Motion.QUICK)), sizeTransform = null)
 
 /** Choose itself. [modifier] goes on its search box, which glides into the search page. */
-@Suppress("LongParameterList", "ModifierNotUsedAtRoot", "UnstableCollections", "ComposeUnstableCollections")
+@Suppress("LongParameterList", "ModifierNotUsedAtRoot")
 @Composable
 private fun ChooseBody(
     usual: ChooseSport?,
@@ -411,7 +408,6 @@ internal fun sportColor(type: Int): Color {
 }
 
 /** The sections of sport tiles, four to a row, each under its family's title (board HaloChooseSport). */
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 @Composable
 private fun SportSections(sections: List<SportSection>, isSelected: (Int) -> Boolean, onPick: (Int) -> Unit) {
     sections.forEach { section ->

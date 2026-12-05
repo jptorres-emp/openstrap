@@ -74,16 +74,6 @@ class LinePicturesTest {
         assertEquals(45f, dialFit(100f, 100f, 5f).radius, eps)
     }
 
-    @Test fun dialRimAtTheTopWhenAboveAndTheFootWhenBelow() {
-        val up = tempDialRim(high = true, PictureSize.Wide)
-        assertEquals(WIDE_DIAL_CENTER_X, up.x, eps)
-        assertEquals(0f, up.y, eps)
-        val down = tempDialRim(high = false, PictureSize.Small)
-        assertEquals(0.5f, down.x, eps)
-        assertEquals(1f, down.y, eps)
-        assertEquals(0.6f, tempDialRim(true, PictureSize.Wide, centerX = 0.6f).x, eps)
-    }
-
     @Test fun nightsNeverWrapAtMidnight() {
         assertEquals(11 * 60 + 30 to 19 * 60, sinceNoon(BedWake(LocalTime.of(23, 30), LocalTime.of(7, 0))))
         assertEquals(12 * 60 + 30 to 18 * 60, sinceNoon(BedWake(LocalTime.of(0, 30), LocalTime.of(6, 0))))

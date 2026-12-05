@@ -1,8 +1,6 @@
 package org.openstrap.app.ui.glow
 
-import androidx.compose.foundation.layout.height
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 
 /*
  * The card grid (spec 2.3): two columns of units, every card one of five sizes, every row one of three shapes.

@@ -2,7 +2,6 @@ package org.openstrap.app.ui.glow
 
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.presentation.RecoveryBands
-import org.openstrap.app.ui.glow.BigNumber
 import org.openstrap.app.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalResources
@@ -441,7 +440,7 @@ private fun ScoreRelated(score: Score, state: DayUiState, r: RecoveryResult?, hi
     }
 }
 
-/** The score in a score gauge on a detail header ([ArcGauge], [HorizonArc]): the header's one dotted number. */
+/** The score on a detail header: the header's one dotted number. */
 @Composable
 internal fun DetailScoreNumber(score: Int, day: LocalDate? = null) =
     DayNumber(score.toString(), day, Modifier.detailNumber(score.toString()), BigNumber.Second)

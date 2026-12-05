@@ -5,7 +5,6 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import kotlin.math.abs
-import androidx.compose.ui.unit.dp
 import org.openstrap.app.ui.glow.GlowLayout
 /*
  * The light of the glow cards as plain numbers: where each gradient runs, its colours and stops, the rim

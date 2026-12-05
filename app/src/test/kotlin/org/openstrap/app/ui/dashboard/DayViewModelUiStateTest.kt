@@ -120,7 +120,6 @@ class DayViewModelUiStateTest {
         )
         val s = DayViewModel.toUiState(data)
         assertEquals(main, s.sleep)
-        assertEquals(70, s.previousSleepScore)
         assertEquals(stages.map { StageSpan(it.start, it.end, it.stage) }, s.sleepStages)
         assertEquals(s.sleepStages, s.strapSleepStages)
         assertEquals(3 * 3600L, s.sleepBreakdown?.asleepSeconds)

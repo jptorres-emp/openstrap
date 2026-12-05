@@ -20,7 +20,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.openstrap.app.presentation.StageSpan
 import org.openstrap.app.ui.glow.draw.ChartInk
-import org.openstrap.app.ui.glow.draw.Rim
 import org.openstrap.app.ui.glow.draw.stageColor
 import org.openstrap.app.ui.glow.drawZoneLine
 import java.time.LocalTime
@@ -210,7 +209,7 @@ internal fun dialPoint(fit: DialFit, angle: Float, inset: Float = 0f): Offset {
  * track of white at 10%, a short tick at the top for your normal, a cool zone just past the low edge of your [normal]
  * (a deviation range in °C, like -0.3..0.3) and a warm zone just past its high edge, and a light marker with a dark
  * ring at tonight's [deviation]. Centred in its modifier: on a Wide the card puts the number left and gives the dial a
- * square-ish box at the right ([WIDE_DIAL_CENTER_X]). [ink] and [reading] are no longer drawn: the change is said
+ * square-ish box at the right. [ink] and [reading] are no longer drawn: the change is said
  * under the number.
  */
 @Suppress("UnusedParameter", "UNUSED_PARAMETER")
@@ -262,21 +261,6 @@ private val DialTrack = Ink.Edge
 private val DialCool = org.openstrap.app.ui.theme.MetricColors.temperatureCool.copy(alpha = 0.55f)
 private val DialWarm = org.openstrap.app.ui.theme.MetricColors.temperatureWarm.copy(alpha = 0.55f)
 private val DialMarker = Ink.Strong
-
-/** Where a Wide's dial sits across the card: in a square-ish box at the right, after the number. */
-const val WIDE_DIAL_CENTER_X = 0.78f
-
-/** Where a dial's centre sits across the card at [size]: mid on a Small, [WIDE_DIAL_CENTER_X] on a Wide. */
-fun dialCenterX(size: PictureSize): Float = if (size == PictureSize.Small) 0.5f else WIDE_DIAL_CENTER_X
-
-/**
- * Where Skin temperature's card lights when off (spec 2.5): the top of the dial when [high], its foot when low. The
- * caller passes [centerX], the dial's centre as a fraction across the card, if it doesn't sit where [dialCenterX] says.
- */
-fun tempDialRim(high: Boolean, size: PictureSize, centerX: Float = dialCenterX(size)): Rim {
-    val reachX = if (size == PictureSize.Small) 0.7f else 0.45f
-    return Rim(centerX, if (high) 0f else 1f, reachX = reachX, reachY = if (size == PictureSize.Small) 0.8f else 0.6f)
-}
 
 /* ------------------------------------------------------------------------------------------------ */
 /* Sleep regularity: the week's bed and wake bars                                                     */

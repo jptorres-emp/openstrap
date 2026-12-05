@@ -22,7 +22,6 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.draw.CacheDrawScope
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
@@ -274,13 +273,13 @@ data class GlowStage(val from: Float, val to: Float, val row: Int)
 fun GlowHypnogram(
     stages: List<GlowStage>,
     rowNames: List<String>,
+    /** Each row's stage colour: every stage is a solid band in its colour with nothing joining them (the sleep hero, spec 2.7). */
+    rowColors: List<Color>,
     modifier: Modifier = Modifier,
     height: Dp = 130.dp,
     labels: List<String> = emptyList(),
     /** The stage names down the left; too small a chart has no room for them, so it leaves them out. */
     showNames: Boolean = true,
-    /** Each row's stage colour: every stage is a solid band in its colour with nothing joining them (the sleep hero, spec 2.7). */
-    rowColors: List<Color>,
     /** The part kept, as fractions of the chart: what's either side is dimmed (a sleep whose times the user moved). */
     kept: ClosedFloatingPointRange<Float>? = null,
     /** Text for the touch readout on a stage; null turns scrubbing off. */

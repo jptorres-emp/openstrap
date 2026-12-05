@@ -539,7 +539,6 @@ internal fun restingNote(state: DayUiState): String? = state.restingHeartRate?.l
 
 /** Heart rate's line on Today: a point every ten minutes. */
 private const val HEART_STEP = 10 * 60L
-private const val SECONDS_PER_MINUTE = 60L
 
 /**
  * Stress on Today (spec 4.2): the day as one strip, calm to high ([DayStrip], [DayUiState.stressStrip]), the latest

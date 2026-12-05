@@ -38,8 +38,6 @@ import org.openstrap.app.data.Today
 import org.openstrap.app.data.catching
 import org.openstrap.app.data.db.DailyPai
 import org.openstrap.app.data.db.HealthAlertRow
-import org.openstrap.app.data.db.OsaEventRow
-import org.openstrap.app.data.db.OsaResultRow
 import org.openstrap.app.data.db.PaiSample
 import org.openstrap.app.data.db.SleepSession
 import org.openstrap.app.data.db.SleepStage
@@ -55,9 +53,6 @@ import org.openstrap.app.presentation.Range
 
 /** Nights of sleep loaded for the week view and the in-sleep vitals' usual values. */
 const val SLEEP_NIGHTS = SleepHistory.NIGHTS
-
-/** The data layer's, kept under its old name for the screens. */
-typealias Baselines = org.openstrap.app.data.Baselines
 
 /** The data layer's, kept under its old name for the screens. */
 typealias SleepNight = org.openstrap.app.data.SleepNight
@@ -82,8 +77,6 @@ data class DayUiState(
     val restingTrend: List<TrendPoint> = emptyList(),
     /** The main sleep, carrying the strap's own score and stage totals when it reported them. */
     val sleep: SleepSession? = null,
-    /** The strap's score for the night before, to show which way sleep moved. */
-    val previousSleepScore: Int? = null,
     val naps: List<SleepSession> = emptyList(),
     /** Each nap's stages and totals, keyed by the nap's start. */
     val napStages: Map<Long, List<StageSpan>> = emptyMap(),
@@ -107,13 +100,8 @@ data class DayUiState(
     val skinTemperature: List<ChartPoint> = emptyList(),
     val breathRate: List<ChartPoint> = emptyList(),
     val pai: PaiSample? = null,
-    val baselines: Baselines = Baselines(),
     /** Blood oxygen measured during the night's sleep (type 38), separate from daytime [spo2]. */
     val sleepSpo2: List<ChartPoint> = emptyList(),
-    /** The strap's sleep-apnea summary for the night; units unverified, see [OsaResultRow]. */
-    val osaResult: OsaResultRow? = null,
-    /** Oxygen-drop events during the night. */
-    val osaEvents: List<OsaEventRow> = emptyList(),
     /** The day's highest exercise heart rate as the strap reported it. */
     val dailyMaxHeartRate: Int? = null,
     /** Distance walked from the extended activity record (cm per minute, about 75 cm a step); null without data. */
@@ -523,7 +511,6 @@ class DayViewModel(
                 restingEstimated = data.restingEstimated.lastOrNull() ?: false,
                 restingTrend = data.restingTrend.trend(),
                 sleep = sleep.main,
-                previousSleepScore = sleep.previousScore,
                 naps = sleep.naps,
                 napStages = sleep.napStages.mapValues { (_, st) -> st.spans() },
                 napBreakdowns = sleep.napStages.filterValues { it.isNotEmpty() }.mapValues { (_, st) -> Summaries.sleepBreakdown(st) },

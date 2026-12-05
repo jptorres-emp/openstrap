@@ -12,7 +12,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.ui.glow.Rim
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.PI
@@ -31,8 +30,7 @@ import org.openstrap.app.ui.theme.Ink
  * ruler, hour dots) and everything else is solid: no dashes.
  *
  * The geometry is in plain functions below each picture, so it can be tested without drawing. Fractions run 0 to 1
- * across the picture, y from the top. The rim functions turn those into fractions of the card ([Rim]), assuming the
- * picture sits under the title row of a [GlowGrid.UnitHeight] card inside its 20 dp inset ([cardX], [cardY]).
+ * across the picture, y from the top.
  */
 
 // ---- Shared ----------------------------------------------------------------------------------------------------
@@ -54,25 +52,6 @@ private val Target = Ink.Tertiary
 
 /** Your own age on the age scale: a white hairline. */
 private val AgeLine = Ink.Secondary
-
-/** Where the picture's top and foot sit down a 160 dp card: under the 20 dp inset, the title row and its 12 dp gap. */
-internal const val PICTURE_TOP = 0.33f
-internal const val PICTURE_BOTTOM = 0.75f
-
-/** The card's 20 dp inset as a share of its width: a Small is 176 dp across, a Wide 364. */
-internal fun insetShare(size: PictureSize): Float = when (size) {
-    PictureSize.Small -> 20f / 176f
-    PictureSize.Wide -> 20f / 364f
-}
-
-/** A picture's x fraction [f] as a fraction of the card's width at [size]. */
-internal fun cardX(f: Float, size: PictureSize): Float {
-    val inset = insetShare(size)
-    return inset + f.coerceIn(0f, 1f) * (1f - 2 * inset)
-}
-
-/** A picture's y fraction [f] as a fraction of the card's height, the picture under the title row. */
-internal fun cardY(f: Float): Float = PICTURE_TOP + f.coerceIn(0f, 1f) * (PICTURE_BOTTOM - PICTURE_TOP)
 
 /** [v]'s place between [from] and [to], 0 to 1. */
 internal fun share(v: Float, from: Float, to: Float): Float =
@@ -135,16 +114,6 @@ private fun xs(n: Int, aspect: Float): List<Float> {
 /** Whether [v] is off [usual]: outside its band. Nothing is off without a band. */
 internal fun isOff(v: Float?, usual: ClosedFloatingPointRange<Float>?): Boolean = v != null && usual != null && !usual.holds(v)
 
-/** The rim for the week of dots: at the right end, at the latest dot's height, when the latest is outside [usual]. */
-fun weekOfDotsRim(values: List<Float?>, usual: ClosedFloatingPointRange<Float>?, size: PictureSize = PictureSize.Small): Rim? {
-    val latest = values.lastOrNull()
-    if (!isOff(latest, usual)) return null
-    val g = weekDotsGeometry(values, usual, aspectOf(size))
-    return Rim(1f, cardY(g.ys.last()!!))
-}
-
-private fun aspectOf(size: PictureSize) = if (size == PictureSize.Small) 136f / 60f else 324f / 70f
-
 /**
  * A week of dots through your band (PictureKind.WeekDots): [values] a night or a day each, oldest first, the last
  * today's (null for one with no reading). [usual] is drawn as a band of the ink at 12%, null while your normal is
@@ -187,13 +156,6 @@ internal data class LevelFillGeometry(val bandStart: Float?, val bandEnd: Float?
 internal fun levelFillGeometry(value: Float, usual: ClosedFloatingPointRange<Float>?): LevelFillGeometry {
     val top = max(usual?.endInclusive?.times(1.6f) ?: 0f, value * 1.1f).takeIf { it > 0f } ?: 1f
     return LevelFillGeometry(usual?.start?.let { share(it, 0f, top) }, usual?.endInclusive?.let { share(it, 0f, top) }, share(value, 0f, top))
-}
-
-/** The rim for the level fill: at the value's end, halfway down the picture, when [value] is outside [usual]. */
-fun levelFillRim(value: Float, usual: ClosedFloatingPointRange<Float>?, size: PictureSize = PictureSize.Small): Rim? {
-    if (!isOff(value, usual)) return null
-    val g = levelFillGeometry(value, usual)
-    return Rim(cardX(g.value, size), cardY(0.5f))
 }
 
 /**
@@ -544,16 +506,6 @@ internal fun ageScaleSpan(low: Float, high: Float, age: Float): ClosedFloatingPo
 fun ageScaleX(a: Float, low: Float, high: Float, age: Float): Float {
     val span = ageScaleSpan(low, high, age)
     return share(a, span.start, span.endInclusive)
-}
-
-/**
- * The rim for the age scale: at the band's end past your [age], the right end when the whole range is older, the left
- * when it's younger. Null when your age is inside the range. The picture sits at the card's foot (spec 5.4).
- */
-fun ageScaleRim(low: Float, high: Float, age: Float, size: PictureSize = PictureSize.Wide): Rim? = when {
-    low > age -> Rim(cardX(ageScaleX(high, low, high, age), size), 1f, reachX = 0.45f, reachY = 0.6f)
-    high < age -> Rim(cardX(ageScaleX(low, low, high, age), size), 1f, reachX = 0.45f, reachY = 0.6f)
-    else -> null
 }
 
 /**

@@ -32,7 +32,6 @@ import org.openstrap.app.ui.glow.CardSize
 import org.openstrap.app.ui.glow.draw.CoreShape
 import org.openstrap.app.ui.glow.DotMatrixText
 import org.openstrap.app.ui.glow.draw.DotSize
-import org.openstrap.app.ui.glow.Rim
 import org.openstrap.app.ui.glow.GlowGrid
 import org.openstrap.app.ui.glow.GlowGridRow
 import org.openstrap.app.ui.glow.draw.GlowMood
@@ -167,20 +166,20 @@ private fun Gallery(liveOnly: Boolean, picturesOnly: Boolean = false) {
 
         Heading("Edge light cards")
         Row(horizontalArrangement = Arrangement.spacedBy(GlowGrid.Gap)) {
-            Edge("Resting heart rate", "52", "Usual", MetricColors.heart, null, Modifier.weight(1f))
-            Edge("Skin temperature", "34.6", "Above your normal", MetricColors.temperature, Rim.End, Modifier.weight(1f))
+            Edge("Resting heart rate", "52", "Usual", MetricColors.heart, Modifier.weight(1f))
+            Edge("Skin temperature", "34.6", "Above your normal", MetricColors.temperature, Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(GlowGrid.Gap)) {
-            Edge("HRV", "41", "Below your normal", MetricColors.hrv, Rim.End, Modifier.weight(1f))
-            Edge("Steps", "6,420", "80% of your goal", MetricColors.steps, null, Modifier.weight(1f))
+            Edge("HRV", "41", "Below your normal", MetricColors.hrv, Modifier.weight(1f))
+            Edge("Steps", "6,420", "80% of your goal", MetricColors.steps, Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(GlowGrid.Gap)) {
-            Edge("Heart rate", "71", "Now", MetricColors.heart, null, Modifier.weight(1f))
-            Edge("Recovery", "78", "This morning", MetricColors.readiness, null, Modifier.weight(1f))
+            Edge("Heart rate", "71", "Now", MetricColors.heart, Modifier.weight(1f))
+            Edge("Recovery", "78", "This morning", MetricColors.readiness, Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(GlowGrid.Gap)) {
-            Edge("Last night", "7:40", "Asleep", MetricColors.sleepDeep, null, Modifier.weight(1f))
-            Edge("Load", "64", "Above your normal", MetricColors.load, Rim.End, Modifier.weight(1f))
+            Edge("Last night", "7:40", "Asleep", MetricColors.sleepDeep, Modifier.weight(1f))
+            Edge("Load", "64", "Above your normal", MetricColors.load, Modifier.weight(1f))
         }
 
         Heading("Grouped list")
@@ -229,13 +228,13 @@ private fun Gallery(liveOnly: Boolean, picturesOnly: Boolean = false) {
                     ) {
                         GlowText("Recovery", "78", "Lower left")
                     }
-                    Edge("Last night", "7:40", "Asleep", MetricColors.sleepDeep, null, Modifier.weight(1f))
+                    Edge("Last night", "7:40", "Asleep", MetricColors.sleepDeep, Modifier.weight(1f))
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(GlowGrid.Gap)) {
                     HaloCard(Modifier.weight(1f).height(GlowGrid.UnitHeight), tone = CardTone.lit(Charge.copy(lightLevel = 0.4f))) {
                         GlowText("Charge", "40", "Level")
                     }
-                    Edge("HRV", "41", "Below your normal", MetricColors.hrv, Rim.End, Modifier.weight(1f))
+                    Edge("HRV", "41", "Below your normal", MetricColors.hrv, Modifier.weight(1f))
                 }
             }
         }
@@ -336,7 +335,7 @@ private fun AngleCard(title: String, note: String, color: Color, angle: Float, m
     }
 }
 
-// The colour and rim stay for the gallery's calls: a Halo grey card has no rim.
+// The colour stays for the gallery's calls: a Halo grey card has no coloured rim.
 @Suppress("UnusedParameter")
 @Composable
 private fun Edge(
@@ -344,7 +343,6 @@ private fun Edge(
     value: String,
     status: String,
     color: Color,
-    rim: Rim?,
     modifier: Modifier,
 ) {
     HaloCard(modifier.height(GlowGrid.UnitHeight)) {

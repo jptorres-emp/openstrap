@@ -171,9 +171,9 @@ fun GlowActivityScreen(
                     ActivityCard.Start -> StartCard(sports, onStartWorkout, onAllSports)
                     ActivityCard.Steps -> StepsGlow(state, usualSteps, activity, partial) { onOpenMetric(Metric.Steps) }
                     ActivityCard.ActiveMinutes -> r?.activity.let { a ->
-                        // Blocks toward the week's target, a block per 5 minutes. A target, never off: no rim.
+                        // Blocks toward the week's target, a block per 5 minutes. A target, never off.
                         PictureSmall(
-                            ActivityLime, stringResource(R.string.glow_activity_active_minutes), a?.weekEquivalent?.toString(),
+                            stringResource(R.string.glow_activity_active_minutes), a?.weekEquivalent?.toString(),
                             stringResource(R.string.glow_unit_min).takeIf { a != null },
                             a?.let { TabCopy.activeMinutes(it.weekEquivalent, Activity.MVPA_WEEKLY_TARGET) } ?: NO_READING,
                             onClick = { open(Score.ActiveMinutes) }, modifier = m,
@@ -188,7 +188,7 @@ fun GlowActivityScreen(
                         val week = remember(stored, state.date, state.pai) { heartPointsWeek(state.date, stored, state.pai?.daily) }
                         // The last 7 days as bars, today's in full ink. The aim is the week's total, so no line per day.
                         PictureSmall(
-                            ActivityLime, stringResource(R.string.glow_activity_heart_points),
+                            stringResource(R.string.glow_activity_heart_points),
                             heartPoints?.roundToInt()?.toString(), null,
                             heartPoints?.let { TabCopy.heartPoints(it.roundToInt(), HEART_POINTS_TARGET) } ?: AFTER_NEXT_SYNC,
                             onClick = { open(Score.HeartPoints) }, modifier = m,
@@ -435,15 +435,13 @@ private val LinePad = 4.dp
 /* ---------------------------------------------- Smalls ---------------------------------------------- */
 
 /**
- * A Small with its picture (spec 2.5, Picture card): the title, the [picture] in the ink filling what the card has
+ * A Small with its picture (spec 2.5, Picture card): the title, the [picture] filling what the card has
  * left, the number in dots with its [unit], and the [status] in Secondary. Without a picture (waiting) the number sits
  * at the foot. Never lit: Active minutes and Heart points are targets, not readings with a normal.
  */
-// The ink and the rim stay so the screens placing it compile: a Halo card has no coloured rim (Halo System board).
-@Suppress("UnusedParameter")
 @Composable
 private fun PictureSmall(
-    ink: Color, title: String, value: String?, unit: String?, status: String, onClick: () -> Unit,
+    title: String, value: String?, unit: String?, status: String, onClick: () -> Unit,
     picture: (@Composable (Modifier) -> Unit)?, modifier: Modifier = Modifier,
 ) {
     HaloCard(modifier, onClick = onClick, verticalArrangement = Arrangement.Top) {

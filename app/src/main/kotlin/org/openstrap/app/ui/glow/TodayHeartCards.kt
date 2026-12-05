@@ -13,7 +13,6 @@ import kotlin.math.roundToInt
 import org.openstrap.app.ui.dashboard.DayUiState
 import org.openstrap.app.presentation.TodayCopy
 import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.glow.draw.level
 import org.openstrap.app.ui.glow.pictures.DayLine
 import org.openstrap.app.ui.glow.pictures.DayStrip
 import org.openstrap.app.ui.glow.pictures.PictureSize

@@ -56,7 +56,6 @@ import org.openstrap.app.ui.components.detailNumber
 import org.openstrap.app.ui.components.detailSurface
 import org.openstrap.app.ui.dashboard.Detail
 import org.openstrap.app.ui.dashboard.siblingsOf
-import org.openstrap.app.ui.glow.pictures.DayStrip
 import org.openstrap.app.ui.theme.AppIcons
 import org.openstrap.app.ui.theme.Corner
 import org.openstrap.app.ui.theme.Greys

@@ -24,7 +24,6 @@ import kotlin.math.abs
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.ui.components.Motion
 import org.openstrap.app.ui.components.rememberAnimationsOn
-import org.openstrap.app.ui.dashboard.Detail
 
 /**
  * The hero's figure in dots, moving to the next day's rather than cutting. A figure that is a plain number counts from

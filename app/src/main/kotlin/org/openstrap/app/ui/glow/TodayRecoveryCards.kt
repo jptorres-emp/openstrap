@@ -38,7 +38,6 @@ import org.openstrap.app.ui.glow.pictures.EnergyRuler
 import org.openstrap.app.ui.dashboard.OffWords
 import org.openstrap.app.ui.dashboard.offTag
 import androidx.compose.ui.geometry.Offset
-import org.openstrap.app.ui.glow.draw.level
 import org.openstrap.app.ui.glow.pictures.LevelFill
 import org.openstrap.app.ui.glow.pictures.PictureSize
 import org.openstrap.app.ui.glow.pictures.WeekOfDots

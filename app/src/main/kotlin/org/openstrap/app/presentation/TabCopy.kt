@@ -154,7 +154,9 @@ object TabCopy {
                 strings.get(R.string.core_tab_charge_sleep_rest), chargeAmount(recharged, +1), filled,
                 abs(recharged.toInt()), recharged.toInt() != 0,
             ),
-            ChargeRow(strings.get(R.string.core_tab_charge_movement), drainedAmount(movement), drained, drainedAmount(movement).toInt(), false),
+            ChargeRow(
+                strings.get(R.string.core_tab_charge_movement), drainedAmount(movement), drained, drainedAmount(movement).toInt(), false,
+            ),
             ChargeRow(strings.get(R.string.core_tab_charge_stress), drainedAmount(stress), drained, drainedAmount(stress).toInt(), false),
             ChargeRow(strings.get(R.string.core_tab_charge_awake), drainedAmount(awake), drained, drainedAmount(awake).toInt(), false),
         )

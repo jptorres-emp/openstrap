@@ -19,7 +19,10 @@ import org.openstrap.app.ui.theme.Space
  * The pieces the cards of Today and the tabs share: a number with its unit, and the status line under it.
  */
 
-/** A card's number in dots with its [unit] after it, or the dim waiting dash while there is no [value]. Used by [CardNumber] and [EdgeValue]. */
+/**
+ * A card's number in dots with its [unit] after it, or the dim waiting dash while there is no [value]. Used by
+ * [CardNumber] and [EdgeValue].
+ */
 @Composable
 internal fun NumberWithUnit(value: String?, unit: String?, modifier: Modifier = Modifier, dot: DotSize = DotSize.Edge) {
     Row(modifier, verticalAlignment = Alignment.Bottom) {

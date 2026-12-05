@@ -16,6 +16,9 @@ object Http {
 
     private const val BUFFER = 16 * 1024
 
+    /** The status codes of a reply that worked. */
+    private val OK = 200..299
+
     /** A connection to [url] with the connect timeout, [readMs] and [headers] set. The caller must disconnect it. */
     fun open(url: String, readMs: Int, headers: Map<String, String> = emptyMap()): HttpURLConnection {
         val conn = URL(url).openConnection() as HttpURLConnection
@@ -27,7 +30,7 @@ object Http {
 
     /** The text of the reply on [conn]: its body when the status is 2xx, else its error body, empty when there is none. */
     fun replyText(conn: HttpURLConnection, code: Int, maxBytes: Int = MAX_TEXT_BYTES): String =
-        (if (code in 200..299) conn.inputStream else conn.errorStream)?.use { readText(it, maxBytes) }.orEmpty()
+        (if (code in OK) conn.inputStream else conn.errorStream)?.use { readText(it, maxBytes) }.orEmpty()
 
     /** All of [input] as UTF-8 text. Throws [IOException] when it holds more than [maxBytes]. */
     fun readText(input: InputStream, maxBytes: Int = MAX_TEXT_BYTES): String =

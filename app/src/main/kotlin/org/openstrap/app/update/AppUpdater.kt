@@ -368,7 +368,8 @@ class AppUpdater(
     }
 
     private fun signers(info: PackageInfo): Set<String> =
-        info.signingInfo?.apkContentsSigners.orEmpty().mapTo(HashSet()) { MessageDigest.getInstance("SHA-256").digest(it.toByteArray()).toHex() }
+        info.signingInfo?.apkContentsSigners.orEmpty()
+            .mapTo(HashSet()) { MessageDigest.getInstance("SHA-256").digest(it.toByteArray()).toHex() }
 
     /**
      * One package installer session for [file], which Android reports on to [UpdateReceiver]. A session that fails before its
@@ -407,12 +408,11 @@ class AppUpdater(
 
     /** A small text file (SHA256SUMS.txt) or GitHub's API reply. */
     private suspend fun get(url: String, github: Boolean = false): String = withContext(Dispatchers.IO) {
-        val headers = linkedMapOf("User-Agent" to "unstrap/$installed")
+        val conn = Http.open(url, 20_000, mapOf("User-Agent" to "unstrap/$installed"))
         if (github) {
-            headers["Accept"] = "application/vnd.github+json"
-            headers["X-GitHub-Api-Version"] = "2022-11-28"
+            conn.setRequestProperty("Accept", "application/vnd.github+json")
+            conn.setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
         }
-        val conn = Http.open(url, 20_000, headers)
         try {
             val code = conn.responseCode
             if (code !in 200..299) throw IOException("HTTP $code from $url")

@@ -14,6 +14,7 @@ import java.util.Locale
  * ("Tuesday"), then the date ("Tue 21 Oct"), with the year when it's from an earlier one ("Tue 21 Oct 2025"). The
  * words follow the app's language (res/values/strings_core_days.xml), the weekday and month names the phone's.
  */
+@Suppress("TooManyFunctions")
 object DayWords {
     val TODAY: String get() = Strings.app.get(R.string.core_day_today)
     val YESTERDAY: String get() = Strings.app.get(R.string.core_day_yesterday)

@@ -137,7 +137,8 @@ object SummaryCopy {
     fun recoverFigure(minutes: Int?, strings: Strings = Strings.app): RecoverFigure? {
         val m = minutes?.takeIf { it > 0 } ?: return null
         val hours = Math.round(m / 60.0)
-        val text = if (m < 90) strings.format(R.string.workout_summary_minutes, m) else strings.format(R.string.workout_summary_hours, hours)
+        val text =
+            if (m < 90) strings.format(R.string.workout_summary_minutes, m) else strings.format(R.string.workout_summary_hours, hours)
         return RecoverFigure(text, if (m < 90) m else hours.toInt(), text.split(" ", limit = 2).getOrNull(1))
     }
 

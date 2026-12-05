@@ -7,6 +7,7 @@ import java.time.Instant
 import java.time.ZoneId
 
 /** Pure aggregation helpers for the dashboard; kept free of Android types so they're unit-testable. */
+@Suppress("TooManyFunctions")
 object Summaries {
     /** The day's steps from its [minutes], each counted by [steps]. */
     fun totalSteps(minutes: List<ActivityMinute>): Int = minutes.sumOf(::steps)

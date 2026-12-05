@@ -392,7 +392,8 @@ private fun ChargeDetail(
         }
         if (now != null) item {
             Column {
-                DetailSentence(DetailCopy.charge(now, atWake, TabCopy.drainedAmount(c.drained).toInt(), c.anchored, isToday, LocalTime.now().hour))
+                val drained = TabCopy.drainedAmount(c.drained).toInt()
+                DetailSentence(DetailCopy.charge(now, atWake, drained, c.anchored, isToday, LocalTime.now().hour))
                 InfoCopy.chargeNotes(c).firstOrNull()?.let { note ->
                     Box(Modifier.clickable { info = true }) { HaloNote(note, variant = NoteVariant.Caveat, dot = color) }
                 }

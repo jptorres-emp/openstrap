@@ -324,7 +324,7 @@ internal fun SportPicker(selected: Int, recent: List<Int>, contentPadding: Paddi
         item { HaloPageHeader(stringResource(if (selected >= 0) R.string.glow_choose_change_title else
             R.string.glow_choose_pick_title), onBack) }
         if (selected >= 0) item(key = "now") { NowCard(selected) }
-        item { HaloSearchField(query, stringResource(R.string.glow_choose_search)) { query = it } }
+        item { HaloSearchField(query, stringResource(R.string.glow_choose_search), { query = it }) }
         if (query.isNotBlank()) {
             item(key = "found") { SearchResults(query, onPick) }
             return@HaloPageList
@@ -525,7 +525,7 @@ private fun SearchPage(contentPadding: PaddingValues, onPick: (Int) -> Unit, onB
                 HaloIconButton(AppIcons.ArrowLeft, stringResource(R.string.glow_back), onBack)
                 Spacer(Modifier.width(Space.S12))
                 Box(Modifier.weight(1f).then(modifier)) {
-                    HaloSearchField(query, stringResource(R.string.glow_choose_search_all), Modifier.focusRequester(focus)) { query = it }
+                    HaloSearchField(query, stringResource(R.string.glow_choose_search_all), { query = it }, Modifier.focusRequester(focus))
                 }
             }
         }

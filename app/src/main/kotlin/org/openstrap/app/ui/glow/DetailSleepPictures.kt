@@ -34,7 +34,6 @@ import androidx.compose.ui.unit.dp
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import java.util.Locale
 import org.openstrap.app.data.SleepHistory
 import org.openstrap.app.data.SleepNight
 import org.openstrap.app.data.Summaries

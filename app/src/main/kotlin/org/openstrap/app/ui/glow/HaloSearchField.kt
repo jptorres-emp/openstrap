@@ -39,7 +39,7 @@ import org.openstrap.app.ui.theme.SportIcons
  * search icon, the [hint] while empty and a clear mark once something is typed.
  */
 @Composable
-internal fun HaloSearchField(query: String, hint: String, modifier: Modifier = Modifier, onChange: (String) -> Unit) {
+internal fun HaloSearchField(query: String, hint: String, onChange: (String) -> Unit, modifier: Modifier = Modifier) {
     val keyboard = LocalSoftwareKeyboardController.current
     BasicTextField(
         query, onChange, modifier.fillMaxWidth(), singleLine = true,

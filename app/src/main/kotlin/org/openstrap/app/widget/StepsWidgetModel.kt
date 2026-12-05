@@ -1,5 +1,7 @@
 package org.openstrap.app.widget
 
+import org.openstrap.app.presentation.DayWords
+import org.openstrap.app.presentation.DayClock
 import org.openstrap.app.R
 import org.openstrap.app.data.Summaries
 import org.openstrap.app.i18n.Strings
@@ -8,7 +10,6 @@ import org.openstrap.app.ui.glow.draw.DotSize
 import org.openstrap.app.ui.glow.draw.WeekBarsLook
 import java.text.DecimalFormatSymbols
 import java.time.LocalDate
-import java.time.format.TextStyle
 import java.util.Locale
 import org.openstrap.app.data.Weeks
 import org.openstrap.app.presentation.Units
@@ -156,7 +157,7 @@ data class StepsWidgetModel(
         /** The days of [today]'s week, from [locale]'s first day ([Weeks]), each as it stands against [goal]. */
         fun week(today: LocalDate, steps: Int, goal: Int, past: Map<LocalDate, Int>, locale: Locale): List<StepsWeekDay> =
             Weeks.days(today, Weeks.firstDay(locale)).map { d ->
-                val letter = d.dayOfWeek.getDisplayName(TextStyle.NARROW, locale)
+                val letter = DayWords.weekdayNarrow(d, locale)
                 when {
                     d > today -> StepsWeekDay(d, letter, null, StepsDay.ToCome)
                     d == today -> StepsWeekDay(d, letter, steps, StepsDay.Today)
@@ -203,7 +204,7 @@ object StepsLayout {
     const val MIN_LINE_DP = 20f
 
     /** The hours under the day's dots, as the Steps card's, a Caption each; the gap above them. */
-    val HOUR_LABELS = listOf("00", "06", "12", "18", "24")
+    val HOUR_LABELS = DayClock.HOUR_LABELS
     const val HOUR_LABELS_GAP_DP = 4f
 
     /** The least the dots' picture is, dp, for the hours to go under it. */

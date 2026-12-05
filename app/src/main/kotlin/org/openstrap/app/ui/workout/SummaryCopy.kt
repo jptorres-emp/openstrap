@@ -18,6 +18,9 @@ import org.openstrap.app.presentation.WorkoutCopy
  */
 
 /** The hero right after a workout: still [watching] the first minute, or the [drop] once it's done, and its line. */
+/** A time to recover as its whole [text] ("14 h"), the [number] in it and the [unit] after it, null when it has none. */
+data class RecoverFigure(val text: String, val number: Int, val unit: String?)
+
 data class CalmDownLine(val watching: Boolean, val drop: Int?, val text: String)
 
 /**
@@ -128,13 +131,14 @@ object SummaryCopy {
     private const val CARRIED_SHOWN_MIN = 60
 
     /** A time to recover on its own: "14 h", "40 min"; null without one. */
-    fun recoverSpan(minutes: Int?, strings: Strings = Strings.app): String? {
+    fun recoverSpan(minutes: Int?, strings: Strings = Strings.app): String? = recoverFigure(minutes, strings)?.text
+
+    /** [recoverSpan] in parts, for a figure with its unit beside it: "14 h" is [number] 14, [unit] "h". */
+    fun recoverFigure(minutes: Int?, strings: Strings = Strings.app): RecoverFigure? {
         val m = minutes?.takeIf { it > 0 } ?: return null
-        return if (m < 90) {
-            strings.format(R.string.workout_summary_minutes, m)
-        } else {
-            strings.format(R.string.workout_summary_hours, Math.round(m / 60.0))
-        }
+        val hours = Math.round(m / 60.0)
+        val text = if (m < 90) strings.format(R.string.workout_summary_minutes, m) else strings.format(R.string.workout_summary_hours, hours)
+        return RecoverFigure(text, if (m < 90) m else hours.toInt(), text.split(" ", limit = 2).getOrNull(1))
     }
 
     /**

@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.app.presentation.SECONDS_PER_MINUTE
+import org.openstrap.app.presentation.DayClock
 import androidx.compose.runtime.ReadOnlyComposable
 import org.openstrap.app.ui.theme.OnSurface
 import org.openstrap.app.ui.theme.IconSize
@@ -564,7 +566,6 @@ internal fun DetailEmpty(text: String) {
 
 /* ------------------------------------------- Metric detail ------------------------------------------ */
 
-private val HOURS = listOf("00", "06", "12", "18", "24")
 
 /**
  * A day's value of [metric]: the live or latest heart rate, the resting heart rate, the day's steps, HRV from the night's
@@ -973,7 +974,6 @@ private fun scrubAt(metric: Metric, v: Float, at: Long, slot: Long, strings: Str
     null,
 )
 
-private const val SECONDS_PER_MINUTE = 60L
 
 /** A held hour's steps in the headline: "steps, 09:00 to 10:00". */
 private fun hourSteps(hour: Int, steps: Float, strings: Strings = Strings.app): DetailHeadline {
@@ -1045,7 +1045,7 @@ private fun DayChart(metric: Metric, state: DayUiState, color: Color, hasValue: 
                     state.hourlySteps.mapIndexed { h, v -> if (nowHour != null && h > nowHour) null else v }
                 }
                 DetailColumns(
-                    hours, color, HOURS, alpha = 0.75f, highlight = nowHour,
+                    hours, color, DayClock.HOUR_LABELS, alpha = 0.75f, highlight = nowHour,
                     format = { Units.count(Math.round(it), Units.DOT_LOCALE) },
                     onScrub = { h -> onScrub(h?.let { hourSteps(it, state.hourlySteps[it]) }) },
                 )
@@ -1064,7 +1064,7 @@ private fun DayChart(metric: Metric, state: DayUiState, color: Color, hasValue: 
                 // Readings come every minute for heart rate, sparser for the rest.
                 val slot = if (metric == Metric.HeartRate) 5 * 60L else 15 * 60L
                 val values = remember(series, window) { bucket(series, window, slot) }
-                val labels = if (window == day) HOURS else listOf(clock(window.first), clock(window.last))
+                val labels = if (window == day) DayClock.HOUR_LABELS else listOf(clock(window.first), clock(window.last))
                 // The hour bands run from the stored minute readings, so the day's low and high are on the chart.
                 val spread = if (metric == Metric.HeartRate) {
                     remember(state.heartMinutes, window, slot, values.size) { spreadOf(state.heartMinutes, window, slot, values.size) }
@@ -1377,7 +1377,7 @@ private fun ActivityScoreRow(
             )
         }
         else -> {
-            val distance = a?.distanceMeters ?: state.distanceMeters?.toFloat()
+            val distance = dayDistance(a?.distanceMeters, state.distanceMeters)
             ScoreRow(
                 score, org.openstrap.app.ui.theme.MetricColors.steps, distance?.let { Units.major(it, Units.Precision.Day) },
                 if (distance == null) NO_VALUE else org.openstrap.app.presentation.ActivityCopy.distanceSource(a?.distanceMeters != null),

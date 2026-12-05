@@ -103,6 +103,13 @@ object Summaries {
         return best?.let { Math.round(it).toInt() }
     }
 
+    /** Minutes of heart-rate data a day needs before we estimate its resting HR ourselves. */
+    const val MIN_MINUTES_FOR_ESTIMATE = 6 * 60
+
+    /** Our own resting HR for a day's [series], or null when the day has too little data to mean anything. */
+    fun restingHrFallback(series: List<Pair<Long, Int>>): Int? =
+        if (series.size >= MIN_MINUTES_FOR_ESTIMATE) estimateRestingHr(series) else null
+
     data class SleepBreakdown(
         val asleepSeconds: Long,
         val awakeSeconds: Long,

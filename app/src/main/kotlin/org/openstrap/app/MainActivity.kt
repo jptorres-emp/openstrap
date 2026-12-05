@@ -109,6 +109,7 @@ import org.openstrap.app.ui.root.rememberShownDay
 import org.openstrap.app.ui.root.rememberStrapHeader
 import org.openstrap.app.ui.root.rememberTodayMoment
 import org.openstrap.app.ui.root.tabItems
+import org.openstrap.app.ui.glow.draw.LocalPlainNumbers
 import org.openstrap.app.ui.theme.OpenStrapTheme
 import org.openstrap.app.ui.workout.WorkoutsViewModel
 
@@ -136,8 +137,12 @@ class MainActivity : ComponentActivity() {
         // pile the old request on top of where the user had got to.
         if (savedInstanceState == null && !launchedFromHistory(intent)) showWorkoutFromIntent()
         setContent {
+            // On until read, as the fork's setting is by default, so its numbers don't start as dots.
+            val plainNumbers by container.settings.plainNumbers.collectAsStateWithLifecycle(true)
             OpenStrapTheme {
-                AppRoot(container, navRequests, previews, pendingStrap)
+                CompositionLocalProvider(LocalPlainNumbers provides plainNumbers) {
+                    AppRoot(container, navRequests, previews, pendingStrap)
+                }
             }
         }
     }
@@ -417,7 +422,7 @@ private fun AppRoot(
     val gates = rememberPermissionGates(pendingStrap, { WorkoutLocation.granted(container.app) }) { (plan, saved) ->
         container.workout.start(
             plan.sportType, plan.askToEnd, plan.target, plan.useGps, plan.keepRoute, plan.rest, plan.setsTarget,
-            logSets = plan.logSets, structure = plan.structure,
+            logSets = plan.logSets, structure = plan.structure, trackSets = plan.trackSets,
         )
         saved?.let { s -> rootVm.saveSportSettings(plan.sportType, s) }
         nav.workoutStarted()

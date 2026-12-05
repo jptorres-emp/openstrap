@@ -52,6 +52,7 @@ import org.openstrap.app.ui.alarms.AlarmsScreen
 import org.openstrap.app.ui.alarms.AlarmsViewModel
 import org.openstrap.app.ui.alarms.HealthAlertsScreen
 import org.openstrap.app.ui.alarms.PhoneAlertsScreen
+import org.openstrap.app.ui.device.AppearancePage
 import org.openstrap.app.ui.device.WorkoutSettingsScreen
 import org.openstrap.app.ui.components.GrowFromButton
 import org.openstrap.app.ui.components.GrowProgress
@@ -252,6 +253,10 @@ private fun DataPage(
                 onBack = close,
             )
         }
+        Page.Appearance -> {
+            val plainNumbers by hooks.rootVm.plainNumbers.collectAsStateWithLifecycle()
+            AppearancePage(plainNumbers, padding, onPlainNumbers = hooks.rootVm::setPlainNumbers, onBack = close)
+        }
         Page.Diagnostics -> {
             val log by container.strap.log.collectAsStateWithLifecycle()
             DiagnosticsScreen(log, padding, onBack = close)
@@ -306,6 +311,7 @@ private fun YouPageHost(
     }
     var journaling by rememberSaveable { mutableStateOf(false) }
     val askToEnd by hooks.rootVm.askToEnd.collectAsStateWithLifecycle()
+    val plainNumbers by hooks.rootVm.plainNumbers.collectAsStateWithLifecycle()
     // The Sleep goal row's own sheet, a small picker in place of the five goals.
     var sleepGoalOpen by rememberSaveable { mutableStateOf(false) }
     // Permissions can be taken back in Health Connect while away: the row says so on return.
@@ -323,6 +329,8 @@ private fun YouPageHost(
         onGoalsAndBests = { open(Page.GoalsAndBests) },
         askToEnd = askToEnd,
         onWorkouts = { open(Page.WorkoutSettings) },
+        plainNumbers = plainNumbers,
+        onAppearance = { open(Page.Appearance) },
         healthConnectAuto = hcAuto,
         healthConnectAvailability = hcAvailability,
         onHealthConnect = { open(Page.HealthConnect) },
@@ -473,6 +481,7 @@ private fun HealthConnectPageHost(hooks: PageHooks, padding: PaddingValues, onBa
         onBack = onBack,
         caloriesMissing = hooks.healthConnect.caloriesMissing,
         onOfferCalories = hooks.healthConnect.offerCalories,
+        offersSkinTemperature = hooks.healthConnect.offersSkinTemperature,
     )
 }
 

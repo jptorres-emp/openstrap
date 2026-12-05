@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -44,6 +45,7 @@ import org.openstrap.app.ui.glow.DotMatrixText
 import org.openstrap.app.ui.glow.GlowType
 import org.openstrap.app.ui.glow.ReportsPage
 import org.openstrap.app.ui.glow.draw.DotSize
+import org.openstrap.app.ui.glow.draw.LocalPlainNumbers
 import org.openstrap.app.ui.theme.OpenStrapTheme
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -54,8 +56,8 @@ import java.time.LocalDate
 import kotlin.random.Random
 
 /**
- * The fork's own pieces drawn to PNGs under build/shots, for a look without a phone: the numbers in Barlow Condensed
- * at every size, the weight sheet's body, the Reports page's week, month and Training view (from 60 made-up days run
+ * The fork's own pieces drawn to PNGs under build/shots, for a look without a phone, with the fork's default plain
+ * numbers ([LocalPlainNumbers], in Barlow Condensed): the numbers at every size, the weight sheet's body, the Reports page's week, month and Training view (from 60 made-up days run
  * through the reports' own sums) and the journal, in Portuguese (the fork's language) and English. Off unless
  * OPENSTRAP_SHOTS is set (the wip check sets it).
  */
@@ -68,7 +70,11 @@ class ForkShotsTest {
     @Before fun only() = assumeTrue(System.getenv("OPENSTRAP_SHOTS") != null)
 
     private fun shot(name: String, then: (() -> Unit)? = null, content: @Composable () -> Unit) {
-        rules.compose.setContent { OpenStrapTheme { Box(Modifier.background(Color.Black).padding(16.dp)) { content() } } }
+        rules.compose.setContent {
+            CompositionLocalProvider(LocalPlainNumbers provides true) {
+                OpenStrapTheme { Box(Modifier.background(Color.Black).padding(16.dp)) { content() } }
+            }
+        }
         rules.compose.waitForIdle()
         if (then != null) {
             then()

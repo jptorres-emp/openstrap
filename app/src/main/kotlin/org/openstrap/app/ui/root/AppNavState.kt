@@ -53,6 +53,7 @@ enum class Page(
     /** The fork's reports and the journal's effects (jptorres-emp/openstrap). */
     Reports(PageRowKeys.REPORTS),
     WorkoutSettings(PageRowKeys.WORKOUTS),
+    Appearance(PageRowKeys.APPEARANCE),
     AllBadges,
     WeeklyRecap,
     Strap,

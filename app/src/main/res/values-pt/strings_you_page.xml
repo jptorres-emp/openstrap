@@ -20,7 +20,11 @@
     <string name="you_row_sample_data">Juntar dados de exemplo</string>
     <string name="you_row_sample_data_note">Só nas apps de desenvolvimento e demonstração</string>
     <string name="you_section_your_data">Os teus dados</string>
-    <string name="you_section_help">Ajuda</string>
+    <string name="you_section_app">App</string>
+    <string name="you_row_appearance">Aparência</string>
+    <string name="you_row_plain_numbers">Números simples</string>
+    <string name="you_row_plain_numbers_note">Números grandes em algarismos, em vez de pontos</string>
+    <string name="you_appearance_dot_numbers">Números em pontos</string>
     <plurals name="you_goals_and_bests_line">
         <item quantity="one">%1$d treino por semana</item>
         <item quantity="many">%1$d treinos por semana</item>

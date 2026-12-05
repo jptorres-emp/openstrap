@@ -223,15 +223,11 @@ class SleepWidgetModelTest {
         // A score of 100 shrinks the dots to keep the word, and at 1.3 drops the word before the dots get too small.
         val hundred = SleepLayout.small(m.copy(score = "100", word = "Great"), small.first, small.second, 1f)
         assertEquals("Great", hundred.row.word)
-        // The fork's Barlow figures are narrower than the dots were, so 100 may fit without shrinking: never past the
-        // Small's own size.
-        assertTrue(hundred.row.dot <= WidgetHero.dot(WidgetSizes.Small, small.second))
+        assertTrue(hundred.row.dot < SleepLayout.SMALL_DOT)
         assertTrue(hundred.row.width("100", 1f, SleepLayout.SMALL_WORD_GAP_DP) <= small.first + 1e-3f)
         val big = SleepLayout.small(m.copy(score = "100", word = "Great"), small.first, small.second, 1.3f)
-        // With the fork's narrower figures the word can stay at 1.3 as well; either way the row fits, and without it
-        // the number takes the Small's own size.
-        assertTrue(big.row.width("100", 1.3f, SleepLayout.SMALL_WORD_GAP_DP) <= small.first + 1e-3f || big.row.wordLines > 1)
-        if (big.row.word == null) assertEquals(WidgetHero.dot(WidgetSizes.Small, small.second), big.row.dot, 0f)
+        assertNull(big.row.word)
+        assertEquals(WidgetHero.dot(WidgetSizes.Small, small.second), big.row.dot, 0f)
     }
 
     @Test fun `the Wide fits its width and height at every size, dropping the legend before clipping`() {

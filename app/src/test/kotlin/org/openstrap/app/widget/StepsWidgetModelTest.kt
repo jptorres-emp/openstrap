@@ -203,13 +203,10 @@ class StepsWidgetModelTest {
         // At 1.3 the lines are too tall for the grid's gaps: the number and the bar stay, "today" and the share go.
         assertFalse(big.word)
         assertFalse(big.share)
-        // Five figures fit: the fork's narrower Barlow figures need no shrink for them, so eight show the shrink to the
-        // width rather than a clip.
-        val five = StepsLayout.small("12,345", "Goal met", small.first, small.second, 1f)
-        assertTrue(StepsLayout.dotsWidth("12,345", five.dot) <= small.first + 1e-3f)
-        val many = StepsLayout.small("12,345,678", "Goal met", small.first, small.second, 1f)
+        // Five figures shrink the dots to the width rather than clip.
+        val many = StepsLayout.small("12,345", "Goal met", small.first, small.second, 1f)
         assertTrue(many.dot < StepsLayout.SMALL_DOT)
-        assertTrue(StepsLayout.dotsWidth("12,345,678", many.dot) <= small.first + 1e-3f)
+        assertTrue(StepsLayout.dotsWidth("12,345", many.dot) <= small.first + 1e-3f)
     }
 
     @Test fun `the Wide's number row fits its width at both font sizes`() {
@@ -231,10 +228,7 @@ class StepsWidgetModelTest {
             val total = WidgetText.line(WidgetText.TITLE_SP, scale) + row.height(scale) + line + 2 * StepsLayout.MIN_GAP_DP
             assertTrue("at $scale: $total", total <= wide.second + 1e-3f)
         }
-        // The fork's narrower Barlow figures keep the Wide's number bigger than the original's dots, so the line takes
-        // what's left under it: more than its least, if short of its full height.
-        val line = StepsLayout.wideLine(wide.second, StepsLayout.numberRow("8,432", "1,568 to go", wide.first, 1f), 1f)!!
-        assertTrue("line $line", line >= StepsLayout.MIN_LINE_DP && line <= StepsLayout.LINE_DP)
+        assertEquals(StepsLayout.LINE_DP, StepsLayout.wideLine(wide.second, StepsLayout.numberRow("8,432", "1,568 to go", wide.first, 1f), 1f)!!, 0f)
         // A font too large for the line drops it rather than clip.
         assertNull(StepsLayout.wideLine(wide.second, StepsLayout.numberRow("8,432", "1,568 to go", wide.first, 2.4f), 2.4f))
     }

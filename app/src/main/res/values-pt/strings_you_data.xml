@@ -62,6 +62,8 @@
     <string name="you_hc_open_note">Autorizações e dados</string>
     <string name="you_hc_calories_note">Calorias, frequência respiratória e VO2 máx ficam de fora até as permitires.</string>
     <string name="you_hc_calories_offer">Permitir calorias, frequência respiratória e VO2 máx</string>
+    <string name="you_hc_optional_skin_note">Calorias, frequência respiratória, VO2 máx e temperatura da pele ficam de fora até as permitires.</string>
+    <string name="you_hc_optional_skin_offer">Permitir temperatura da pele e mais</string>
     <string name="you_hc_install">Instalar o Health Connect</string>
     <string name="you_hc_install_note">Neste telemóvel o Health Connect é uma app da Play Store. Instala-a para copiares lá os teus dados.</string>
     <string name="you_hc_store_failed">Não foi possível abrir a Play Store.</string>

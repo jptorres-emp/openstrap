@@ -32,7 +32,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -51,12 +50,10 @@ import org.openstrap.app.data.WorkoutSuggestions
 import org.openstrap.app.data.Workouts
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.data.db.AppWorkout
-import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.workout.PhoneSummary
 import org.openstrap.app.ui.theme.AppIcons
 import org.openstrap.app.ui.workout.ZONE_COLORS
 import androidx.compose.ui.semantics.onClick
-import org.openstrap.app.ui.workout.SummaryCopy
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -299,15 +296,6 @@ private fun RangeChart(series: List<Pair<Long, Int>>, first: Long, last: Long, f
 
 /* ---------------------------------------------- Summary ---------------------------------------------- */
 
-/** Done right after the end, and Delete workout behind a question. */
-@Composable
-internal fun ColumnScope.SummaryActions(justEnded: Boolean, onDone: () -> Unit, onDelete: () -> Unit) {
-    if (justEnded) {
-        HaloButton(stringResource(R.string.glow_done), onDone, Modifier.fillMaxWidth(), variant = HaloButtonVariant.Primary)
-    }
-    DeleteWorkout(stringResource(R.string.glow_workout_delete_phone), onDelete, Modifier.align(Alignment.CenterHorizontally), wide = true)
-}
-
 /**
  * Delete workout (boards HaloSummaryRun, HaloPastWorkout): a destructive button with a trash icon, asking first; [what]
  * says what deleting it does. [wide] fills the width at 56 (a screen that ends on it); otherwise it is a small pill
@@ -341,7 +329,7 @@ internal fun DeleteWorkout(what: String, onDelete: () -> Unit, modifier: Modifie
 
 /**
  * A phone workout's trim (the user's choice, 2026-11-04): "Trim" on its heart rate card opens the trimmer in a sheet
- * ([TrimSheet]), and what was done to its times reads under the card's chart with Undo ([TrimNote]). [onTrim] saves
+ * ([HaloTrimSheet]), and what was done to its times reads under the card's chart with Undo ([TrimNote]). [onTrim] saves
  * new times, [onUndo] puts back the recorded ones. Whether the sheet is open outlives a rotation.
  */
 @Composable
@@ -361,20 +349,6 @@ internal class WorkoutTrim(
     val isOpen: Boolean get() = shown.value
     val open: () -> Unit = { shown.value = true }
     val close: () -> Unit = { shown.value = false }
-}
-
-/** The trim sheet while [trim] is open: Save saves the new times and closes it. */
-@Composable
-internal fun TrimSheet(trim: WorkoutTrim) {
-    if (!trim.isOpen) return
-    TrimSheet(
-        trim.summary,
-        onSave = { from, to ->
-            trim.close()
-            trim.save(from, to)
-        },
-        onDismiss = trim.close,
-    )
 }
 
 /**
@@ -408,55 +382,6 @@ internal fun trimNote(summary: PhoneSummary, strings: Strings = Strings.app): St
         summary.endReason == AppWorkout.END_CAR && untouched -> strings.format(R.string.glow_workout_trim_car, clock(a.end), left)
         summary.endReason == AppWorkout.END_AUTO && untouched -> strings.format(R.string.glow_workout_trim_auto, clock(a.end), left)
         else -> strings.format(R.string.glow_workout_trim_range, Ranges.times(a.shownStart, a.end))
-    }
-}
-
-/**
- * The trimmer in a sheet, as the sleep page opens a night's times: the times it was recorded as the note, then
- * [WorkoutTrimBar]. Saving changes only what is shown, and nothing recorded is deleted.
- */
-@Composable
-internal fun TrimSheet(summary: PhoneSummary, onSave: (Long, Long) -> Unit, onDismiss: () -> Unit) {
-    val note = SummaryCopy.trimRecorded(clock(summary.recordedStart), clock(summary.recordedEnd))
-    HaloSheet(onDismiss, stringResource(R.string.glow_workout_trim_title), note = note) {
-        WorkoutTrimBar(summary, onSave, onDismiss)
-    }
-}
-
-/**
- * Moves the start and end on the whole recording, as WHOOP allows: the times and length above the bar, then drag
- * either handle along the heart rate in its zones' colours, and what falls outside dims. Cancel and Save under it.
- */
-@Composable
-internal fun WorkoutTrimBar(summary: PhoneSummary, onSave: (Long, Long) -> Unit, onCancel: () -> Unit) {
-    val heartZones = LocalHeartZones.current
-    val a = summary.analysis
-    val first = summary.recordedStart
-    val last = summary.recordedEnd.coerceAtLeast(first + 60)
-    // The handles outlive a rotation, a fold and process death while the sheet stays open (audit K7). They start again
-    // only when the workout or its shown range changes.
-    var from by rememberSaveable(a.workout.start, a.shownStart, a.end) { mutableLongStateOf(a.shownStart) }
-    var to by rememberSaveable(a.workout.start, a.shownStart, a.end) { mutableLongStateOf(a.end) }
-    val step = 10L
-    val points = remember(summary) {
-        val n = ((last - first) / step + 1).toInt().coerceAtLeast(2)
-        org.openstrap.app.data.Summaries.bucketMeans(summary.recorded, n, { ((it.timestamp - first) / step).toInt() }, { it.bpm.toFloat() })
-    }
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.S16)) {
-        Text(SummaryCopy.trimHeader(clock(from), clock(to), to - from), color = Color.White, style = GlowType.body)
-        // Recorded is all it can reach for now: the core and the reach are one, so the bar only trims.
-        TrimBar(
-            points, core = first..last, reach = first..last, from = from, to = to,
-            colorOf = { v -> WorkoutRecorder.liveZone(v.toInt(), a.maxHeartRate, heartZones)?.let { ZONE_COLORS[it] } },
-            onChange = { f, t -> from = f; to = t },
-        )
-        Text(SummaryCopy.TRIM_HINT, color = Ink.Secondary, style = GlowType.secondary)
-        ButtonPair(
-            stringResource(R.string.glow_cancel),
-            onCancel,
-            stringResource(R.string.glow_save),
-            { onSave(from, to) },
-        )
     }
 }
 

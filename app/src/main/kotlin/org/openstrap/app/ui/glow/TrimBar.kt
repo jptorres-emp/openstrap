@@ -276,8 +276,7 @@ internal fun TrimBar(
 /**
  * The trim sheet (board HaloTrimSheet) while [trim] is open: "Trim start and end" with when it was recorded, the times and
  * length kept in Funnel Display Light, the line with its handles and the clocks of what was recorded, a hint, then Cancel
- * and Save. Saving changes only what is shown, and nothing recorded is deleted. This replaces `TrimSheet(trim)` of
- * GlowWorkoutMode.kt for the summary and a past workout.
+ * and Save. Saving changes only what is shown, and nothing recorded is deleted.
  */
 @Composable
 internal fun HaloTrimSheet(trim: WorkoutTrim) {
@@ -291,7 +290,7 @@ internal fun HaloTrimSheet(trim: WorkoutTrim) {
 
 /** What the sheet holds: the kept times, the [TrimBar] with its zone colours, the hint and the two buttons. */
 @Composable
-private fun HaloTrimContent(summary: PhoneSummary, onSave: (Long, Long) -> Unit, onCancel: () -> Unit) {
+internal fun HaloTrimContent(summary: PhoneSummary, onSave: (Long, Long) -> Unit, onCancel: () -> Unit) {
     val heartZones = LocalHeartZones.current
     val a = summary.analysis
     val first = summary.recordedStart

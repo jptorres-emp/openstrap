@@ -101,10 +101,6 @@ data class SleepWidgetModel(
     companion object {
         val TITLE: String get() = Strings.app.get(R.string.system_widget_sleep_title)
 
-        /** The title while yesterday's night stands in: it isn't last night. */
-        val STALE_TITLE: String get() = Strings.app.get(R.string.widget_sleep_name)
-        val LAST_SYNCED: String get() = Strings.app.get(R.string.system_widget_sleep_last_synced)
-
         /**
          * The widget for [today]'s night, or [yesterday]'s with "Earlier night" as the note while this morning's
          * isn't synced. Before any: the title and why, "After your first night" before the strap has seen one

@@ -198,7 +198,6 @@ data class MomentWidgetModel(
         const val TICK_MINUTES = 5L
 
         val ENERGY_LEFT: String get() = Strings.app.get(R.string.system_widget_moment_energy_left)
-        val LEFT: String get() = Strings.app.get(R.string.system_widget_moment_left)
 
         /**
          * The widget at [now]: the moment [org.openstrap.app.data.MomentResolver] gives for the [input] (or a

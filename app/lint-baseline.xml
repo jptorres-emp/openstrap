@@ -169,23 +169,23 @@
     <issue
         id="ModifierParameter"
         message="Modifier parameter should be the first optional parameter"
+        errorLine1="    modifier: Modifier = Modifier, labelLines: Int = 1,"
+        errorLine2="    ~~~~~~~~">
+        <location
+            file="src/main/kotlin/org/openstrap/app/ui/glow/CardKit.kt"
+            line="88"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        message="Modifier parameter should be the first optional parameter"
         errorLine1="    days: List&lt;Pair&lt;String, Boolean>>, color: Color = Color.White, modifier: Modifier = Modifier, today: Int? = null, ticks: Boolean = true, dot: Dp = 28.dp,"
         errorLine2="                                                                   ~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/SummarySections.kt"
             line="888"
             column="68"/>
-    </issue>
-
-    <issue
-        id="ModifierParameter"
-        message="Modifier parameter should be the first optional parameter"
-        errorLine1="    modifier: Modifier = Modifier, labelLines: Int = 1,"
-        errorLine2="    ~~~~~~~~">
-        <location
-            file="src/main/kotlin/org/openstrap/app/ui/glow/TodayCards.kt"
-            line="102"
-            column="5"/>
     </issue>
 
     <issue
@@ -227,8 +227,8 @@
         errorLine1="    var width by remember { mutableStateOf(0f) }"
         errorLine2="                            ~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowCharts.kt"
-            line="161"
+            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowHypnogram.kt"
+            line="90"
             column="29"/>
     </issue>
 
@@ -238,8 +238,8 @@
         errorLine1="    var width by remember { mutableStateOf(0f) }"
         errorLine2="                            ~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowCharts.kt"
-            line="290"
+            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowLineCharts.kt"
+            line="85"
             column="29"/>
     </issue>
 
@@ -249,8 +249,8 @@
         errorLine1="    var width by remember { mutableStateOf(0f) }"
         errorLine2="                            ~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowCharts.kt"
-            line="420"
+            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowLineCharts.kt"
+            line="234"
             column="29"/>
     </issue>
 
@@ -712,7 +712,7 @@
         errorLine2="    ~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/Celebrations.kt"
-            line="132"
+            line="131"
             column="5"/>
     </issue>
 
@@ -723,7 +723,7 @@
         errorLine2="    ~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/Celebrations.kt"
-            line="160"
+            line="159"
             column="5"/>
     </issue>
 
@@ -734,7 +734,7 @@
         errorLine2="    ~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/Celebrations.kt"
-            line="250"
+            line="249"
             column="5"/>
     </issue>
 
@@ -745,7 +745,7 @@
         errorLine2="    ~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/ChooseScreen.kt"
-            line="98"
+            line="92"
             column="5"/>
     </issue>
 
@@ -833,7 +833,7 @@
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/GlowMetricDetail.kt"
-            line="597"
+            line="53"
             column="5"/>
     </issue>
 
@@ -877,7 +877,7 @@
         errorLine2="    ~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/GoalsAndBests.kt"
-            line="143"
+            line="142"
             column="5"/>
     </issue>
 
@@ -888,7 +888,7 @@
         errorLine2="    ~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/GoalsAndBests.kt"
-            line="186"
+            line="180"
             column="5"/>
     </issue>
 
@@ -899,7 +899,7 @@
         errorLine2="    ~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/GoalsAndBests.kt"
-            line="260"
+            line="254"
             column="5"/>
     </issue>
 
@@ -910,7 +910,7 @@
         errorLine2="    ~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/GoalsAndBests.kt"
-            line="294"
+            line="283"
             column="5"/>
     </issue>
 
@@ -1086,7 +1086,7 @@
         errorLine2="    ~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/ChooseScreen.kt"
-            line="275"
+            line="269"
             column="5"/>
     </issue>
 
@@ -1141,7 +1141,7 @@
         errorLine2="    ~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/GlowRecoveryScreen.kt"
-            line="259"
+            line="258"
             column="5"/>
     </issue>
 
@@ -1152,7 +1152,7 @@
         errorLine2="                            ~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/GlowRecoveryScreen.kt"
-            line="332"
+            line="331"
             column="29"/>
     </issue>
 
@@ -1163,7 +1163,7 @@
         errorLine2="                                                                                          ~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/GlowSleepScreen.kt"
-            line="329"
+            line="327"
             column="91"/>
     </issue>
 
@@ -1174,7 +1174,7 @@
         errorLine2="                                                           ~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/GlowSleepScreen.kt"
-            line="349"
+            line="347"
             column="60"/>
     </issue>
 
@@ -1411,6 +1411,17 @@
 
     <issue
         id="ComposeParameterOrder"
+        message="    Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.&#xA;    Current params are: `[value: String?, label: String, big: Boolean = false, horizontal: Alignment.Horizontal = Alignment.Start, /** The hero&apos;s size for a [big] figure, an edge card&apos;s otherwise; a Tall or second glow passes [DotSize.Second]. */&#xA;dot: DotSize = if (big) DotSize.Hero else DotSize.Edge, modifier: Modifier = Modifier, labelLines: Int = 1]` but should be `[value: String?, label: String, modifier: Modifier = Modifier, big: Boolean = false, horizontal: Alignment.Horizontal = Alignment.Start, /** The hero&apos;s size for a [big] figure, an edge card&apos;s otherwise; a Tall or second glow passes [DotSize.Second]. */&#xA;dot: DotSize = if (big) DotSize.Hero else DotSize.Edge, labelLines: Int = 1]`.&#xA;    See https://slackhq.github.io/compose-lints/rules/#ordering-composable-parameters-properly for more information."
+        errorLine1="internal fun HeroFigure("
+        errorLine2="                       ^">
+        <location
+            file="src/main/kotlin/org/openstrap/app/ui/glow/CardKit.kt"
+            line="84"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="ComposeParameterOrder"
         message="    Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.&#xA;    Current params are: `[text: String, modifier: Modifier = Modifier, dot: DotSize, color: Color = Color.White, /** Shrinks the dots below [dot] where the number must fit a space (the live workout&apos;s arc), 0..1. */&#xA;scale: Float = 1f]` but should be `[text: String, dot: DotSize, modifier: Modifier = Modifier, color: Color = Color.White, /** Shrinks the dots below [dot] where the number must fit a space (the live workout&apos;s arc), 0..1. */&#xA;scale: Float = 1f]`.&#xA;    See https://slackhq.github.io/compose-lints/rules/#ordering-composable-parameters-properly for more information."
         errorLine1="fun DotMatrixText("
         errorLine2="                 ^">
@@ -1455,17 +1466,6 @@
 
     <issue
         id="ComposeParameterOrder"
-        message="    Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.&#xA;    Current params are: `[value: String?, label: String, big: Boolean = false, horizontal: Alignment.Horizontal = Alignment.Start, /** The hero&apos;s size for a [big] figure, an edge card&apos;s otherwise; a Tall or second glow passes [DotSize.Second]. */&#xA;dot: DotSize = if (big) DotSize.Hero else DotSize.Edge, modifier: Modifier = Modifier, labelLines: Int = 1]` but should be `[value: String?, label: String, modifier: Modifier = Modifier, big: Boolean = false, horizontal: Alignment.Horizontal = Alignment.Start, /** The hero&apos;s size for a [big] figure, an edge card&apos;s otherwise; a Tall or second glow passes [DotSize.Second]. */&#xA;dot: DotSize = if (big) DotSize.Hero else DotSize.Edge, labelLines: Int = 1]`.&#xA;    See https://slackhq.github.io/compose-lints/rules/#ordering-composable-parameters-properly for more information."
-        errorLine1="internal fun HeroFigure("
-        errorLine2="                       ^">
-        <location
-            file="src/main/kotlin/org/openstrap/app/ui/glow/TodayCards.kt"
-            line="98"
-            column="24"/>
-    </issue>
-
-    <issue
-        id="ComposeParameterOrder"
         message="Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.&#xA;Current params are: `[preferredApiBase: String?, confirmLabel: String, requireKey: Boolean = false, onDismiss: () -> Unit, onConfirm: (DeviceListing, BoundDevice?) -> Unit]` but should be `[preferredApiBase: String?, confirmLabel: String, onDismiss: () -> Unit, requireKey: Boolean = false, onConfirm: (DeviceListing, BoundDevice?) -> Unit]`.&#xA;See https://slackhq.github.io/compose-lints/rules/#ordering-composable-parameters-properly for more information."
         errorLine1="fun ZeppSignInDialog("
         errorLine2="                    ^">
@@ -1493,7 +1493,7 @@
         errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/ActivityDetail.kt"
-            line="800"
+            line="801"
             column="11"/>
     </issue>
 
@@ -1504,7 +1504,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/ActivityDetail.kt"
-            line="854"
+            line="855"
             column="13"/>
     </issue>
 
@@ -1515,7 +1515,7 @@
         errorLine2="                                                                                              ~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/ActivityDetail.kt"
-            line="854"
+            line="855"
             column="95"/>
     </issue>
 
@@ -1543,12 +1543,23 @@
 
     <issue
         id="ComposeUnstableCollections"
+        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;String> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `lines: ImmutableList&lt;String>` or create an `@Immutable` wrapper for this class: `@Immutable data class LinesList(val items: List&lt;String>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
+        errorLine1="    value: String?, lines: List&lt;String>, modifier: Modifier = Modifier,"
+        errorLine2="                           ~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/org/openstrap/app/ui/glow/CardKit.kt"
+            line="104"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="ComposeUnstableCollections"
         message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;Long> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `weekStarts: ImmutableList&lt;Long>` or create an `@Immutable` wrapper for this class: `@Immutable data class WeekStartsList(val items: List&lt;Long>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
         errorLine1="    weekStarts: List&lt;Long>,"
         errorLine2="                ~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/Celebrations.kt"
-            line="164"
+            line="163"
             column="17"/>
     </issue>
 
@@ -1559,7 +1570,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/Celebrations.kt"
-            line="251"
+            line="250"
             column="13"/>
     </issue>
 
@@ -1570,7 +1581,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/ChooseScreen.kt"
-            line="100"
+            line="94"
             column="13"/>
     </issue>
 
@@ -1581,7 +1592,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/ChooseScreen.kt"
-            line="144"
+            line="138"
             column="13"/>
     </issue>
 
@@ -1592,7 +1603,7 @@
         errorLine2="                  ~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/ChooseScreen.kt"
-            line="313"
+            line="307"
             column="19"/>
     </issue>
 
@@ -1603,7 +1614,7 @@
         errorLine2="                                                  ~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/ChooseScreen.kt"
-            line="313"
+            line="307"
             column="51"/>
     </issue>
 
@@ -1614,7 +1625,7 @@
         errorLine2="                                                ~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/ChooseScreen.kt"
-            line="326"
+            line="320"
             column="49"/>
     </issue>
 
@@ -1625,7 +1636,7 @@
         errorLine2="                                    ~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/ChooseScreen.kt"
-            line="412"
+            line="406"
             column="37"/>
     </issue>
 
@@ -1636,7 +1647,7 @@
         errorLine2="                             ~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/ChooseScreen.kt"
-            line="484"
+            line="478"
             column="30"/>
     </issue>
 
@@ -1801,7 +1812,7 @@
         errorLine2="                                 ~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/DetailSleepPictures.kt"
-            line="65"
+            line="64"
             column="34"/>
     </issue>
 
@@ -1812,8 +1823,63 @@
         errorLine2="          ~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/DetailSleepPictures.kt"
-            line="148"
+            line="147"
             column="11"/>
+    </issue>
+
+    <issue
+        id="ComposeUnstableCollections"
+        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;DetailSibling> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `siblings: ImmutableList&lt;DetailSibling>` or create an `@Immutable` wrapper for this class: `@Immutable data class SiblingsList(val items: List&lt;DetailSibling>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
+        errorLine1="    siblings: List&lt;DetailSibling>,"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/org/openstrap/app/ui/glow/DetailTemplate.kt"
+            line="151"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="ComposeUnstableCollections"
+        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;DetailCopy.StripDay> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `strip: ImmutableList&lt;DetailCopy.StripDay>` or create an `@Immutable` wrapper for this class: `@Immutable data class StripList(val items: List&lt;DetailCopy.StripDay>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
+        errorLine1="    strip: List&lt;DetailCopy.StripDay>,"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/org/openstrap/app/ui/glow/DetailTemplate.kt"
+            line="156"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="ComposeUnstableCollections"
+        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;Range> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `ranges: ImmutableList&lt;Range>` or create an `@Immutable` wrapper for this class: `@Immutable data class RangesList(val items: List&lt;Range>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
+        errorLine1="    ranges: List&lt;Range>,"
+        errorLine2="            ~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/org/openstrap/app/ui/glow/DetailTemplate.kt"
+            line="158"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ComposeUnstableCollections"
+        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;DetailCopy.StripDay> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `days: ImmutableList&lt;DetailCopy.StripDay>` or create an `@Immutable` wrapper for this class: `@Immutable data class DaysList(val items: List&lt;DetailCopy.StripDay>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
+        errorLine1="private fun WeekStrip(days: List&lt;DetailCopy.StripDay>, onDay: (LocalDate) -> Unit, modifier: Modifier = Modifier) {"
+        errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/org/openstrap/app/ui/glow/DetailTemplate.kt"
+            line="314"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="ComposeUnstableCollections"
+        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;DetailSibling> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `siblings: ImmutableList&lt;DetailSibling>` or create an `@Immutable` wrapper for this class: `@Immutable data class SiblingsList(val items: List&lt;DetailSibling>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
+        errorLine1="private fun SwitcherSheet(siblings: List&lt;DetailSibling>, color: Color, onDismiss: () -> Unit) {"
+        errorLine2="                                    ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/org/openstrap/app/ui/glow/DetailTemplate.kt"
+            line="351"
+            column="37"/>
     </issue>
 
     <issue
@@ -1856,7 +1922,7 @@
         errorLine2="              ~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/GlowActivityScreen.kt"
-            line="112"
+            line="109"
             column="15"/>
     </issue>
 
@@ -1867,7 +1933,7 @@
         errorLine2="                ~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/GlowActivityScreen.kt"
-            line="135"
+            line="132"
             column="17"/>
     </issue>
 
@@ -1878,7 +1944,7 @@
         errorLine2="                              ~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/GlowActivityScreen.kt"
-            line="226"
+            line="223"
             column="31"/>
     </issue>
 
@@ -1889,7 +1955,7 @@
         errorLine2="                                                ~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/GlowActivityScreen.kt"
-            line="276"
+            line="273"
             column="49"/>
     </issue>
 
@@ -1900,7 +1966,7 @@
         errorLine2="                              ~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/GlowActivityScreen.kt"
-            line="324"
+            line="321"
             column="31"/>
     </issue>
 
@@ -1911,7 +1977,7 @@
         errorLine2="                                                     ~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/GlowActivityScreen.kt"
-            line="513"
+            line="485"
             column="54"/>
     </issue>
 
@@ -1922,140 +1988,8 @@
         errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/GlowActivityScreen.kt"
-            line="584"
+            line="556"
             column="32"/>
-    </issue>
-
-    <issue
-        id="ComposeUnstableCollections"
-        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;Float?> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `values: ImmutableList&lt;Float?>` or create an `@Immutable` wrapper for this class: `@Immutable data class ValuesList(val items: List&lt;Float?>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
-        errorLine1="    values: List&lt;Float?>,"
-        errorLine2="            ~~~~~~~~~~~~">
-        <location
-            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowCharts.kt"
-            line="134"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="ComposeUnstableCollections"
-        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;String> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `labels: ImmutableList&lt;String>` or create an `@Immutable` wrapper for this class: `@Immutable data class LabelsList(val items: List&lt;String>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
-        errorLine1="    labels: List&lt;String> = emptyList(),"
-        errorLine2="            ~~~~~~~~~~~~">
-        <location
-            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowCharts.kt"
-            line="137"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="ComposeUnstableCollections"
-        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;GlowStage> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `stages: ImmutableList&lt;GlowStage>` or create an `@Immutable` wrapper for this class: `@Immutable data class StagesList(val items: List&lt;GlowStage>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
-        errorLine1="    stages: List&lt;GlowStage>,"
-        errorLine2="            ~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowCharts.kt"
-            line="274"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="ComposeUnstableCollections"
-        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;String> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `rowNames: ImmutableList&lt;String>` or create an `@Immutable` wrapper for this class: `@Immutable data class RowNamesList(val items: List&lt;String>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
-        errorLine1="    rowNames: List&lt;String>,"
-        errorLine2="              ~~~~~~~~~~~~">
-        <location
-            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowCharts.kt"
-            line="275"
-            column="15"/>
-    </issue>
-
-    <issue
-        id="ComposeUnstableCollections"
-        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;Color> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `rowColors: ImmutableList&lt;Color>` or create an `@Immutable` wrapper for this class: `@Immutable data class RowColorsList(val items: List&lt;Color>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
-        errorLine1="    rowColors: List&lt;Color>,"
-        errorLine2="               ~~~~~~~~~~~">
-        <location
-            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowCharts.kt"
-            line="277"
-            column="16"/>
-    </issue>
-
-    <issue
-        id="ComposeUnstableCollections"
-        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;String> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `labels: ImmutableList&lt;String>` or create an `@Immutable` wrapper for this class: `@Immutable data class LabelsList(val items: List&lt;String>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
-        errorLine1="    labels: List&lt;String> = emptyList(),"
-        errorLine2="            ~~~~~~~~~~~~">
-        <location
-            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowCharts.kt"
-            line="280"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="ComposeUnstableCollections"
-        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;Float>? is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `usual: ImmutableList&lt;Float>?` or create an `@Immutable` wrapper for this class: `@Immutable data class UsualList(val items: List&lt;Float>?)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
-        errorLine1="fun GhostLine(today: List&lt;Float?>, color: Color, max: Float, modifier: Modifier = Modifier, usual: List&lt;Float>? = null, height: Dp = 56.dp) {"
-        errorLine2="                                                                                                   ~~~~~~~~~~~~">
-        <location
-            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowCharts.kt"
-            line="354"
-            column="100"/>
-    </issue>
-
-    <issue
-        id="ComposeUnstableCollections"
-        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;Float?> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `today: ImmutableList&lt;Float?>` or create an `@Immutable` wrapper for this class: `@Immutable data class TodayList(val items: List&lt;Float?>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
-        errorLine1="fun GhostLine(today: List&lt;Float?>, color: Color, max: Float, modifier: Modifier = Modifier, usual: List&lt;Float>? = null, height: Dp = 56.dp) {"
-        errorLine2="                     ~~~~~~~~~~~~">
-        <location
-            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowCharts.kt"
-            line="354"
-            column="22"/>
-    </issue>
-
-    <issue
-        id="ComposeUnstableCollections"
-        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;Int?> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `values: ImmutableList&lt;Int?>` or create an `@Immutable` wrapper for this class: `@Immutable data class ValuesList(val items: List&lt;Int?>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
-        errorLine1="fun TrendDots(values: List&lt;Int?>, modifier: Modifier = Modifier, height: Dp = 52.dp, band: ClosedFloatingPointRange&lt;Float>? = null) {"
-        errorLine2="                      ~~~~~~~~~~">
-        <location
-            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowCharts.kt"
-            line="373"
-            column="23"/>
-    </issue>
-
-    <issue
-        id="ComposeUnstableCollections"
-        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;Float?> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `values: ImmutableList&lt;Float?>` or create an `@Immutable` wrapper for this class: `@Immutable data class ValuesList(val items: List&lt;Float?>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
-        errorLine1="    values: List&lt;Float?>,"
-        errorLine2="            ~~~~~~~~~~~~">
-        <location
-            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowCharts.kt"
-            line="407"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="ComposeUnstableCollections"
-        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;DetailCopy.Level?> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `levels: ImmutableList&lt;DetailCopy.Level?>` or create an `@Immutable` wrapper for this class: `@Immutable data class LevelsList(val items: List&lt;DetailCopy.Level?>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
-        errorLine1="    levels: List&lt;DetailCopy.Level?>,"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowCharts.kt"
-            line="409"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="ComposeUnstableCollections"
-        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;String> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `labels: ImmutableList&lt;String>` or create an `@Immutable` wrapper for this class: `@Immutable data class LabelsList(val items: List&lt;String>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
-        errorLine1="    labels: List&lt;String> = emptyList(),"
-        errorLine2="            ~~~~~~~~~~~~">
-        <location
-            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowCharts.kt"
-            line="413"
-            column="13"/>
     </issue>
 
     <issue
@@ -2064,8 +1998,8 @@
         errorLine1="    segments: List&lt;Segment>,"
         errorLine2="              ~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowCharts.kt"
-            line="530"
+            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowBars.kt"
+            line="50"
             column="15"/>
     </issue>
 
@@ -2075,8 +2009,8 @@
         errorLine1="    zoneSeconds: List&lt;Int>,"
         errorLine2="                 ~~~~~~~~~">
         <location
-            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowCharts.kt"
-            line="559"
+            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowBars.kt"
+            line="79"
             column="18"/>
     </issue>
 
@@ -2086,8 +2020,8 @@
         errorLine1="    colors: List&lt;Color>,"
         errorLine2="            ~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowCharts.kt"
-            line="560"
+            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowBars.kt"
+            line="80"
             column="13"/>
     </issue>
 
@@ -2097,31 +2031,53 @@
         errorLine1="    items: List&lt;Pair&lt;String, Color>>,"
         errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowCharts.kt"
-            line="582"
+            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowBars.kt"
+            line="102"
             column="12"/>
     </issue>
 
     <issue
         id="ComposeUnstableCollections"
-        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;Float?> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `values: ImmutableList&lt;Float?>` or create an `@Immutable` wrapper for this class: `@Immutable data class ValuesList(val items: List&lt;Float?>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
-        errorLine1="    values: List&lt;Float?>,"
-        errorLine2="            ~~~~~~~~~~~~">
+        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;GlowStage> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `stages: ImmutableList&lt;GlowStage>` or create an `@Immutable` wrapper for this class: `@Immutable data class StagesList(val items: List&lt;GlowStage>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
+        errorLine1="    stages: List&lt;GlowStage>,"
+        errorLine2="            ~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowCharts.kt"
-            line="659"
+            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowHypnogram.kt"
+            line="74"
             column="13"/>
     </issue>
 
     <issue
         id="ComposeUnstableCollections"
-        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;Int?> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `peaks: ImmutableList&lt;Int?>` or create an `@Immutable` wrapper for this class: `@Immutable data class PeaksList(val items: List&lt;Int?>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
-        errorLine1="    peaks: List&lt;Int?>,"
-        errorLine2="           ~~~~~~~~~~">
+        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;String> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `rowNames: ImmutableList&lt;String>` or create an `@Immutable` wrapper for this class: `@Immutable data class RowNamesList(val items: List&lt;String>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
+        errorLine1="    rowNames: List&lt;String>,"
+        errorLine2="              ~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowCharts.kt"
-            line="712"
-            column="12"/>
+            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowHypnogram.kt"
+            line="75"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="ComposeUnstableCollections"
+        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;Color> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `rowColors: ImmutableList&lt;Color>` or create an `@Immutable` wrapper for this class: `@Immutable data class RowColorsList(val items: List&lt;Color>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
+        errorLine1="    rowColors: List&lt;Color>,"
+        errorLine2="               ~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowHypnogram.kt"
+            line="77"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ComposeUnstableCollections"
+        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;String> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `labels: ImmutableList&lt;String>` or create an `@Immutable` wrapper for this class: `@Immutable data class LabelsList(val items: List&lt;String>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
+        errorLine1="    labels: List&lt;String> = emptyList(),"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowHypnogram.kt"
+            line="80"
+            column="13"/>
     </issue>
 
     <issue
@@ -2130,8 +2086,8 @@
         errorLine1="fun StageStrip(spans: List&lt;StageSpan>, modifier: Modifier = Modifier, height: Dp = 6.dp) {"
         errorLine2="                      ~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowCharts.kt"
-            line="761"
+            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowHypnogram.kt"
+            line="154"
             column="23"/>
     </issue>
 
@@ -2159,90 +2115,112 @@
 
     <issue
         id="ComposeUnstableCollections"
-        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;DetailSibling> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `siblings: ImmutableList&lt;DetailSibling>` or create an `@Immutable` wrapper for this class: `@Immutable data class SiblingsList(val items: List&lt;DetailSibling>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
-        errorLine1="    siblings: List&lt;DetailSibling>,"
-        errorLine2="              ~~~~~~~~~~~~~~~~~~~">
+        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;Float?> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `values: ImmutableList&lt;Float?>` or create an `@Immutable` wrapper for this class: `@Immutable data class ValuesList(val items: List&lt;Float?>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
+        errorLine1="    values: List&lt;Float?>,"
+        errorLine2="            ~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowMetricDetail.kt"
-            line="202"
-            column="15"/>
-    </issue>
-
-    <issue
-        id="ComposeUnstableCollections"
-        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;DetailCopy.StripDay> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `strip: ImmutableList&lt;DetailCopy.StripDay>` or create an `@Immutable` wrapper for this class: `@Immutable data class StripList(val items: List&lt;DetailCopy.StripDay>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
-        errorLine1="    strip: List&lt;DetailCopy.StripDay>,"
-        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowMetricDetail.kt"
-            line="207"
-            column="12"/>
-    </issue>
-
-    <issue
-        id="ComposeUnstableCollections"
-        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;Range> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `ranges: ImmutableList&lt;Range>` or create an `@Immutable` wrapper for this class: `@Immutable data class RangesList(val items: List&lt;Range>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
-        errorLine1="    ranges: List&lt;Range>,"
-        errorLine2="            ~~~~~~~~~~~">
-        <location
-            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowMetricDetail.kt"
-            line="209"
+            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowLineCharts.kt"
+            line="58"
             column="13"/>
     </issue>
 
     <issue
         id="ComposeUnstableCollections"
-        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;DetailCopy.StripDay> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `days: ImmutableList&lt;DetailCopy.StripDay>` or create an `@Immutable` wrapper for this class: `@Immutable data class DaysList(val items: List&lt;DetailCopy.StripDay>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
-        errorLine1="private fun WeekStrip(days: List&lt;DetailCopy.StripDay>, onDay: (LocalDate) -> Unit, modifier: Modifier = Modifier) {"
-        errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;String> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `labels: ImmutableList&lt;String>` or create an `@Immutable` wrapper for this class: `@Immutable data class LabelsList(val items: List&lt;String>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
+        errorLine1="    labels: List&lt;String> = emptyList(),"
+        errorLine2="            ~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowMetricDetail.kt"
-            line="487"
-            column="29"/>
+            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowLineCharts.kt"
+            line="61"
+            column="13"/>
     </issue>
 
     <issue
         id="ComposeUnstableCollections"
-        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;DetailSibling> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `siblings: ImmutableList&lt;DetailSibling>` or create an `@Immutable` wrapper for this class: `@Immutable data class SiblingsList(val items: List&lt;DetailSibling>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
-        errorLine1="private fun SwitcherSheet(siblings: List&lt;DetailSibling>, color: Color, onDismiss: () -> Unit) {"
-        errorLine2="                                    ~~~~~~~~~~~~~~~~~~~">
+        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;Float>? is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `usual: ImmutableList&lt;Float>?` or create an `@Immutable` wrapper for this class: `@Immutable data class UsualList(val items: List&lt;Float>?)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
+        errorLine1="fun GhostLine(today: List&lt;Float?>, color: Color, max: Float, modifier: Modifier = Modifier, usual: List&lt;Float>? = null, height: Dp = 56.dp) {"
+        errorLine2="                                                                                                   ~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowMetricDetail.kt"
-            line="524"
-            column="37"/>
+            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowLineCharts.kt"
+            line="168"
+            column="100"/>
     </issue>
 
     <issue
         id="ComposeUnstableCollections"
-        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;DayStat> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `stats: ImmutableList&lt;DayStat>` or create an `@Immutable` wrapper for this class: `@Immutable data class StatsList(val items: List&lt;DayStat>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
-        errorLine1="    metric: Metric, range: Range, stats: List&lt;DayStat>, normal: History.Normal?, start: LocalDate, end: LocalDate, color: Color,"
-        errorLine2="                                         ~~~~~~~~~~~~~">
+        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;Float?> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `today: ImmutableList&lt;Float?>` or create an `@Immutable` wrapper for this class: `@Immutable data class TodayList(val items: List&lt;Float?>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
+        errorLine1="fun GhostLine(today: List&lt;Float?>, color: Color, max: Float, modifier: Modifier = Modifier, usual: List&lt;Float>? = null, height: Dp = 56.dp) {"
+        errorLine2="                     ~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowMetricDetail.kt"
-            line="1147"
-            column="42"/>
+            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowLineCharts.kt"
+            line="168"
+            column="22"/>
     </issue>
 
     <issue
         id="ComposeUnstableCollections"
-        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;Metric> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `related: ImmutableList&lt;Metric>` or create an `@Immutable` wrapper for this class: `@Immutable data class RelatedList(val items: List&lt;Metric>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
-        errorLine1="    related: List&lt;Metric>, scores: List&lt;Score>, state: DayUiState, recovery: org.openstrap.app.data.RecoveryResult?,"
-        errorLine2="             ~~~~~~~~~~~~">
+        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;Int?> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `values: ImmutableList&lt;Int?>` or create an `@Immutable` wrapper for this class: `@Immutable data class ValuesList(val items: List&lt;Int?>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
+        errorLine1="fun TrendDots(values: List&lt;Int?>, modifier: Modifier = Modifier, height: Dp = 52.dp, band: ClosedFloatingPointRange&lt;Float>? = null) {"
+        errorLine2="                      ~~~~~~~~~~">
         <location
-            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowMetricDetail.kt"
-            line="1244"
-            column="14"/>
+            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowLineCharts.kt"
+            line="187"
+            column="23"/>
     </issue>
 
     <issue
         id="ComposeUnstableCollections"
-        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;Score> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `scores: ImmutableList&lt;Score>` or create an `@Immutable` wrapper for this class: `@Immutable data class ScoresList(val items: List&lt;Score>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
-        errorLine1="    related: List&lt;Metric>, scores: List&lt;Score>, state: DayUiState, recovery: org.openstrap.app.data.RecoveryResult?,"
-        errorLine2="                                   ~~~~~~~~~~~">
+        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;Float?> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `values: ImmutableList&lt;Float?>` or create an `@Immutable` wrapper for this class: `@Immutable data class ValuesList(val items: List&lt;Float?>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
+        errorLine1="    values: List&lt;Float?>,"
+        errorLine2="            ~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowMetricDetail.kt"
-            line="1244"
-            column="36"/>
+            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowLineCharts.kt"
+            line="221"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ComposeUnstableCollections"
+        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;DetailCopy.Level?> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `levels: ImmutableList&lt;DetailCopy.Level?>` or create an `@Immutable` wrapper for this class: `@Immutable data class LevelsList(val items: List&lt;DetailCopy.Level?>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
+        errorLine1="    levels: List&lt;DetailCopy.Level?>,"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowLineCharts.kt"
+            line="223"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ComposeUnstableCollections"
+        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;String> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `labels: ImmutableList&lt;String>` or create an `@Immutable` wrapper for this class: `@Immutable data class LabelsList(val items: List&lt;String>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
+        errorLine1="    labels: List&lt;String> = emptyList(),"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowLineCharts.kt"
+            line="227"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ComposeUnstableCollections"
+        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;Float?> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `values: ImmutableList&lt;Float?>` or create an `@Immutable` wrapper for this class: `@Immutable data class ValuesList(val items: List&lt;Float?>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
+        errorLine1="    values: List&lt;Float?>,"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowLineCharts.kt"
+            line="338"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ComposeUnstableCollections"
+        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;Int?> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `peaks: ImmutableList&lt;Int?>` or create an `@Immutable` wrapper for this class: `@Immutable data class PeaksList(val items: List&lt;Int?>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
+        errorLine1="    peaks: List&lt;Int?>,"
+        errorLine2="           ~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/org/openstrap/app/ui/glow/GlowLineCharts.kt"
+            line="391"
+            column="12"/>
     </issue>
 
     <issue
@@ -2252,7 +2230,7 @@
         errorLine2="                                                                                                             ~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/GlowMetricDetail.kt"
-            line="1274"
+            line="368"
             column="110"/>
     </issue>
 
@@ -2263,7 +2241,7 @@
         errorLine2="                                                                                                         ~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/GlowMetricDetail.kt"
-            line="1275"
+            line="369"
             column="106"/>
     </issue>
 
@@ -2274,7 +2252,7 @@
         errorLine2="                                 ~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/GlowRecoveryScreen.kt"
-            line="552"
+            line="535"
             column="34"/>
     </issue>
 
@@ -2285,7 +2263,7 @@
         errorLine2="                                    ~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/GlowSleepScreen.kt"
-            line="216"
+            line="214"
             column="37"/>
     </issue>
 
@@ -2637,7 +2615,7 @@
         errorLine2="            ~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/pictures/LinePictures.kt"
-            line="93"
+            line="94"
             column="13"/>
     </issue>
 
@@ -2648,7 +2626,7 @@
         errorLine2="                     ~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/pictures/LinePictures.kt"
-            line="146"
+            line="147"
             column="22"/>
     </issue>
 
@@ -3204,6 +3182,17 @@
 
     <issue
         id="ComposeUnstableCollections"
+        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;DayStat> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `stats: ImmutableList&lt;DayStat>` or create an `@Immutable` wrapper for this class: `@Immutable data class StatsList(val items: List&lt;DayStat>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
+        errorLine1="    metric: Metric, range: Range, stats: List&lt;DayStat>, normal: History.Normal?, start: LocalDate, end: LocalDate, color: Color,"
+        errorLine2="                                         ~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/org/openstrap/app/ui/glow/MetricDetailCharts.kt"
+            line="221"
+            column="42"/>
+    </issue>
+
+    <issue
+        id="ComposeUnstableCollections"
         message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;Page> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `pages: ImmutableList&lt;Page>` or create an `@Immutable` wrapper for this class: `@Immutable data class PagesList(val items: List&lt;Page>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
         errorLine1="    pages: List&lt;Page>,"
         errorLine2="           ~~~~~~~~~~">
@@ -3347,8 +3336,30 @@
 
     <issue
         id="ComposeUnstableCollections"
+        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;Metric> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `related: ImmutableList&lt;Metric>` or create an `@Immutable` wrapper for this class: `@Immutable data class RelatedList(val items: List&lt;Metric>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
+        errorLine1="    related: List&lt;Metric>, scores: List&lt;Score>, state: DayUiState, recovery: org.openstrap.app.data.RecoveryResult?,"
+        errorLine2="             ~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/org/openstrap/app/ui/glow/RelatedRows.kt"
+            line="33"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="ComposeUnstableCollections"
+        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;Score> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `scores: ImmutableList&lt;Score>` or create an `@Immutable` wrapper for this class: `@Immutable data class ScoresList(val items: List&lt;Score>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
+        errorLine1="    related: List&lt;Metric>, scores: List&lt;Score>, state: DayUiState, recovery: org.openstrap.app.data.RecoveryResult?,"
+        errorLine2="                                   ~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/org/openstrap/app/ui/glow/RelatedRows.kt"
+            line="33"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="ComposeUnstableCollections"
         message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;T> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `items: ImmutableList&lt;T>` or create an `@Immutable` wrapper for this class: `@Immutable data class ItemsList(val items: List&lt;T>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
-        errorLine1="internal fun &lt;T> TokenGrid(items: List&lt;T>, cell: @Composable (T, Modifier) -> Unit) {"
+        errorLine1="internal fun &lt;T> TokenGrid(items: List&lt;T>, modifier: Modifier = Modifier, cell: @Composable (T, Modifier) -> Unit) {"
         errorLine2="                                  ~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/RewardParts.kt"
@@ -3385,7 +3396,7 @@
         errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/ScoreDetail.kt"
-            line="73"
+            line="75"
             column="15"/>
     </issue>
 
@@ -3776,34 +3787,12 @@
 
     <issue
         id="ComposeUnstableCollections"
-        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;String> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `lines: ImmutableList&lt;String>` or create an `@Immutable` wrapper for this class: `@Immutable data class LinesList(val items: List&lt;String>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
-        errorLine1="    value: String?, lines: List&lt;String>, modifier: Modifier = Modifier,"
-        errorLine2="                           ~~~~~~~~~~~~">
-        <location
-            file="src/main/kotlin/org/openstrap/app/ui/glow/TodayCards.kt"
-            line="118"
-            column="28"/>
-    </issue>
-
-    <issue
-        id="ComposeUnstableCollections"
-        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;HealthAlertRow> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `alerts: ImmutableList&lt;HealthAlertRow>` or create an `@Immutable` wrapper for this class: `@Immutable data class AlertsList(val items: List&lt;HealthAlertRow>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
-        errorLine1="internal fun AlertsStrip(alerts: List&lt;HealthAlertRow>, onOpenMetric: (Metric) -> Unit, modifier: Modifier = Modifier) {"
-        errorLine2="                                 ~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/kotlin/org/openstrap/app/ui/glow/TodayCards.kt"
-            line="246"
-            column="34"/>
-    </issue>
-
-    <issue
-        id="ComposeUnstableCollections"
         message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;Float>? is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `usual: ImmutableList&lt;Float>?` or create an `@Immutable` wrapper for this class: `@Immutable data class UsualList(val items: List&lt;Float>?)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
         errorLine1="    state: DayUiState, onClick: () -> Unit, modifier: Modifier = Modifier, usual: List&lt;Float>? = null, upTo: String? = null,"
         errorLine2="                                                                                  ~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/org/openstrap/app/ui/glow/TodayCards.kt"
-            line="577"
+            file="src/main/kotlin/org/openstrap/app/ui/glow/TodayActivityCards.kt"
+            line="41"
             column="83"/>
     </issue>
 
@@ -3813,31 +3802,9 @@
         errorLine1="private fun HourBars(hourly: List&lt;Float>, ink: Color, modifier: Modifier = Modifier) {"
         errorLine2="                             ~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/org/openstrap/app/ui/glow/TodayCards.kt"
-            line="607"
+            file="src/main/kotlin/org/openstrap/app/ui/glow/TodayActivityCards.kt"
+            line="71"
             column="30"/>
-    </issue>
-
-    <issue
-        id="ComposeUnstableCollections"
-        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;Float?> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `scores: ImmutableList&lt;Float?>` or create an `@Immutable` wrapper for this class: `@Immutable data class ScoresList(val items: List&lt;Float?>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
-        errorLine1="private fun NightDots(scores: List&lt;Float?>, ink: Color, modifier: Modifier = Modifier) {"
-        errorLine2="                              ~~~~~~~~~~~~">
-        <location
-            file="src/main/kotlin/org/openstrap/app/ui/glow/TodayCards.kt"
-            line="732"
-            column="31"/>
-    </issue>
-
-    <issue
-        id="ComposeUnstableCollections"
-        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;Float?>? is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `soFar: ImmutableList&lt;Float?>?` or create an `@Immutable` wrapper for this class: `@Immutable data class SoFarList(val items: List&lt;Float?>?)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
-        errorLine1="    now: Int?, status: String, secondGlow: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, soFar: List&lt;Float?>? = null,"
-        errorLine2="                                                                                                               ~~~~~~~~~~~~~">
-        <location
-            file="src/main/kotlin/org/openstrap/app/ui/glow/TodayCards.kt"
-            line="841"
-            column="112"/>
     </issue>
 
     <issue
@@ -3847,8 +3814,41 @@
         errorLine2="                         ~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/TodayCards.kt"
-            line="1028"
+            line="117"
             column="26"/>
+    </issue>
+
+    <issue
+        id="ComposeUnstableCollections"
+        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;Float?> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `scores: ImmutableList&lt;Float?>` or create an `@Immutable` wrapper for this class: `@Immutable data class ScoresList(val items: List&lt;Float?>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
+        errorLine1="private fun NightDots(scores: List&lt;Float?>, ink: Color, modifier: Modifier = Modifier) {"
+        errorLine2="                              ~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/org/openstrap/app/ui/glow/TodayRecoveryCards.kt"
+            line="170"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="ComposeUnstableCollections"
+        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;Float?>? is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `soFar: ImmutableList&lt;Float?>?` or create an `@Immutable` wrapper for this class: `@Immutable data class SoFarList(val items: List&lt;Float?>?)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
+        errorLine1="    now: Int?, status: String, secondGlow: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, soFar: List&lt;Float?>? = null,"
+        errorLine2="                                                                                                               ~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/org/openstrap/app/ui/glow/TodayRecoveryCards.kt"
+            line="276"
+            column="112"/>
+    </issue>
+
+    <issue
+        id="ComposeUnstableCollections"
+        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;HealthAlertRow> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `alerts: ImmutableList&lt;HealthAlertRow>` or create an `@Immutable` wrapper for this class: `@Immutable data class AlertsList(val items: List&lt;HealthAlertRow>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
+        errorLine1="internal fun AlertsStrip(alerts: List&lt;HealthAlertRow>, onOpenMetric: (Metric) -> Unit, modifier: Modifier = Modifier) {"
+        errorLine2="                                 ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/org/openstrap/app/ui/glow/TodayStrips.kt"
+            line="147"
+            column="34"/>
     </issue>
 
     <issue

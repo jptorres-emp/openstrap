@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import org.openstrap.app.data.SleepHistory
 import org.openstrap.app.presentation.StageSpan
 import org.openstrap.app.ui.glow.draw.ChartInk
 import org.openstrap.app.ui.glow.draw.stageColor
@@ -272,9 +273,8 @@ data class BedWake(val bed: LocalTime, val wake: LocalTime)
 
 /** Minutes since the noon before the night, so a night never wraps: bed and wake. Wake is always after bed. */
 internal fun sinceNoon(night: BedWake): Pair<Int, Int> {
-    fun m(t: LocalTime) = Math.floorMod(t.hour * 60 + t.minute - 12 * 60, 24 * 60)
-    val bed = m(night.bed)
-    val wake = m(night.wake).let { if (it <= bed) it + 24 * 60 else it }
+    val bed = SleepHistory.minutesAfterNoon(night.bed)
+    val wake = SleepHistory.minutesAfterNoon(night.wake).let { if (it <= bed) it + 24 * 60 else it }
     return bed to wake
 }
 

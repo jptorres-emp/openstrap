@@ -211,7 +211,7 @@ class RoomDayRepository(
                 // Our own estimate (lowest 30-min average) only means something with most of a day's data.
                 val inDay = { t: Long -> t in w.from..w.to }
                 val series = Summaries.heartRateSeries(hr.filter { inDay(it.timestamp) }, act.filter { inDay(it.timestamp) })
-                val estimated = if (series.size >= MIN_MINUTES_FOR_ESTIMATE) Summaries.estimateRestingHr(series) else null
+                val estimated = Summaries.restingHrFallback(series)
                 DayValue(d, (stored ?: estimated)?.toFloat()) to (stored == null && estimated != null)
             }
             WeeklyTrends(restingTrend.map { it.first }, restingTrend.map { it.second })
@@ -221,9 +221,6 @@ class RoomDayRepository(
     private class WeeklyTrends(val resting: List<DayValue>, val restingEstimated: List<Boolean>)
 
     private companion object {
-        /** Minutes of heart-rate data a day needs before we estimate its resting HR ourselves. */
-        const val MIN_MINUTES_FOR_ESTIMATE = 6 * 60
-
         const val CM_PER_M = 100
     }
 }

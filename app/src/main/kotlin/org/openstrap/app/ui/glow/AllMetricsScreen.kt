@@ -290,7 +290,7 @@ fun AllMetricsSheet(
     BackHandler(enabled = query.isNotEmpty()) { query = "" }
     val shown = remember(groups, query) { filterIndex(groups, query) }
     HaloSheet(onDismiss, stringResource(R.string.glow_metrics_all_metrics), dayName(date), variant = HaloSheetVariant.Grouped) {
-        MetricSearchField(query, { query = it })
+        HaloSearchField(query, stringResource(R.string.glow_metrics_search), { query = it })
         if (shown.isEmpty()) Text(
             stringResource(R.string.glow_metrics_no_match, query.trim()), color = Ink.Secondary,
             style = GlowType.secondary, modifier = Modifier.padding(start = Space.S4, top = Space.S8),

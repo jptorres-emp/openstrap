@@ -37,7 +37,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import java.time.Instant
 import java.time.ZoneId
@@ -274,15 +273,8 @@ internal fun EdgeValue(
     /** An edge card's size; the second glow passes [DotSize.Second]. */
     dot: DotSize = DotSize.Edge,
 ) {
-    if (value != null || waiting) Row(Modifier.padding(top = Space.S12), verticalAlignment = Alignment.Bottom) {
-        if (value != null) HaloBigNumber(value, cardNumberSize(dot), Modifier.cardNumber(value))
-        else WaitingDash(Modifier.padding(vertical = Space.S8), onTile = true)
-        if (unit != null && value != null) Text(
-            unit, color = Ink.Secondary, style = GlowType.secondary, modifier = Modifier.padding(start = Space.S8),
-        )
-    }
-    if (status != null) Text(status, color = statusColor, style = GlowType.secondary, modifier = Modifier.padding(top = Space.S8),
-        maxLines = 2, overflow = TextOverflow.Ellipsis)
+    if (value != null || waiting) NumberWithUnit(value, unit, Modifier.padding(top = Space.S12), dot)
+    if (status != null) CardStatus(status, Space.S8, 2, color = statusColor)
 }
 
 /** A length of time for a big figure: dot digits with the unit words between them, "7 h 40". Text uses [Units.duration]. */
@@ -355,10 +347,7 @@ private fun ColumnScope.SmallPictureBody(
     if (value == null && word != null) FigureWord(word)
     else if (value != null || dash) PictureNumber(value, unit, tag, textColor = text)
     val line = status.takeIf { tag == null || value == null }
-    if (line != null) Text(
-        line, color = text, style = GlowType.secondary,
-        modifier = Modifier.padding(top = Space.S4), maxLines = if (value == null) 2 else 1, overflow = TextOverflow.Ellipsis,
-    )
+    if (line != null) CardStatus(line, Space.S4, if (value == null) 2 else 1, color = text)
 }
 
 /** A Wide picture card under its title: the picture over or under the number, and the status in Secondary. */
@@ -371,10 +360,7 @@ private fun ColumnScope.WidePictureBody(
 ) {
     val numberAndStatus: @Composable () -> Unit = {
         if (value != null || dash) PictureNumber(value, unit, tag, Modifier.padding(top = Space.S12))
-        if (status != null) Text(
-            status, color = Ink.Secondary, style = GlowType.secondary,
-            modifier = Modifier.padding(top = Space.S8), maxLines = 2, overflow = TextOverflow.Ellipsis,
-        )
+        if (status != null) CardStatus(status, Space.S8, 2)
     }
     val drawn: @Composable () -> Unit = {
         val size = if (pictureLast) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().height(WidePictureHeight)
@@ -399,10 +385,7 @@ private fun ColumnScope.WidePictureBody(
 internal fun FigureWord(text: String, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth()) {
         WaitingDash(Modifier.padding(vertical = Space.S8), onTile = true)
-        Text(
-            text, color = Ink.Secondary, style = GlowType.secondary,
-            modifier = Modifier.padding(top = Space.S4), maxLines = 2, overflow = TextOverflow.Ellipsis,
-        )
+        CardStatus(text, Space.S4, 2)
     }
 }
 

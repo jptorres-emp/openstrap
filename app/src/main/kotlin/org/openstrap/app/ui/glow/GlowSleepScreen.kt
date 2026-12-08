@@ -54,8 +54,6 @@ import org.openstrap.app.ui.dashboard.bedtimeOffStatus
 import org.openstrap.app.ui.dashboard.breathingOffStatus
 import org.openstrap.app.ui.dashboard.napDaySpan
 import org.openstrap.app.ui.dashboard.offTag
-import org.openstrap.app.ui.components.cardNumber
-import org.openstrap.app.ui.glow.draw.DotSize
 import org.openstrap.app.ui.glow.pictures.BedWakeBars
 import org.openstrap.app.ui.glow.pictures.Nap
 import org.openstrap.app.ui.glow.pictures.NapDay
@@ -285,16 +283,16 @@ private fun RegularityCard(state: DayUiState, reg: org.openstrap.app.data.SleepR
     HaloCard(size = HaloCardSize.Wide, onClick = onOpen) {
         HaloTitle(stringResource(R.string.glow_sleep_regularity_title), note = stringResource(R.string.glow_sleep_last_7_nights))
         // Waiting for the first night it keeps its shape with the dim dash (spec 4.3).
-        SleepNumber(reg?.sri?.roundToInt()?.toString(), null, tag, Modifier.padding(top = Space.S12), waiting = firstNights && w == null)
+        val sri = reg?.sri?.roundToInt()?.toString()
+        if (sri != null || (firstNights && w == null)) CardNumber(sri, null, tag, Modifier.padding(top = Space.S12))
         val status = when {
             w == null -> if (firstNights) AFTER_FIRST_NIGHT else stringResource(R.string.glow_sleep_regularity_none)
             tag != null -> null
             else -> TabCopy.regularity(reg)
         }
-        status?.let { SleepStatus(it, Modifier.padding(top = Space.S8)) }
+        status?.let { CardStatus(it, Space.S8, 1) }
         w?.usual?.let { u ->
-            SleepStatus(TabCopy.usualTimes(SleepHistory.clockMinutes(u.bedtime), SleepHistory.clockMinutes(u.wake)),
-                Modifier.padding(top = Space.S4))
+            CardStatus(TabCopy.usualTimes(SleepHistory.clockMinutes(u.bedtime), SleepHistory.clockMinutes(u.wake)), Space.S4, 1)
         }
         if (week != null) {
             Spacer(Modifier.height(Space.S12))
@@ -382,8 +380,8 @@ internal fun SleepPictureCard(
             Spacer(Modifier.weight(1f))
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Space.S12)) {
                 Column(Modifier.weight(1f)) {
-                    SleepNumber(value, unit, tag)
-                    status?.let { SleepStatus(it, Modifier.padding(top = Space.S4)) }
+                    CardNumber(value, unit, tag)
+                    status?.let { CardStatus(it, Space.S4, 1) }
                 }
                 picture(Modifier.weight(1f).height(pictureHeight))
             }
@@ -394,29 +392,7 @@ internal fun SleepPictureCard(
             picture(Modifier.fillMaxWidth().weight(1f))
             Spacer(Modifier.height(Space.S8))
         } else Spacer(Modifier.weight(1f))
-        SleepNumber(value, unit, tag)
-        status?.let { SleepStatus(it, Modifier.padding(top = Space.S4)) }
+        CardNumber(value, unit, tag)
+        status?.let { CardStatus(it, Space.S4, 1) }
     }
 }
-
-/** A Sleep card's number in white dots with its unit and news tag ([NumberWithTag]); the dim dash while [waiting]. */
-@Composable
-private fun SleepNumber(value: String?, unit: String?, tag: NewsTag?, modifier: Modifier = Modifier, waiting: Boolean = true) {
-    if (value == null && !waiting) return
-    NumberWithTag(if (value == null) null else tag, modifier) {
-        Row(verticalAlignment = Alignment.Bottom) {
-            if (value != null) HaloBigNumber(value, cardNumberSize(DotSize.Edge), Modifier.cardNumber(value))
-            else WaitingDash(Modifier.padding(vertical = Space.S8), onTile = true)
-            if (unit != null && value != null) {
-                Text(unit, color = Ink.Secondary, style = GlowType.secondary, modifier = Modifier.padding(start = Space.S8))
-            }
-        }
-    }
-}
-
-/** A Sleep card's status line, always Secondary (spec 2.2): colour never says how it's going. */
-@Composable
-private fun SleepStatus(text: String, modifier: Modifier = Modifier) = Text(
-    text, modifier, color = Ink.Secondary, style = GlowType.secondary,
-    maxLines = 1, overflow = TextOverflow.Ellipsis,
-)

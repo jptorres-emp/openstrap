@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.app.ui.dashboard.CaloriesCopy
+import org.openstrap.app.presentation.DayClock
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.presentation.RecoveryBands
 import org.openstrap.app.R
@@ -260,7 +262,7 @@ private fun RecoveryDetail(
                     listOf(
                         usual?.let { Math.round((it.low + it.high) / 2f).toString() } to stringResource(R.string.glow_detail_your_normal),
                         avg?.let { Math.round(it).toString() } to stringResource(R.string.glow_detail_seven_day_average),
-                        score?.let { now -> week.getOrNull(week.size - 2)?.second?.let { y -> signed(now - y) } } to
+                        score?.let { now -> week.getOrNull(week.size - 2)?.second?.let { y -> CaloriesCopy.signed(now - y) } } to
                             stringResource(R.string.glow_detail_vs_yesterday),
                     ),
                     missing = null,
@@ -283,12 +285,7 @@ private fun RecoveryDetail(
 /** How many score points a driver is from your normal to fill its half of the bar. */
 private const val DRIVER_RANGE = 50f
 
-/** A change with its sign: "+22", "−8" with a real minus sign (spec 2.3), or "0". */
-private fun signed(n: Int): String = if (n > 0) "+$n" else if (n < 0) "\u2212${-n}" else "0"
-
 /* ----------------------------------------------- Charge --------------------------------------------- */
-
-private val HOURS = listOf("00", "06", "12", "18", "24")
 
 /**
  * The Charge detail: the day's curve to scrub, where it started and how high and low it went, what filled and drained
@@ -347,7 +344,7 @@ private fun ChargeDetail(
         // What filled and drained it, each a bar from your normal (board HaloDetailEnergy).
         if (c != null && c.anchored && now != null) item {
             val rows = TabCopy.chargeRows(c.recharged, c.drainedExercise, c.drainedStress, c.drainedLiving)
-            val biggest = rows.maxOf { row -> row.value.filter { it.isDigit() }.toIntOrNull() ?: 0 }.coerceAtLeast(1)
+            val biggest = rows.maxOf { row -> row.amount }.coerceAtLeast(1)
             Column {
                 HaloTitle(
                     stringResource(R.string.glow_recovery_what_drove), variant = TitleVariant.OutOfCard,
@@ -355,8 +352,8 @@ private fun ChargeDetail(
                 )
                 DetailDrivers(
                     rows.map { row ->
-                        val n = row.value.filter { it.isDigit() }.toIntOrNull() ?: 0
-                        val up = row.value.startsWith("+")
+                        val n = row.amount
+                        val up = row.up
                         DetailDriver(row.name, if (up || n == 0) row.value else "\u2212$n", null, (if (up) n else -n) / biggest.toFloat())
                     },
                     color, scaleWords(),
@@ -373,7 +370,7 @@ private fun ChargeDetail(
                     note = atWake?.let { stringResource(R.string.glow_detail_at_waking_note, it) },
                 )
                 DetailLineChart(
-                    values, color, HOURS, yRange = 0f..100f,
+                    values, color, DayClock.HOUR_LABELS, yRange = 0f..100f,
                     onScrub = { i ->
                         scrub = i?.let { values[it] }?.let { v ->
                             val shown = chargeShown(v)
@@ -395,7 +392,8 @@ private fun ChargeDetail(
         }
         if (now != null) item {
             Column {
-                DetailSentence(DetailCopy.charge(now, atWake, TabCopy.drainedAmount(c.drainedExercise + c.drainedStress + c.drainedLiving).toInt(), c.anchored, isToday, LocalTime.now().hour))
+                val drained = TabCopy.drainedAmount(c.drained).toInt()
+                DetailSentence(DetailCopy.charge(now, atWake, drained, c.anchored, isToday, LocalTime.now().hour))
                 InfoCopy.chargeNotes(c).firstOrNull()?.let { note ->
                     Box(Modifier.clickable { info = true }) { HaloNote(note, variant = NoteVariant.Caveat, dot = color) }
                 }

@@ -10,12 +10,9 @@ import org.openstrap.app.presentation.Ranges
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.text.style.TextOverflow
-import org.openstrap.app.ui.components.cardNumber
 import org.openstrap.app.ui.dashboard.OffWords
 import org.openstrap.app.ui.dashboard.habitAgeOffStatus
 import org.openstrap.app.ui.dashboard.offTag
-import org.openstrap.app.ui.glow.draw.DotSize
 import org.openstrap.app.ui.glow.pictures.AgeScalePicture
 import org.openstrap.app.ui.glow.pictures.PictureSize
 import org.openstrap.app.ui.glow.pictures.ageScaleX
@@ -173,20 +170,9 @@ fun HabitAgeEdgeCard(state: Healthspan.Outcome?, onClick: (() -> Unit)?, onOpenP
         val shown = r?.estimate?.roundToInt() ?: state.age
         val status = line?.text ?: if (shown != null) TabCopy.habitAgeForNow(waiting) else waiting
         if (shown != null) {
-            NumberWithTag(tag, Modifier.padding(top = Space.S12)) {
-                Row(verticalAlignment = Alignment.Bottom) {
-                    HaloBigNumber(shown.toString(), cardNumberSize(DotSize.Edge), Modifier.cardNumber(shown.toString()))
-                    Text(
-                        stringResource(R.string.glow_healthspan_years), color = Ink.Secondary, style = GlowType.secondary,
-                        modifier = Modifier.padding(start = Space.S8),
-                    )
-                }
-            }
+            CardNumber(shown.toString(), stringResource(R.string.glow_healthspan_years), tag, Modifier.padding(top = Space.S12))
         }
-        if (status != null) Text(
-            status, color = Ink.Secondary, style = GlowType.secondary,
-            modifier = Modifier.padding(top = Space.S8), maxLines = 2, overflow = TextOverflow.Ellipsis,
-        )
+        if (status != null) CardStatus(status, Space.S8, 2)
         if (r != null) {
             Spacer(Modifier.height(Space.S12))
             AgeScale(r.age, r.low, r.high, r.estimate)

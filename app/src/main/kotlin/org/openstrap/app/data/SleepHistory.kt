@@ -3,6 +3,7 @@ package org.openstrap.app.data
 import org.openstrap.app.data.db.SleepSession
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneId
 import kotlin.math.roundToInt
 
@@ -109,7 +110,13 @@ object SleepHistory {
 
     private fun minutesFrom(epochSeconds: Long, zone: ZoneId, noon: Boolean): Double {
         val t = Instant.ofEpochSecond(epochSeconds).atZone(zone).toLocalTime()
-        val m = t.hour * 60 + t.minute
-        return (if (noon) Math.floorMod(m - 12 * 60, 24 * 60) else m).toDouble()
+        return (if (noon) minutesAfterNoon(t) else t.hour * 60 + t.minute).toDouble()
     }
+
+    /** Minutes since noon of [t], so a night never wraps at midnight: 12:00 is 0, 04:00 the next morning is 960. */
+    fun minutesAfterNoon(t: LocalTime): Int = Math.floorMod(t.hour * 60 + t.minute - 12 * 60, 24 * 60)
+
+    /** [minutesAfterNoon] of [epochSeconds] on the clock of [zone]. */
+    fun minutesAfterNoon(epochSeconds: Long, zone: ZoneId): Int =
+        minutesAfterNoon(Instant.ofEpochSecond(epochSeconds).atZone(zone).toLocalTime())
 }

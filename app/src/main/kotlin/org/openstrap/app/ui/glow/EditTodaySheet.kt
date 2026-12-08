@@ -105,7 +105,6 @@ internal fun EditTodaySheet(edits: TodayEdits, onSave: (TodayEdits) -> Unit, onD
  * The pinned cards in their order under the hero. Each row's handle drags it up or down; it lands where it's let go,
  * a row at a time. A screen reader gets Move up and Move down instead. The Pinned chip unpins.
  */
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 @Composable
 private fun PinnedCards(pinned: List<TodayCard>, onMove: (Int, Int) -> Unit, onUnpin: (TodayCard) -> Unit) {
     var dragged by remember { mutableIntStateOf(-1) }

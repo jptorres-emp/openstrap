@@ -7,9 +7,7 @@ import org.openstrap.app.data.WorkoutTarget
 import org.openstrap.app.data.Workouts
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.Units
-import org.openstrap.app.presentation.LoadBand
 import org.openstrap.app.presentation.Ranges
-import org.openstrap.app.presentation.TodayCopy
 import org.openstrap.app.presentation.sportNoun
 import org.openstrap.app.presentation.WorkoutCopy
 
@@ -92,15 +90,6 @@ object SummaryCopy {
         if (recent.size < USUAL_DROP_MIN) return null
         val mid = recent.size / 2
         return if (recent.size % 2 == 1) recent[mid] else Math.round((recent[mid - 1] + recent[mid]) / 2.0).toInt()
-    }
-
-    /** The Load card's line: against your [usual] workout Load ([Workouts.usualLoad]), with the band Today uses. */
-    fun loadLine(load: Int, usual: Float?, strings: Strings = Strings.app): String =
-        when (TodayCopy.loadStatus(load.toFloat(), usual, endOfDay = true)) {
-        LoadBand.Above -> strings.format(R.string.workout_summary_load_above, Math.round(usual!!))
-        LoadBand.Below -> strings.format(R.string.workout_summary_load_below, Math.round(usual!!))
-        LoadBand.Usual, LoadBand.SoFar -> strings.get(R.string.workout_summary_load_usual)
-        null -> strings.get(R.string.workout_summary_load_learning)
     }
 
     /** The Load card's note, "From this run", or "this workout" where no short noun reads well. */

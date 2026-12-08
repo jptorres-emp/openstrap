@@ -2,19 +2,9 @@ package org.openstrap.app.ui.glow.live
 
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.presentation.Units
-import androidx.compose.foundation.layout.Arrangement
-import org.openstrap.app.ui.glow.draw.DotSize
-import org.openstrap.app.ui.glow.HeroValue
-import org.openstrap.app.ui.glow.GlowType
 import org.openstrap.app.ui.glow.Segment
 import org.openstrap.app.ui.glow.SegmentBar
-import org.openstrap.app.presentation.WorkoutCopy
-import androidx.compose.ui.Alignment
-import androidx.compose.material3.Text
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding

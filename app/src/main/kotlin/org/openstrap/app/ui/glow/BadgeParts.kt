@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -54,7 +53,6 @@ internal fun BestsPanel(view: RewardsView, onOpen: (String) -> Unit) {
 
 /** [bests] as rosettes in a grid of three, in a fixed order, each with its name and figure. */
 // The bests arrive whole with each reading and never change in place.
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 @Composable
 internal fun BestsGrid(bests: List<PersonalBest>, onOpen: (String) -> Unit) {
     TokenGrid(bests.sortedBy { order(it.kind) }) { b, m -> BestCell(b.kind, b, onOpen, m) }

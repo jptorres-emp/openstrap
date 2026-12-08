@@ -1,13 +1,11 @@
 package org.openstrap.app.ui
 
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
-import org.openstrap.app.ui.glow.BarMaxWidth
 import org.openstrap.app.ui.glow.draw.DotSize
 import androidx.compose.ui.graphics.luminance
 import org.openstrap.app.ui.glow.GlowLayout
@@ -45,11 +43,6 @@ class DesignTokenTest {
         assertEquals(36.dp, GlowLayout.CardCorner)
         assertEquals(27.dp, GlowLayout.TileCorner)
         assertEquals(GlowLayout.CardCorner, GlowStyle(Color.White).radius)
-        val p = GlowLayout.CardPadding
-        assertEquals(
-            List(4) { 20.dp },
-            listOf(p.calculateLeftPadding(LayoutDirection.Ltr), p.calculateTopPadding(), p.calculateRightPadding(LayoutDirection.Ltr), p.calculateBottomPadding()),
-        )
         assertEquals(12.dp, GlowLayout.RowPadding)
         assertEquals(Color(0xFFF66C28), MetricColors.charge)
         assertEquals(Color(0xFFA274F2), MetricColors.evening)
@@ -115,8 +108,6 @@ class DesignTokenTest {
             }
         }
         if (found.isNotEmpty()) fail("A card title is one line, at most two (spec 2.3):\n" + found.joinToString("\n"))
-        // Bars stay thin on a wide card, so a short one is never a dot (spec 2.7).
-        assertTrue(BarMaxWidth <= 6.dp)
     }
 
     /** Plan section 1 and workout rules section 3 (one big number per screen): one dotted number a card on Today and the tabs. */
@@ -150,7 +141,7 @@ class DesignTokenTest {
     @Test fun `the sleep hero has no arc and Habit Age no How it works`() {
         // Spec 5.2: the score reads as a number and a word, no arc. The horizon arc is the Sleep score detail's only. Spec 2.5 and 5.4: an explanation is behind
         // (i) in the card, never a How it works panel on the screen.
-        val found = find(Regex("""\b(GlowHorizon|HorizonArc|ArcGauge)\("""), except = sources.keys - "glow/GlowSleepScreen.kt") +
+        val found = find(Regex("""\bGlowHorizon\("""), except = sources.keys - "glow/GlowSleepScreen.kt") +
             find(Regex("""\bHowItWorks\w*\("""), except = sources.keys - setOf("glow/GlowHealthspanScreen.kt", "glow/GlowHealthspan.kt"))
         if (found.isNotEmpty()) fail("No arc on the sleep hero, no How it works on Habit Age:\n" + found.joinToString("\n"))
         assertTrue(sources.getValue("glow/GlowHealthspan.kt").any { "InfoButton(" in it })
@@ -247,7 +238,7 @@ class DesignTokenTest {
     /** Type scale (type.md) and plan section 3: no Material type or controls on the Halo screens. */
     @Test fun `the Halo screens and the app's frame take no type or colour from Material`() {
         // Material's roles are another product's type (spec 2.3). The theme glue in components/Glass.kt and the
-        // colorScheme.background blacks behind whole screens stay, as does PageMenuRow's DropdownMenu.
+        // colorScheme.background blacks behind whole screens stay.
         val frame = setOf("dashboard/DayCalendar.kt", "components/PullToSync.kt", "components/Insights.kt")
         val found = find(
             Regex("""MaterialTheme\.(typography|colorScheme)|\b(IconButton|TextButton|Surface)\(|material3\.Surface\b"""),
@@ -277,8 +268,7 @@ class DesignTokenTest {
          * (audit section 4). The list shrinks with each step and never grows.
          */
         val typeNotMigrated = mapOf(
-            "dashboard/SleepPanels.kt" to 1,
-            "glow/GlowCharts.kt" to 4,
+            "glow/GlowCharts.kt" to 3,
         )
     }
 }

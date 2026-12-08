@@ -2,13 +2,9 @@ package org.openstrap.app.ui.glow
 
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.foundation.layout.Arrangement
-import org.openstrap.app.ui.theme.Corner
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.R
 import androidx.compose.ui.res.stringResource
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Alignment
@@ -29,7 +25,6 @@ import org.openstrap.app.ui.glow.pictures.PictureSize
 import org.openstrap.app.ui.glow.pictures.RangeFill
 import org.openstrap.app.ui.glow.pictures.SplitBar
 import org.openstrap.app.ui.glow.pictures.TempDial
-import org.openstrap.app.ui.glow.pictures.tempDialRim
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -424,7 +419,7 @@ private val ChargeDeep = MetricColors.chargeDrained
 
 /* ------------------------------------------ Skin temperature ------------------------------------------ */
 
-/** The share of a Wide's width the dial's box takes at the right, after the number, so it centres where [tempDialRim] lights. */
+/** The share of a Wide's width the dial's box takes at the right, after the number, so the dial sits in a square-ish box. */
 private const val DIAL_SHARE = 0.44f
 
 /**

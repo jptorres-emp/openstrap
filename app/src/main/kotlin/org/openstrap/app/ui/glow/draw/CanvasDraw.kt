@@ -1,6 +1,5 @@
 package org.openstrap.app.ui.glow.draw
 
-import org.openstrap.app.ui.theme.Greys
 import android.graphics.Bitmap
 import android.graphics.BitmapShader
 import android.graphics.BlurMaskFilter
@@ -9,7 +8,6 @@ import android.graphics.LinearGradient
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
 import androidx.compose.ui.graphics.Color
@@ -172,70 +170,6 @@ private val grainBitmap: Bitmap by lazy {
 }
 
 /* ------------------------------------------------------------------------------------------------ */
-/* Edge light                                                                                        */
-/* ------------------------------------------------------------------------------------------------ */
-
-/** An edge card's background on [canvas]: the surface, the light, the hairline. */
-fun drawEdge(canvas: Canvas, paint: EdgePaint) {
-    val w = paint.width
-    val h = paint.height
-    val r = paint.radius
-    val fill = Paint(Paint.ANTI_ALIAS_FLAG)
-    canvas.drawRoundRect(0f, 0f, w, h, r, r, fill.apply { color = paint.surface.toArgb() })
-    canvas.drawRoundRect(0f, 0f, w, h, r, r, Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = paint.glow.shader() })
-    val s = paint.hairlineWidth
-    canvas.drawRoundRect(s / 2, s / 2, w - s / 2, h - s / 2, r - s / 2, r - s / 2, stroke(paint.hairline, s))
-}
-
-/* ------------------------------------------------------------------------------------------------ */
-/* Picture card                                                                                      */
-/* ------------------------------------------------------------------------------------------------ */
-
-/**
- * A picture card's background on [canvas] (spec 2.5), [w] by [h] px with [r] px corners: the near-black surface, the
- * L2 [rim] in [ink] when the card is off your normal, the hairline. [strength] is the mood's ([GlowMood.edge]); [wash]
- * false leaves out the faint ink inside the rim, for a light that only marks the edge (the Start widget's corner).
- * The same rim the app's PictureCard draws in Compose.
- */
-fun drawPictureCard(
-    canvas: Canvas, w: Float, h: Float, r: Float, density: Float,
-    ink: Color, rim: Rim?, strength: Float = 1f, wash: Boolean = true,
-) {
-    canvas.drawRoundRect(0f, 0f, w, h, r, r, fill(Greys.Card))
-    if (rim != null) {
-        val cx = rim.x * w
-        val cy = rim.y * h
-        val rx = (rim.reachX * w).coerceAtLeast(1f)
-        val ry = (rim.reachY * h).coerceAtLeast(1f)
-        fun ellipse(rx: Float, ry: Float, colors: List<Color>, stops: List<Float>) =
-            RadialGradient(cx, cy, rx, colors.map { it.toArgb() }.toIntArray(), stops.toFloatArray(), Shader.TileMode.CLAMP).apply {
-                setLocalMatrix(Matrix().apply { setScale(1f, ry / rx, cx, cy) })
-            }
-        if (wash) {
-            val inside = ellipse(rx * RIM_WASH_REACH_X, ry * RIM_WASH_REACH_Y, listOf(ink.copy(alpha = RIM_WASH_ALPHA * strength), Color.Transparent), listOf(0f, 1f))
-            canvas.drawRoundRect(0f, 0f, w, h, r, r, Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = inside })
-        }
-        val edge = ellipse(rx, ry, listOf(ink.copy(alpha = strength), ink.copy(alpha = RIM_HALF_ALPHA * strength), Color.Transparent), listOf(0f, RIM_HALF_AT, 1f))
-        val s = RIM_WIDTH_DP * density
-        canvas.drawRoundRect(s / 2, s / 2, w - s / 2, h - s / 2, r - s / 2, r - s / 2, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeWidth = s
-            shader = edge
-        })
-    }
-    val s = density
-    canvas.drawRoundRect(s / 2, s / 2, w - s / 2, h - s / 2, r - s / 2, r - s / 2, stroke(Color.White.copy(alpha = org.openstrap.app.ui.glow.GlowLayout.CardEdgeAlpha), s))
-}
-
-/** The rim as the app's PictureCard draws it: 2 dp, the ink at 35% halfway out, a 13% wash inside. */
-private const val RIM_WIDTH_DP = 2f
-private const val RIM_HALF_ALPHA = 0.35f
-private const val RIM_HALF_AT = 0.55f
-private const val RIM_WASH_ALPHA = 0.13f
-private const val RIM_WASH_REACH_X = 0.8f
-private const val RIM_WASH_REACH_Y = 0.7f
-
-/* ------------------------------------------------------------------------------------------------ */
 /* Dots                                                                                              */
 /* ------------------------------------------------------------------------------------------------ */
 
@@ -297,50 +231,6 @@ fun drawStageStrip(canvas: Canvas, spans: List<org.openstrap.app.presentation.St
     }
 }
 
-/** Pill bars: the baseline hairline, then each bar, lit in white or white at 45%. */
-fun drawHourPills(canvas: Canvas, g: HourPillsGeometry, width: Float, density: Float) {
-    canvas.drawLine(0f, g.baselineY, width, g.baselineY, stroke(ChartInk.Grid, ChartInk.HAIRLINE_DP * density))
-    g.bars.forEach { (bar, lit) -> drawPillBar(canvas, bar, if (lit) Color.White else Color.White.copy(alpha = HourPillsLook.DIM_ALPHA)) }
-}
-
-/** A week's bars ([weekBars]): the [shown] day's in [color], the others white at [WeekBarsLook.DIM_ALPHA]. */
-fun drawWeekBars(canvas: Canvas, bars: List<PillBar?>, shown: Int, color: Color) {
-    bars.forEachIndexed { i, bar -> bar?.let { drawPillBar(canvas, it, if (i == shown) color else Color.White.copy(alpha = WeekBarsLook.DIM_ALPHA)) } }
-}
-
-/**
- * A week of rings, as Today's Your week card draws them, for the Steps widget: [shares] of the goal oldest first, one
- * ring per [column] px wide column with [gap] px between, centred in [height] px. A full ring in full [ink] at the
- * goal, a part ring dimmer, and a null day its faint track alone.
- */
-fun drawWeekRings(canvas: Canvas, shares: List<Float?>, ink: Color, column: Float, gap: Float, height: Float, density: Float) {
-    val stroke = WeekRingsLook.STROKE_DP * density
-    val r = (minOf(column * WeekRingsLook.SPAN, height) - stroke) / 2
-    val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = stroke; strokeCap = Paint.Cap.ROUND }
-    val cy = height / 2
-    shares.forEachIndexed { i, share ->
-        val cx = i * (column + gap) + column / 2
-        canvas.drawCircle(cx, cy, r, paint.apply { color = Color.White.copy(alpha = WeekRingsLook.TRACK_ALPHA).toArgb() })
-        val sweep = FULL_TURN * (share ?: 0f).coerceIn(0f, 1f)
-        if (share != null && sweep > 0f) canvas.drawArc(
-            cx - r, cy - r, cx + r, cy + r, START_AT_TOP, maxOf(sweep, WeekRingsLook.MIN_SWEEP), false,
-            paint.apply { color = ink.copy(alpha = if (sweep >= FULL_TURN) 1f else WeekRingsLook.DIM_ALPHA).toArgb() },
-        )
-    }
-}
-
-/** The week's rings: stroke, dp; the share of a column they span; the track; a part ring's dim; the least arc shown. */
-object WeekRingsLook {
-    const val STROKE_DP = 3f
-    const val SPAN = 0.82f
-    const val TRACK_ALPHA = 0.10f
-    const val DIM_ALPHA = 0.55f
-    const val MIN_SWEEP = 4f
-}
-
-private const val FULL_TURN = 360f
-private const val START_AT_TOP = -90f
-
 /**
  * A week of dots through your band, as the app's Recovery card draws it (spec 2.7), for the widgets: [values] oldest
  * first, one per [column] px wide column with [gap] px between, in [height] px. [usual] is a band of the ink at 12%;
@@ -382,11 +272,6 @@ private const val WEEK_DOTS_LATEST_R = 5f / 28f
 private const val WEEK_DOTS_BAND_ALPHA = 0.12f
 private const val WEEK_DOTS_DIM_ALPHA = 0.55f
 private const val WEEK_DOTS_ROOM = 0.15f
-
-/** One pill bar in [color]. */
-fun drawPillBar(canvas: Canvas, bar: PillBar, color: Color) {
-    canvas.drawRoundRect(bar.topLeft.x, bar.topLeft.y, bar.topLeft.x + bar.size.width, bar.topLeft.y + bar.size.height, bar.corner, bar.corner, fill(color))
-}
 
 /* ------------------------------------------------------------------------------------------------ */
 /* Icons                                                                                             */
@@ -453,9 +338,6 @@ fun renderToBitmap(width: Float, height: Float, draw: (Canvas) -> Unit): Bitmap 
     draw(Canvas(bmp))
     return bmp
 }
-
-/** A whole edge card's background as a bitmap. */
-fun renderEdge(paint: EdgePaint): Bitmap = renderToBitmap(paint.width, paint.height) { drawEdge(it, paint) }
 
 private fun fill(color: Color) = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color.toArgb() }
 

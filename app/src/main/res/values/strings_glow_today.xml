@@ -180,12 +180,6 @@
         <item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g> of <xliff:g id="days" example="1">%2$d</xliff:g> day at goal</item>
         <item quantity="other"><xliff:g id="count" example="4">%1$d</xliff:g> of <xliff:g id="days" example="7">%2$d</xliff:g> days at goal</item>
     </plurals>
-    <!-- The week card: this week's steps a day against the week before, more. The percent is a whole number. -->
-    <string name="glow_today_week_steps_more"><xliff:g id="percent" example="12">%1$d</xliff:g>%% more steps than the week before.</string>
-    <!-- The week card: this week's steps a day against the week before, fewer. The percent is a whole number. -->
-    <string name="glow_today_week_steps_fewer"><xliff:g id="percent" example="12">%1$d</xliff:g>%% fewer steps than the week before.</string>
-    <!-- The week card: this week's steps a day about the same as the week before. -->
-    <string name="glow_today_week_steps_same">About the same steps as the week before.</string>
     <!-- The note on a body list's title row: each value is compared with your normal. -->
     <string name="glow_today_against_normal">Against your normal</string>
     <!-- The button at the foot of Today that opens Edit Today. -->

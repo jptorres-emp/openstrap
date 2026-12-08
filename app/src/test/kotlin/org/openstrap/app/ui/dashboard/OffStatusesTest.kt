@@ -81,10 +81,6 @@ class OffStatusesTest {
         val n = requireNotNull(sleepLengthNormal(nights, date))
         assertEquals(7.5f * 3600, n.mean, 1f)
         assertEquals(14, n.days)
-        val short = DayUiState(date = date, sleep = SleepSession(0, 5 * 3600L), sleepLengthNormal = n)
-        assertEquals(OffStatus.Below, sleepLengthOffStatus(short))
-        val long = DayUiState(date = date, sleep = SleepSession(0, 10 * 3600L), sleepLengthNormal = n)
-        assertEquals(OffStatus.Above, sleepLengthOffStatus(long))
         // Six nights aren't a normal yet.
         assertNull(sleepLengthNormal(nights.takeLast(6), date))
     }

@@ -4,13 +4,6 @@ import org.openstrap.app.ui.theme.Space
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.padding
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,7 +22,6 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.draw.CacheDrawScope
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
@@ -52,22 +44,17 @@ import org.openstrap.app.R
 import org.openstrap.app.ui.components.rememberScrubHaptics
 import org.openstrap.app.ui.components.scrub
 import org.openstrap.app.ui.theme.FunnelSans
-import org.openstrap.app.ui.glow.draw.BAR_MAX_WIDTH_DP
 import org.openstrap.app.ui.glow.draw.ChartInk
 import org.openstrap.app.ui.glow.draw.chartHairline
 import org.openstrap.app.ui.glow.draw.drawGhostLine
-import org.openstrap.app.ui.glow.draw.drawHypnogramBands
 import org.openstrap.app.ui.glow.draw.drawLineChartBody
 import org.openstrap.app.ui.glow.draw.drawLineChartEnd
-import org.openstrap.app.ui.glow.draw.drawPillBar
 import org.openstrap.app.ui.glow.draw.ghostLinePaths
 import org.openstrap.app.ui.glow.draw.lineChartPaths
 import org.openstrap.app.ui.glow.draw.ghostLineGeometry
 import org.openstrap.app.ui.glow.draw.hypnogramGeometry
 import org.openstrap.app.ui.glow.draw.lineChartGeometry
-import org.openstrap.app.ui.glow.draw.pillBar
 import kotlin.math.roundToInt
-import kotlin.math.sin
 import org.openstrap.app.ui.glow.draw.stageColor
 import org.openstrap.app.presentation.StageSpan
 import org.openstrap.app.presentation.DetailCopy
@@ -85,21 +72,10 @@ private val Grid = ChartInk.Grid
 private val Target = ChartInk.Target
 
 private val axisText = TextStyle(color = Muted, fontSize = 10.sp, fontFamily = FunnelSans)
-private val valueText = TextStyle(color = Ink.Primary, fontSize = 11.sp, fontFamily = FunnelSans)
 private val readoutText = TextStyle(color = Ink.Primary, fontSize = 12.sp, fontFamily = FunnelSans)
 
 /** A solid horizontal hairline across the chart: a grid row by default, or a target in [color]. */
 private fun DrawScope.gridLine(y: Float, color: Color = Grid, x0: Float = 0f, x1: Float = size.width) = chartHairline(y, color, x0, x1)
-
-/** The widest a bar gets (spec 2.7, pill bars): a wide card spaces its bars out but keeps them thin. */
-internal val BarMaxWidth = BAR_MAX_WIDTH_DP.dp
-
-/**
- * One pill bar in a column [pitch] wide starting at [x], standing on [bottom], [height] tall for its value. At most
- * [BarMaxWidth] wide, and never shorter than twice its width, so a small value still reads as a bar, not a dot.
- */
-internal fun DrawScope.pillBar(color: Color, x: Float, pitch: Float, bottom: Float, height: Float) =
-    drawPillBar(pillBar(x, pitch, bottom, height, BarMaxWidth.toPx()), color)
 
 /*
  * Chart text is measured in each chart's drawWithCache block, once per size and data, and only drawn on each frame:
@@ -113,10 +89,6 @@ private fun DrawScope.text(r: TextLayoutResult, x: Float, y: Float, align: Float
 
 /** The average's label: the axis text a touch brighter. */
 private val averageText = axisText.copy(color = Ink.Strong)
-/** Today's day name and value on a [GlowTrend], and the other days' values. */
-private val todayAxisText = axisText.copy(color = Ink.Primary)
-private val todayValueText = valueText.copy(color = Ink.Primary)
-private val pastValueText = valueText.copy(color = Ink.Strong)
 /** A [NormalTrend]'s band label and day labels. */
 private val trendLabelText = axisText.copy(fontSize = 12.sp)
 
@@ -263,278 +235,6 @@ internal fun nearestReading(values: List<Float?>, x: Float, width: Float, inset:
 
 /* ------------------------------------------------------------------------------------------------ */
 
-/**
- * Solid rounded bars (e.g. steps per hour, active minutes a day), each as tall as its value, on a hairline baseline.
- * An empty column isn't drawn. The [highlight] column (default: the last one with data) is drawn in [accent].
- */
-@Composable
-fun GlowBars(
-    values: List<Float>,
-    modifier: Modifier = Modifier,
-    height: Dp = 96.dp,
-    labels: List<String> = emptyList(),
-    highlight: Int = values.indexOfLast { it > 0f },
-    accent: Color = Ink.Primary,
-    /** Text for the touch readout on a column; null turns scrubbing off. */
-    describe: ((index: Int, value: Float) -> String)? = null,
-    /** Scrubbing that moves the headline instead of a readout (spec 2.7): the column under the finger, or null on release. */
-    onScrub: ((Int?) -> Unit)? = null,
-) {
-    val m = rememberTextMeasurer()
-    var touchX by remember { mutableStateOf<Float?>(null) }
-    var width by remember { mutableStateOf(0f) }
-    val scrubbing = describe != null || onScrub != null
-    val tick = rememberScrubHaptics()
-    Spacer(
-        modifier.fillMaxWidth().height(height).onSizeChanged { width = it.width.toFloat() }.let {
-            if (!scrubbing) it else it.scrub(values) { x ->
-                touchX = x
-                val i = x?.takeIf { values.isNotEmpty() && width > 0f }?.let { tx -> (tx / (width / values.size)).toInt().coerceIn(0, values.size - 1) }
-                // Many hours sit at zero, so only the busiest is marked.
-                tick(i, values, null, false)
-                onScrub?.invoke(i)
-            }
-        }.drawWithCache {
-            if (values.isEmpty()) return@drawWithCache nothing()
-            val axisH = if (labels.isEmpty()) 0f else 18.dp.toPx()
-            val top = 4.dp.toPx()
-            val h = size.height - axisH
-            val pitchX = size.width / values.size
-            val max = values.max().coerceAtLeast(1f)
-            val axisLabels = m.measureAll(labels)
-            onDrawBehind {
-                val picked = touchX?.takeIf { scrubbing }?.let { (it / pitchX).toInt().coerceIn(0, values.size - 1) }
-                gridLine(h - 0.5.dp.toPx())
-                values.forEachIndexed { i, v ->
-                    if (v <= 0f) return@forEachIndexed
-                    // While scrubbing, the other columns dim so the picked one stands out.
-                    val dim = if (picked == null || picked == i) 1f else 0.35f
-                    val color = if (i == highlight || i == picked) accent else Ink.Secondary
-                    pillBar(color.copy(alpha = color.alpha * dim), pitchX * i, pitchX, h, (h - top) * v / max)
-                }
-                axis(axisLabels, h + 4.dp.toPx())
-                if (picked != null && describe != null) readout(m, describe(picked, values[picked]), pitchX * picked + pitchX / 2, 0f)
-            }
-        },
-    )
-}
-
-/* ------------------------------------------------------------------------------------------------ */
-
-/** A day on a [GlowTrend]. */
-data class GlowDay(val label: String, val value: Float?)
-
-/**
- * A week as solid stems rising to each day's value, the value printed above. Today (the last day) gets a glowing
- * ring. A day with no value is left empty. [average] draws a solid line across.
- */
-@Composable
-fun GlowTrend(
-    days: List<GlowDay>,
-    modifier: Modifier = Modifier,
-    height: Dp = 130.dp,
-    average: Float? = null,
-) {
-    val m = rememberTextMeasurer()
-    Spacer(
-        modifier.fillMaxWidth().height(height).drawWithCache {
-            if (days.isEmpty()) return@drawWithCache nothing()
-            val axisH = 18.dp.toPx()
-            val top = 22.dp.toPx()
-            val h = size.height - axisH
-            val slot = size.width / days.size
-            val known = days.mapNotNull { it.value } + listOfNotNull(average)
-            val lo = (known.minOrNull() ?: 0f) * 0.85f
-            val hi = (known.maxOrNull() ?: 1f).coerceAtLeast(lo + 1f)
-            fun yOf(v: Float) = top + (h - top - 6.dp.toPx()) * (1f - (v - lo) / (hi - lo))
-            val names = days.mapIndexed { i, d -> m.measure(d.label, if (i == days.lastIndex) todayAxisText else axisText) }
-            val figures = days.mapIndexed { i, d ->
-                d.value?.let { m.measure(it.roundToInt().toString(), if (i == days.lastIndex) todayValueText else pastValueText) }
-            }
-            onDrawBehind {
-                average?.let { gridLine(yOf(it), Target) }
-                days.forEachIndexed { i, d ->
-                    val cx = slot * i + slot / 2
-                    val today = i == days.lastIndex
-                    text(names[i], cx, h + 4.dp.toPx(), align = 0.5f)
-                    val v = d.value ?: return@forEachIndexed
-                    val y = yOf(v)
-                    drawLine(
-                        if (today) Ink.Strong else Ink.Tertiary, Offset(cx, h - 3.dp.toPx()), Offset(cx, y),
-                        strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round,
-                    )
-                    if (today) {
-                        drawCircle(Ink.Line, 11.dp.toPx(), Offset(cx, y))
-                        drawCircle(Ink.Primary, 6.dp.toPx(), Offset(cx, y))
-                    } else {
-                        drawCircle(Ink.Primary, 4.dp.toPx(), Offset(cx, y))
-                    }
-                    figures[i]?.let { text(it, cx, y - 20.dp.toPx(), align = 0.5f) }
-                }
-            }
-        },
-    )
-}
-
-/* ------------------------------------------------------------------------------------------------ */
-
-/**
- * The arc gauge (chart kit, spec 2.7), on the Recovery detail's header: a half circle open at the foot, round caps. A
- * track of white at [Ink.Edge] the whole way over and, from the left foot clockwise to [progress] (0..1), the
- * value in a light tint of the metric's [color]. [content], the score in dots, sits centred inside with its foot a
- * little above the arc's ends. A change of [progress] fills from the value shown to the new one, never from zero;
- * a new [key] (another day) draws the new value where it lands.
- */
-@Composable
-fun ArcGauge(
-    progress: Float,
-    color: Color,
-    key: Any?,
-    modifier: Modifier = Modifier,
-    content: @Composable BoxScope.() -> Unit = {},
-) {
-    val shown = rememberGaugeProgress(progress, key)
-    val tint = lerp(Ink.Primary, color, ARC_TINT)
-    BoxWithConstraints(modifier) {
-        // Scaled down only when the header is narrower than the gauge.
-        val k = (maxWidth / (ArcRadius * 2 + ArcStroke)).coerceAtMost(1f)
-        val r = ArcRadius * k
-        val stroke = ArcStroke * k
-        // The circle's centre is on the line through the ends; the round caps reach half a stroke under it.
-        val centreY = stroke / 2 + r
-        Box(Modifier.size(r * 2 + stroke, centreY + stroke / 2)) {
-            Canvas(Modifier.matchParentSize()) {
-                val w = stroke.toPx()
-                val rad = r.toPx()
-                val topLeft = Offset(size.width / 2 - rad, centreY.toPx() - rad)
-                val box = Size(rad * 2, rad * 2)
-                drawArc(Ink.Edge, 180f, 180f, false, topLeft, box, style = Stroke(w, cap = StrokeCap.Round))
-                // Read here, so the fill animates by redrawing only.
-                val sweep = 180f * shown().coerceIn(0f, 1f)
-                if (sweep > 0f) drawArc(tint, 180f, sweep, false, topLeft, box, style = Stroke(w, cap = StrokeCap.Round))
-            }
-            Box(Modifier.fillMaxWidth().height(centreY - r * ARC_NUMBER_LIFT), contentAlignment = Alignment.BottomCenter, content = content)
-        }
-    }
-}
-
-/** The arc's radius to the middle of its stroke, and the stroke: about a tenth of the radius, as in the design. */
-internal val ArcRadius = 124.dp
-internal val ArcStroke = 13.dp
-/** The track's white, and how far the value's colour is from white: a near white with the metric's hue. */
-internal const val ARC_TINT = 0.16f
-/** How far above the arc's ends the number's foot sits, as a share of the radius. */
-private const val ARC_NUMBER_LIFT = 0.11f
-
-/**
- * The horizon arc (chart kit, spec 2.7), on the Sleep score detail's header: a night sky rising from the horizon. A
- * wide, shallow hill (half a sine wave, [HorizonRise] high over [HorizonWidth]) with round caps, its ends low at both
- * sides. Under it a flatter track over the same ends in white at [Ink.Edge], and over that the value from
- * the left end to [progress] (0..1) of the hill's length in a light tint of [color]. [content], the score in dots,
- * sits centred under the crest. Fills as [ArcGauge] does, never from zero.
- */
-@Composable
-fun HorizonArc(
-    progress: Float,
-    color: Color,
-    key: Any?,
-    modifier: Modifier = Modifier,
-    content: @Composable BoxScope.() -> Unit = {},
-) {
-    val shown = rememberGaugeProgress(progress, key)
-    val tint = lerp(Ink.Primary, color, HORIZON_TINT)
-    BoxWithConstraints(modifier) {
-        val k = (maxWidth / (HorizonWidth + HorizonStroke)).coerceAtMost(1f)
-        val span = HorizonWidth * k
-        val rise = HorizonRise * k
-        val stroke = HorizonStroke * k
-        Box(Modifier.size(span + stroke, rise + stroke)) {
-            Spacer(
-                Modifier.matchParentSize().drawWithCache {
-                    // The hills are the same on every frame of a fill: only the cut of the value's line moves.
-                    val w = stroke.toPx()
-                    val x0 = w / 2
-                    val base = size.height - w / 2
-                    val width = span.toPx()
-                    fun hill(height: Float) = List(HORIZON_STEPS + 1) { i ->
-                        val u = i / HORIZON_STEPS.toFloat()
-                        Offset(x0 + u * width, base - height * sin(Math.PI * u).toFloat())
-                    }
-                    fun path(points: List<Offset>) = Path().apply {
-                        moveTo(points[0].x, points[0].y)
-                        for (i in 1 until points.size) lineTo(points[i].x, points[i].y)
-                    }
-                    val value = hill(rise.toPx())
-                    val track = path(hill(rise.toPx() * HORIZON_TRACK_RISE))
-                    val trackStroke = Stroke(w * HORIZON_TRACK_STROKE, cap = StrokeCap.Round, join = StrokeJoin.Round)
-                    val valueStroke = Stroke(w, cap = StrokeCap.Round, join = StrokeJoin.Round)
-                    val full = path(value)
-                    onDrawBehind {
-                        drawPath(track, Ink.Edge, style = trackStroke)
-                        // Read here, so the fill animates by redrawing only. At rest on a full hill it reuses the path.
-                        val f = shown().coerceIn(0f, 1f)
-                        if (f >= 1f) drawPath(full, tint, style = valueStroke)
-                        else {
-                            val upTo = upToLength(value, f)
-                            if (upTo.size > 1) drawPath(path(upTo), tint, style = valueStroke)
-                        }
-                    }
-                },
-            )
-            Box(
-                Modifier.matchParentSize().padding(bottom = stroke / 2 + span * HORIZON_NUMBER_LIFT),
-                contentAlignment = Alignment.BottomCenter, content = content,
-            )
-        }
-    }
-}
-
-/** The hill's width between the middles of its end caps, its height, and its stroke, in the design's proportions. */
-internal val HorizonWidth = 300.dp
-internal val HorizonRise = 124.dp
-internal val HorizonStroke = 12.dp
-/** The track: white at 12%, a touch thinner, its crest at 81% of the value's so it shows just under it. */
-private const val HORIZON_TRACK_STROKE = 0.85f
-private const val HORIZON_TRACK_RISE = 0.81f
-/** How far the value's colour is from white: a light lavender with the sleep ink. */
-internal const val HORIZON_TINT = 0.32f
-/** How far above the ends the number's foot sits, as a share of the width. */
-private const val HORIZON_NUMBER_LIFT = 0.035f
-private const val HORIZON_STEPS = 96
-
-/** [points] cut to [fraction] of their length along the line, the last point placed between two samples. */
-private fun upToLength(points: List<Offset>, fraction: Float): List<Offset> {
-    if (fraction <= 0f) return emptyList()
-    val lengths = points.zipWithNext { a, b -> (b - a).getDistance() }
-    var left = lengths.sum() * fraction
-    val out = mutableListOf(points[0])
-    lengths.forEachIndexed { i, l ->
-        if (left >= l) { out += points[i + 1]; left -= l }
-        else { if (l > 0f) out += lerp(points[i], points[i + 1], left / l); return out }
-    }
-    return out
-}
-
-/**
- * The value a score gauge draws: [target] at once on open and for each new [key], and after that a change animates
- * from the value shown to the new one over [GAUGE_FILL_MS] (spec 3.5, Value change). Never from zero. With the
- * system's animations off it jumps.
- */
-@Composable
-private fun rememberGaugeProgress(target: Float, key: Any?): () -> Float {
-    val animate = org.openstrap.app.ui.components.rememberAnimationsOn()
-    val shown = remember(key) { Animatable(target) }
-    LaunchedEffect(shown, target, animate) {
-        if (animate) shown.animateTo(target, tween(GAUGE_FILL_MS, easing = FastOutSlowInEasing)) else shown.snapTo(target)
-    }
-    // Read by the draw, so the fill never composes the gauge again.
-    return remember(shown) { { shown.value } }
-}
-
-private const val GAUGE_FILL_MS = 450
-
-/* ------------------------------------------------------------------------------------------------ */
-
 /** How tall a stage run and its track stand on a coloured [GlowHypnogram]. */
 private const val STAGE_RUN_DP = 8f
 
@@ -566,23 +266,20 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawStageRuns(
 data class GlowStage(val from: Float, val to: Float, val row: Int)
 
 /**
- * Sleep stages as white pills on hairline rows (row 0 at the top, e.g. Awake), joined by thin connectors, deeper rows
- * drawn brighter so deep sleep stands out on the dark core; or, with [rowColors], as solid bands in the stage colours.
+ * Sleep stages as solid bands in the stage colours ([rowColors]) on rows (row 0 at the top, e.g. Awake), each row a
+ * track the runs fill.
  */
 @Composable
 fun GlowHypnogram(
     stages: List<GlowStage>,
     rowNames: List<String>,
+    /** Each row's stage colour: every stage is a solid band in its colour with nothing joining them (the sleep hero, spec 2.7). */
+    rowColors: List<Color>,
     modifier: Modifier = Modifier,
     height: Dp = 130.dp,
     labels: List<String> = emptyList(),
     /** The stage names down the left; too small a chart has no room for them, so it leaves them out. */
     showNames: Boolean = true,
-    /**
-     * Each row's stage colour. Given, every stage is a solid band in its colour with nothing joining them (the sleep
-     * hero, spec 2.7); null keeps the white pills, brighter the deeper, joined by thin connectors.
-     */
-    rowColors: List<Color>? = null,
     /** The part kept, as fractions of the chart: what's either side is dimmed (a sleep whose times the user moved). */
     kept: ClosedFloatingPointRange<Float>? = null,
     /** Text for the touch readout on a stage; null turns scrubbing off. */
@@ -615,12 +312,11 @@ fun GlowHypnogram(
             val names = if (showNames) m.measureAll(rowNames) else emptyList()
             val axisLabels = m.measureAll(labels)
             onDrawBehind {
+                // Each row is a track the runs fill (board HaloSleep).
                 rowNames.indices.forEach { row ->
-                    // In stage colours each row is a track the runs fill (board HaloSleep); the white pills sit on hairlines.
-                    if (rowColors == null) gridLine(g.rowY[row], x0 = nameW)
                     if (showNames) text(names[row], 0f, g.rowY[row] - 7.dp.toPx())
                 }
-                if (rowColors == null) drawHypnogramBands(g, rowColors) else drawStageRuns(g, rowColors, nameW)
+                drawStageRuns(g, rowColors, nameW)
                 if (kept != null) {
                     val dim = Ink.ScrimDeep
                     val a = g.xOf(kept.start.coerceIn(0f, 1f))
@@ -710,7 +406,7 @@ fun TrendDots(values: List<Int?>, modifier: Modifier = Modifier, height: Dp = 52
 internal fun NormalTrend(
     values: List<Float?>,
     // Arrives whole with each day and never changes in place, as before its type moved to presentation.
-    @Suppress("UnstableCollections", "ComposeUnstableCollections") levels: List<DetailCopy.Level?>,
+    levels: List<DetailCopy.Level?>,
     color: Color,
     modifier: Modifier = Modifier,
     height: Dp = 230.dp,
@@ -830,7 +526,6 @@ data class Segment(val weight: Float, val color: Color, val filled: Float = 0f, 
  */
 @Composable
 // The parts arrive whole with each reading and never change in place.
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 fun SegmentBar(
     segments: List<Segment>,
     modifier: Modifier = Modifier,
@@ -883,7 +578,6 @@ enum class LegendLayout { Row, Flow, Spread }
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 // The keys arrive whole with each chart and never change in place.
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 fun Legend(
     items: List<Pair<String, Color>>,
     modifier: Modifier = Modifier,
@@ -961,7 +655,6 @@ enum class LineDots { None, Last, Ends, Highest }
  */
 @Composable
 // The readings arrive whole with each update and never change in place.
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 fun PlainLine(
     values: List<Float?>,
     color: Color,
@@ -1015,7 +708,6 @@ fun PlainLine(
  */
 @Composable
 // The peaks arrive whole with each round and never change in place.
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 fun PeakBars(
     peaks: List<Int?>,
     colorOf: (Int) -> Color,
@@ -1066,7 +758,6 @@ internal inline fun DrawScope.drawZoneLine(count: Int, stroke: Float, at: (Int) 
  */
 @Composable
 // The list arrives whole with each day or night and never changes in place. Kept from before its type moved to presentation.
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 fun StageStrip(spans: List<StageSpan>, modifier: Modifier = Modifier, height: Dp = 6.dp) {
     Canvas(modifier.fillMaxWidth().height(height)) {
         // The same geometry a widget's strip is drawn from (widgets spec 6.2).

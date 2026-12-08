@@ -5,7 +5,6 @@ import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.R
 import androidx.compose.ui.res.stringResource
 import org.openstrap.app.i18n.Strings
-import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.Ranges
 import androidx.compose.foundation.layout.Column
@@ -19,7 +18,6 @@ import org.openstrap.app.ui.dashboard.offTag
 import org.openstrap.app.ui.glow.draw.DotSize
 import org.openstrap.app.ui.glow.pictures.AgeScalePicture
 import org.openstrap.app.ui.glow.pictures.PictureSize
-import org.openstrap.app.ui.glow.pictures.ageScaleRim
 import org.openstrap.app.ui.glow.pictures.ageScaleX
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -114,9 +112,6 @@ internal fun termDetail(t: Healthspan.Term, age: Int, strings: Strings = Strings
 
 /** Seconds in a minute, for the sleep habit's minutes. */
 private const val MINUTE_S = 60L
-
-/** "Sunday 22 Nov" for local midnight [day] (epoch seconds), with no-break spaces so it never wraps inside the date. */
-internal fun sundayText(day: Long): String = DayWords.weekdayDayMonth(dateOf(day)).replace(' ', '\u00A0')
 
 /** What to add to the profile: "Add your birth year and sex to your profile to see your Habit Age." */
 internal fun profileReminder(missing: List<Healthspan.ProfileGap>, strings: Strings = Strings.app): String = strings.get(

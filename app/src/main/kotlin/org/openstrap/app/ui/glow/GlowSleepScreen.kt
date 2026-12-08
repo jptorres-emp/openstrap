@@ -61,8 +61,6 @@ import org.openstrap.app.ui.glow.pictures.Nap
 import org.openstrap.app.ui.glow.pictures.NapDay
 import org.openstrap.app.ui.glow.pictures.PictureSize
 import org.openstrap.app.ui.glow.pictures.WeekOfDots
-import org.openstrap.app.ui.glow.pictures.bedWakeRim
-import org.openstrap.app.ui.glow.pictures.weekOfDotsRim
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.style.TextOverflow
 import org.openstrap.app.presentation.TabCopy
@@ -324,7 +322,7 @@ private val BreathingDotsHeight = 48.dp
  * Breathing disturbances (spec 5.2): the strap's dips in blood oxygen an hour asleep, a week of dots through the band
  * of your usual, the night's count in dots and "Usual 2.1, early estimate". No severity words: those are apnea bands,
  * and this is a wellness estimate, marked early until checked on hardware. Only more than usual is news, so only that
- * tags and lights the rim beside the latest dot. A Small beside the naps, else a Wide. The app keeps the count and your
+ * tags. A Small beside the naps, else a Wide. The app keeps the count and your
  * usual, no detail, so tapping opens its info sheet ([onInfo]). Before the first night it waits with the dim dash.
  */
 @Composable
@@ -333,9 +331,8 @@ private fun BreathingCard(rec: org.openstrap.app.data.RecoveryResult?, size: Pic
     val values = rec?.disturbancesWeek?.map { it.second }.orEmpty()
     val usual = rec?.disturbancesUsual?.let { it.low..it.high }
     val tag = if (b == null) null else offTag(OffWords.MoreOnly, breathingOffStatus(rec))
-    val rim = if (tag != null) weekOfDotsRim(values, usual, size) else null
     SleepPictureCard(
-        MetricColors.sleepLight, stringResource(R.string.glow_sleep_breathing_title), rim, onInfo, modifier = modifier,
+        stringResource(R.string.glow_sleep_breathing_title), onInfo, modifier = modifier,
         value = b?.let { dotFormat("%.1f", it.perHour) }, unit = stringResource(R.string.glow_sleep_an_hour), tag = tag,
         status = if (b == null) stringResource(R.string.glow_sleep_after_a_night) else TabCopy.breathingShort(b),
         picture = if (values.none { it != null }) null else ({ m -> WeekOfDots(values, usual, MetricColors.sleepLight, size, m) }),
@@ -345,7 +342,7 @@ private fun BreathingCard(rec: org.openstrap.app.data.RecoveryResult?, size: Pic
 
 /**
  * The day's naps (spec 5.2): the day as a hairline with each nap as its stage strip at its time, the time napped in dots
- * and when ("At 14:10"). Naps have no usual: no tag, no rim. A Small beside breathing disturbances, else a Wide.
+ * and when ("At 14:10"). Naps have no usual: no tag. A Small beside breathing disturbances, else a Wide.
  * Tapping opens the naps' detail ([onOpen]), with each nap's heart rate.
  */
 @Composable
@@ -355,7 +352,7 @@ private fun NapsCard(state: DayUiState, size: PictureSize, modifier: Modifier, o
     val span = napDaySpan(state.date, naps, ZoneId.systemDefault())
     val pictured = naps.map { Nap(it.start, it.end, state.napStages[it.start].orEmpty()) }
     SleepPictureCard(
-        MetricColors.sleepDeep, TabCopy.napsTitle(naps.size), null, onOpen, modifier = modifier,
+        TabCopy.napsTitle(naps.size), onOpen, modifier = modifier,
         value = clockDuration(naps.sumOf { it.end - it.start }), unit = null, tag = null,
         status = TabCopy.naps(naps.size, clock(naps.first().start)),
         picture = { m -> NapDay(pictured, span.first, span.last, MetricColors.sleepDeep, size, m) },
@@ -363,15 +360,13 @@ private fun NapsCard(state: DayUiState, size: PictureSize, modifier: Modifier, o
 }
 
 /**
- * A Sleep picture card at the size its row gives it (spec 2.5, Picture card): the title, the [picture] in the ink
+ * A Sleep picture card at the size its row gives it (spec 2.5, Picture card): the title, the [picture]
  * filling what's left, the number in white dots with its [tag], then the [status] in Secondary. With no [value] the
  * dim dash waits in its place.
  */
-// The ink and the rim stay so the screens placing it compile: a Halo card has no coloured rim (Halo System board).
-@Suppress("UnusedParameter")
 @Composable
 internal fun SleepPictureCard(
-    ink: Color, title: String, rim: Rim?, onClick: (() -> Unit)?,
+    title: String, onClick: (() -> Unit)?,
     value: String?, unit: String?, tag: NewsTag?, status: String?,
     picture: (@Composable (Modifier) -> Unit)?,
     modifier: Modifier = Modifier,

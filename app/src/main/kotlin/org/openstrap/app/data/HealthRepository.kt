@@ -14,9 +14,6 @@ import org.openstrap.app.data.db.DailyAggregate
 import org.openstrap.app.data.db.DailyMaxHr
 import org.openstrap.app.data.db.DailyPai
 import org.openstrap.app.data.db.HealthAlertRow
-import org.openstrap.app.data.db.HrvSdnnSample
-import org.openstrap.app.data.db.OsaEventRow
-import org.openstrap.app.data.db.OsaResultRow
 import org.openstrap.app.data.db.BreathRate
 import org.openstrap.app.data.db.CheckInRow
 import org.openstrap.app.data.db.HealthDao
@@ -244,20 +241,9 @@ class HealthRepository(
     fun breathRate(w: DayWindow): Flow<List<BreathRate>> = dao.breathRate(w.from, w.to)
     fun latestPai(before: Long): Flow<PaiSample?> = dao.latestPai(before)
 
-    fun hrvSdnn(w: DayWindow): Flow<List<HrvSdnnSample>> = dao.hrvSdnn(w.from, w.to)
-    fun osaEvents(w: DayWindow): Flow<List<OsaEventRow>> = dao.osaEvents(w.from, w.to)
     fun activityExtended(w: DayWindow): Flow<List<ActivityExtendedMinute>> = dao.activityExtended(w.from, w.to)
     fun healthAlerts(w: DayWindow): Flow<List<HealthAlertRow>> = dao.healthAlerts(w.from, w.to)
     fun dailyMaxHr(date: LocalDate): Flow<DailyMaxHr?> = dao.dailyMaxHr(date, date).map { it.lastOrNull() }
-
-    /**
-     * The strap's sleep-apnea summary for the strap's night [strapDay] ([SleepHistory.strapDay]): its belongTime + 2 h
-     * falls on that day.
-     */
-    fun osaResultOf(strapDay: LocalDate, zone: ZoneId = ZoneId.systemDefault()): Flow<OsaResultRow?> {
-        val d = DayWindow.of(strapDay, zone)
-        return dao.osaResults(d.from - 2 * 3600, d.to - 2 * 3600).map { it.lastOrNull() }
-    }
 
     /** One value per local day from [from] to [to], for week, month and year views. Days without data are absent. */
     fun daily(metric: DailyMetric, from: LocalDate, to: LocalDate, zone: ZoneId = ZoneId.systemDefault()): Flow<List<DayStat>> {

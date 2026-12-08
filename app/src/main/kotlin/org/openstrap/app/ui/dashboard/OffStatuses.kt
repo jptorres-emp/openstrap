@@ -43,9 +43,6 @@ fun sleepLengthNormal(nights: List<SleepNight>, date: java.time.LocalDate): Hist
     nights.mapNotNull { n -> n.asleepSeconds?.toFloat()?.let { DayStat(n.date, it, it, it, 1) } }, date,
 )
 
-/** Last night's length against [DayUiState.sleepLengthNormal]: Above is Long, Below is Short. */
-fun sleepLengthOffStatus(state: DayUiState): OffStatus = offStatus(state.asleepSeconds?.toFloat(), state.sleepLengthNormal)
-
 /** Minutes after noon of [epochSeconds] in [zone], so a bedtime either side of midnight never wraps. */
 fun minutesAfterNoon(epochSeconds: Long, zone: ZoneId): Int {
     val t = Instant.ofEpochSecond(epochSeconds).atZone(zone).toLocalTime()

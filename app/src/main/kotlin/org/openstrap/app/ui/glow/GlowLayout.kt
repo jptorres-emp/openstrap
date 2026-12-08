@@ -4,35 +4,24 @@ import org.openstrap.app.ui.theme.IconSize
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.ui.theme.Greys
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import org.openstrap.app.ui.theme.Ink
-import sv.lib.squircleshape.SquircleShape
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.Outline
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.geometry.Size
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
@@ -40,14 +29,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.R
 import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.MetricColors
 
 /*
  * One set of shape and spacing rules for every card (spec 2.4), so their contents line up down the screen: one
@@ -61,13 +46,12 @@ object GlowLayout {
     /**
      * Corners follow Airofit's rule, measured from its Behance screens on 15 Nov 2026 and made a step rounder by the user:
      * a squircle whose radius is [CORNER_PERCENT] of the shape's shorter side, at [SMOOTHING] (the library's 0 to 100,
-     * how far the curve reaches into the straight edge), and never more than [MAX_CORNER] so a tall list stays a card. A
+     * how far the curve reaches into the straight edge), and never more than a cap so a tall list stays a card. A
      * 170 dp hero gets 60 dp, a half-width tile 63 dp, anything taller than about 183 dp gets 64 dp.
      */
     const val CORNER_PERCENT = 36
     const val SMOOTHING = 65
     private const val PERCENT = 100f
-    val MAX_CORNER = 64.dp
 
     /** A card's corner in px for a card of [size], for code that draws the outline itself. */
     fun cornerPx(size: Size, density: Density): Float =
@@ -86,11 +70,8 @@ object GlowLayout {
 
     /** From a card's edge to its content, on every side and every tier. */
     val CardInset = Space.S20
-    val CardPadding = PaddingValues(CardInset)
     /** Above and below each list row; the panel adds the rest of [CardInset] at its top and bottom. */
     val RowPadding = Space.S12
-    /** Inside a list: [CardInset] at the sides, and with the first and last row's [RowPadding] at the top and bottom. */
-    val ListPadding = PaddingValues(horizontal = CardInset, vertical = CardInset - RowPadding)
 
     /** A chart's grid and other hairlines inside a card: white at 8% (spec 2.2, 2.7). */
     const val HairlineAlpha = 0.08f
@@ -365,8 +346,6 @@ internal fun InfoButton(label: String, onClick: () -> Unit, modifier: Modifier =
     )
 }
 
-internal val InfoButtonSize = IconSize.TileS
-
 /** False inside a title row that places the chevron itself, after its note. */
 // Like LocalCardOpens: every card title in the card reads it, and no title's caller could thread it through.
 @Suppress("CompositionLocalAllowlist", "ComposeCompositionLocalUsage")
@@ -397,11 +376,6 @@ internal fun CardCircle(icon: androidx.compose.ui.graphics.vector.ImageVector, m
 internal val LocalCardTint = compositionLocalOf<Color?> { null }
 private const val CARD_TINT_ALPHA = 0.25f
 internal val ChevronCircleSize = IconSize.TileS
-
-/** A title row's note, in Secondary on one line. */
-@Composable
-internal fun NoteText(text: String) =
-    Text(text, color = Ink.Secondary, style = GlowType.secondary, maxLines = 1)
 
 /**
  * A neutral tag next to a card's title (spec 4.3, E4): "Partial day", "First score". About the data, not the sync,

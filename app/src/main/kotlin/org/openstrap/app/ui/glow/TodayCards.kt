@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import org.openstrap.app.ui.theme.Corner
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,9 +31,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -42,7 +39,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import java.time.Instant
 import java.time.ZoneId
 import kotlin.math.roundToInt
@@ -72,9 +68,7 @@ import org.openstrap.app.ui.dashboard.NewsTag
 import org.openstrap.app.ui.dashboard.OffWords
 import org.openstrap.app.ui.dashboard.goalTag
 import org.openstrap.app.ui.dashboard.offTag
-import org.openstrap.app.ui.dashboard.rimLit
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.foundation.layout.fillMaxHeight
 import org.openstrap.app.ui.glow.draw.level
 import org.openstrap.app.ui.glow.pictures.DayLine
 import org.openstrap.app.ui.glow.pictures.DayStrip
@@ -82,10 +76,7 @@ import org.openstrap.app.ui.glow.pictures.LevelFill
 import org.openstrap.app.ui.glow.pictures.PictureSize
 import org.openstrap.app.ui.glow.pictures.WeekOfDots
 import org.openstrap.app.ui.glow.pictures.WeekRings
-import org.openstrap.app.ui.glow.pictures.dayStripRim
 import org.openstrap.app.ui.glow.pictures.drawHourDots
-import org.openstrap.app.ui.glow.pictures.levelFillRim
-import org.openstrap.app.ui.glow.pictures.weekOfDotsRim
 
 /*
  * The pieces Today is built from (spec 4.2): the hero's parts, strips, edge cards and lists. Each card has one home
@@ -317,20 +308,17 @@ internal fun PictureNumber(value: String?, unit: String?, tag: NewsTag?, modifie
 }
 
 /**
- * One of Today's picture cards (spec 2.5, 4.2) at its [size]: the title row, the metric's [picture] in its [ink], the
- * number in white with its news [tag], and the [status] in Secondary. Colour never says how it's going: the ink draws
- * only the picture, and off your normal the [rim] lights beside the part that's off. A Small fills the [modifier] its
+ * One of Today's picture cards (spec 2.5, 4.2) at its [size]: the title row, the metric's [picture], the
+ * number in white with its news [tag], and the [status] in Secondary. Colour never says how it's going. A Small fills the [modifier] its
  * row gives it, picture in the middle and the number at the foot. On a Small a tag stands in for the status line, as
  * a list row's does. A Wide keeps both. A Wide puts its picture under the title row, or under the number with
  * [pictureLast] (Last night's stage bar). [dash] says whether a missing [value] shows the waiting dash, false where
  * the status says all there is.
  */
-// The ink and the rim stay so the screens placing it compile: a Halo card has no coloured rim (Halo System board).
-@Suppress("UnusedParameter")
 @Composable
 internal fun TodayPictureCard(
-    ink: Color, title: String, size: PictureSize, value: String?, unit: String?, tag: NewsTag?, status: String?,
-    modifier: Modifier = Modifier, note: String? = null, rim: Rim? = null, onClick: (() -> Unit)? = null,
+    title: String, size: PictureSize, value: String?, unit: String?, tag: NewsTag?, status: String?,
+    modifier: Modifier = Modifier, note: String? = null, onClick: (() -> Unit)? = null,
     marker: String? = null, titleTag: TitleTag? = null, pictureLast: Boolean = false, dash: Boolean = true,
     picture: (@Composable (Modifier) -> Unit)? = null,
     /** A Small with no [value] says its state in this word, small under the dash ([FigureWord]). */
@@ -442,7 +430,7 @@ private fun noNightWord(firstNights: Boolean, stuck: Boolean): String = stringRe
 
 /**
  * Last night (spec 4.2): its stage bar in the stage colours, and Short or Long as its tag when the time asleep is off
- * your usual, with the rim in the corner. A Small has the sleep score in dots and the time asleep under it, as the page
+ * your usual. A Small has the sleep score in dots and the time asleep under it, as the page
  * it opens leads, or the time asleep in dots for a night without a score. A Wide, the card the morning is about,
  * has the sleep score in dots with its word and the time asleep under it, as the Sleep tab's hero does, then the
  * stage bar. [stuck]: it's still on the strap, so it waits rather than saying there was none.
@@ -482,18 +470,17 @@ internal fun LastNightCard(
             )
         }
     }
-    val rim = Rim.Corner.takeIf { rimLit(OffWords.Length, off) }
     val title = stringResource(R.string.glow_today_last_night)
     if (size == PictureSize.Small) {
         TodayPictureCard(
-            MetricColors.sleepDeep, title, size, score?.toString() ?: asleep?.let(::clockDuration),
+            title, size, score?.toString() ?: asleep?.let(::clockDuration),
             stringResource(R.string.glow_today_score_unit).takeIf { score != null }, tag,
             when {
                 asleep == null -> if (stuck && !firstNights) stringResource(R.string.glow_today_for_last_night) else null
                 score != null -> Units.duration(asleep)
                 else -> null
             },
-            modifier, rim = rim, onClick = onClick, picture = picture,
+            modifier, onClick = onClick, picture = picture,
             word = if (asleep != null) null else noNightWord(firstNights, stuck),
             lit = if (lit) {
                 GlowStyle.level(MetricColors.sleepDeep, (score ?: LAST_NIGHT_LEVEL_DEFAULT_PCT) / 100f).copy(second = true)
@@ -505,7 +492,7 @@ internal fun LastNightCard(
     }
     // A night the strap gave no score shows the time asleep in its place, so its tag still has a number to sit by.
     TodayPictureCard(
-        MetricColors.sleepDeep, title, size, score?.toString() ?: asleep?.let(::clockDuration),
+        title, size, score?.toString() ?: asleep?.let(::clockDuration),
         stringResource(R.string.glow_today_score_unit).takeIf { score != null }, tag,
         when {
             asleep == null -> noNight(firstNights, stuck)
@@ -514,57 +501,15 @@ internal fun LastNightCard(
             )
             else -> null
         },
-        modifier, note = s?.let { Ranges.times(it.start, it.end) }, rim = rim, onClick = onClick, pictureLast = true,
+        modifier, note = s?.let { Ranges.times(it.start, it.end) }, onClick = onClick, pictureLast = true,
         dash = asleep == null, picture = picture,
     )
 }
 
 /**
- * Heart rate (line with scrub, chart kit): the latest reading and the day's line, with your resting range as a dim
- * band behind it when there's one ([restingRange], your normal resting heart rate). Hold the line to scrub: the big
- * number and the time under it follow the finger, and snap back on release. Lit from the right while the reading is
- * live, otherwise as a value at its usual. The live switch lives in the Heart rate detail, not here. Shared by Today
- * and the Activity tab.
- */
-@Composable
-internal fun HeartCard(
-    state: DayUiState, live: Int?, onClick: () -> Unit, modifier: Modifier = Modifier,
-    restingRange: org.openstrap.app.data.History.Normal? = null,
-    /** "Up to 09:40" when the line has gone stale ([org.openstrap.app.ui.dashboard.upToMarker]). */
-    upTo: String? = null,
-) {
-    val step = 10 * 60L
-    val values = remember(state.heartRate, state.dayStart) { bucket(state.heartRate, state.dayStart..state.dayEnd, step) }
-    var picked by remember(values) { mutableStateOf<Int?>(null) }
-    val scrubbed = picked?.let { i -> values.getOrNull(i)?.let { it.roundToInt() to state.dayStart + i * step } }
-    val now = scrubbed?.first ?: live ?: state.latestHeartRate
-    HaloCard(modifier, size = HaloCardSize.Wide, onClick = onClick) {
-        HaloTitle(stringResource(R.string.glow_today_heart_rate), note = restingNote(state), marker = upTo)
-        val at = scrubbed?.second ?: state.heartRate.lastOrNull()?.x
-        EdgeValue(
-            now?.toString(), stringResource(R.string.glow_unit_bpm),
-            // A held point is the average of a 10-minute stretch, not one reading.
-            if (scrubbed != null) stringResource(R.string.core_today_heart_average_from, step / SECONDS_PER_MINUTE, clock(scrubbed.second))
-            else TodayCopy.heartAt(live != null, at?.let(::clock)),
-        )
-        if (state.heartRate.size >= 2) {
-            Spacer(Modifier.height(Space.S12))
-            GlowLineChart(
-                values, height = 72.dp, showAverage = false, color = MetricColors.heart, labels = listOf("00", "06", "12", "18", "24"),
-                band = restingRange?.let { it.low..it.high }, onScrub = { picked = it },
-            )
-            Text(
-                TodayCopy.heartLineNote(restingRange != null), color = Ink.Secondary,
-                style = GlowType.secondary, modifier = Modifier.padding(top = Space.S8),
-            )
-        }
-    }
-}
-
-/**
  * Heart rate on Today (spec 4.2): the day's line through your resting range ([restingRange], your normal resting
  * heart rate) as a dim band, the latest reading or the [live] one in dots. A reading moves all day, so the card has no
- * tag and no rim; resting heart rate carries its own. No scrub here: that lives on Activity's Wide and in the detail.
+ * tag; resting heart rate carries its own. No scrub here: that lives on Activity's Wide and in the detail.
  */
 @Composable
 internal fun HeartDayCard(
@@ -575,7 +520,7 @@ internal fun HeartDayCard(
     val now = live ?: state.latestHeartRate
     val at = TodayCopy.heartAt(live != null, state.heartRate.lastOrNull()?.x?.let(::clock))
     TodayPictureCard(
-        MetricColors.heart, stringResource(R.string.glow_today_heart_rate), size, now?.toString(), stringResource(R.string.glow_unit_bpm),
+        stringResource(R.string.glow_today_heart_rate), size, now?.toString(), stringResource(R.string.glow_unit_bpm),
         // The "Up to" marker already says when the line ends.
         null, at.takeIf { upTo == null && now != null },
         modifier, note = restingNote(state),
@@ -594,12 +539,11 @@ internal fun restingNote(state: DayUiState): String? = state.restingHeartRate?.l
 
 /** Heart rate's line on Today: a point every ten minutes. */
 private const val HEART_STEP = 10 * 60L
-private const val SECONDS_PER_MINUTE = 60L
 
 /**
  * Stress on Today (spec 4.2): the day as one strip, calm to high ([DayStrip], [DayUiState.stressStrip]), the latest
- * reading in dots with its level under it ([StressLevel]). Only a High latest reading tags the card "High", with the
- * rim over the strip's latest stretch; the other levels carry neither.
+ * reading in dots with its level under it ([StressLevel]). Only a High latest reading tags the card "High"; the
+ * other levels carry no tag.
  */
 @Composable
 internal fun StressDayCard(
@@ -610,14 +554,14 @@ internal fun StressDayCard(
     val latest = org.openstrap.app.ui.dashboard.LatestReading.stress(state)
     val tag = latest?.let { org.openstrap.app.ui.dashboard.LatestReading.stressTag(StressLevel.of(it.y)) }
     TodayPictureCard(
-        MetricColors.stress, stringResource(R.string.glow_today_stress), size, latest?.y?.roundToInt()?.toString(), null,
+        stringResource(R.string.glow_today_stress), size, latest?.y?.roundToInt()?.toString(), null,
         tag,
         when {
             latest == null -> waiting
             // The number is the latest reading, whenever it was taken: its level, with the time once it is an hour old.
             else -> org.openstrap.app.ui.dashboard.LatestReading.stressLine(latest.x, latest.y, now, tagged = tag != null, time = ::clock)
         },
-        modifier, rim = if (tag != null) dayStripRim(levels, size) else null, onClick = onClick,
+        modifier, onClick = onClick,
         picture = if (levels.none { it != null }) null else { m -> DayStrip(levels, MetricColors.stress, size, m) },
     )
 }
@@ -645,7 +589,7 @@ internal fun ActivityCard(
     // only the goal share under it, one line like Heart rate's beside it; the pace waits on the Wide and the page.
     val small = size == PictureSize.Small
     TodayPictureCard(
-        MetricColors.steps, stringResource(R.string.glow_today_steps_title), size, Units.count(state.steps, Units.DOT_LOCALE),
+        stringResource(R.string.glow_today_steps_title), size, Units.count(state.steps, Units.DOT_LOCALE),
         if (small) null else stringResource(R.string.glow_today_steps), goalTag(GoalMetric.Steps, facts ?: GoalFacts(state.steps, goal)),
         if (small) org.openstrap.app.presentation.ActivityCopy.goalShare(state.steps, goal)
         else org.openstrap.app.presentation.ActivityCopy.activityLine(state.steps, goal, pace, isToday),
@@ -660,7 +604,6 @@ internal fun ActivityCard(
  */
 @Composable
 // The hours arrive whole with each update and never change in place.
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 private fun HourBars(hourly: List<Float>, ink: Color, modifier: Modifier = Modifier) {
     androidx.compose.foundation.Canvas(modifier) { drawHourDots(hourly, null, ink) }
 }
@@ -668,7 +611,7 @@ private fun HourBars(hourly: List<Float>, ink: Color, modifier: Modifier = Modif
 /**
  * This morning's Recovery, later in the day (spec 4.2): a week of dots through the band of your usual
  * ([org.openstrap.app.data.RecoveryResult.readinessTrend], [org.openstrap.app.data.RecoveryResult.readinessUsual]),
- * the score in dots, and Above or Below usual with the rim by the latest dot when it's off. The same score the waking
+ * the score in dots, and Above or Below usual when it's off. The same score the waking
  * hero shows: OpenStrap's, the strap's estimate labelled as such, or why there's none yet.
  */
 @Composable
@@ -688,7 +631,7 @@ internal fun RecoveryEarlierCard(
     if (failure != null) {
         // A Small has no room for Try again: it says it failed and opens Recovery, where Try again is.
         if (size == PictureSize.Small) TodayPictureCard(
-            MetricColors.readiness, title, size, null, null, null, null, modifier, onClick = onClick, dash = false,
+            title, size, null, null, null, null, modifier, onClick = onClick, dash = false,
             word = stringResource(R.string.glow_today_word_unavailable),
         )
         else HaloCard(modifier, size = HaloCardSize.Wide, onClick = onClick) {
@@ -701,7 +644,7 @@ internal fun RecoveryEarlierCard(
     // The Small is its score over the last seven nights in dots, the latest big and full (board HaloTodayMidday).
     if (size == PictureSize.Small && shown.value != null) {
         TodayPictureCard(
-            MetricColors.readiness, title, size, shown.value.toString(), null, null, shown.word ?: shown.line, modifier,
+            title, size, shown.value.toString(), null, null, shown.word ?: shown.line, modifier,
             onClick = onClick, picture = { m -> NightDots(week, MetricColors.readiness, m) },
         )
         return
@@ -716,13 +659,13 @@ internal fun RecoveryEarlierCard(
     // A Wide's status is one phrase: what the score means for the day, or why there isn't one.
     val phrase = recoveryPhrase(shown, noScore, recovery)
     TodayPictureCard(
-        MetricColors.readiness, title, size, shown.value?.toString(), shown.word.takeIf { size == PictureSize.Wide },
+        title, size, shown.value?.toString(), shown.word.takeIf { size == PictureSize.Wide },
         // The strap's estimate isn't OpenStrap's score, so it's never said against your usual.
         offTag(OffWords.Usual, off).takeIf { !shown.estimate },
         if (small) { if (shown.value != null) shown.word else smallLine } else phrase,
         word = word,
         modifier = modifier, note = stringResource(R.string.glow_today_this_morning),
-        rim = if (rimLit(OffWords.Usual, off) && !shown.estimate) weekOfDotsRim(week, usual, size) else null, onClick = onClick,
+        onClick = onClick,
         picture = if (week.none { it != null }) null else { m -> WeekOfDots(week, usual, MetricColors.readiness, size, m) },
     )
 }
@@ -777,7 +720,7 @@ private fun meaningPhrase(score: Int, alert: Boolean): Int = when {
 
 /**
  * Load on Today (spec 4.2): a level filling to today's Load over a dim band of your usual ([LoadBands.usualRange]),
- * the Load in dots, and Above or Below usual with the rim past the band when it's off. A low Load is only so far until
+ * the Load in dots, and Above or Below usual when it's off. A low Load is only so far until
  * the day is over ([org.openstrap.app.ui.dashboard.loadOffStatus]), so it's never news before then.
  */
 /**
@@ -785,7 +728,6 @@ private fun meaningPhrase(score: Int, alert: Boolean): Int = when {
  * band, half bright, and the latest is bigger and full. A night with no score leaves its place empty.
  */
 // The list arrives whole with each update and never changes in place.
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 @Composable
 private fun NightDots(scores: List<Float?>, ink: Color, modifier: Modifier = Modifier) {
     val nights = scores.takeLast(NIGHTS)
@@ -829,9 +771,9 @@ internal fun LoadCard(
     val off = org.openstrap.app.ui.dashboard.loadOffStatus(load, usual, endOfDay)
     val band = org.openstrap.app.presentation.LoadBands.usualRange(usual)
     TodayPictureCard(
-        MetricColors.load, stringResource(R.string.glow_today_load), size, load?.roundToInt()?.toString(), null, offTag(OffWords.Usual, off),
+        stringResource(R.string.glow_today_load), size, load?.roundToInt()?.toString(), null, offTag(OffWords.Usual, off),
         status.takeIf { load != null || word == null || size != PictureSize.Small },
-        modifier, rim = if (load != null && rimLit(OffWords.Usual, off)) levelFillRim(load, band, size) else null, onClick = onClick,
+        modifier, onClick = onClick,
         word = word,
         picture = if (load == null) null else { m -> LevelFill(load, band, MetricColors.load, size, m) },
     )
@@ -840,7 +782,7 @@ internal fun LoadCard(
 /**
  * Time to recover on Today (spec 4.2): a ring filling toward Ready from the end of the [workout] that says how long it
  * needs, full once you're clear. The hours left in dots and when you're ready under them. A countdown, not a reading,
- * so never a tag or a rim.
+ * so never a tag.
  */
 @Composable
 internal fun RecoverCard(
@@ -850,7 +792,7 @@ internal fun RecoverCard(
     val text = left?.let { TodayCopy.recoverShort(it, now, zone) }
     val share = recoverShare(workout?.recoveryMinutes, left)
     TodayPictureCard(
-        MetricColors.load, stringResource(R.string.glow_today_to_recover), size, text?.first, stringResource(R.string.glow_today_hours_unit), null,
+        stringResource(R.string.glow_today_to_recover), size, text?.first, stringResource(R.string.glow_today_hours_unit), null,
         if (text == null && size == PictureSize.Small) null else text?.second ?: stringResource(R.string.glow_today_recover_no_estimate),
         modifier, onClick = onClick, dash = false,
         word = if (text == null) stringResource(R.string.glow_today_word_no_estimate) else null,
@@ -1048,48 +990,6 @@ internal fun WeekCard(
                 )
             }
         }
-    }
-}
-
-/**
- * A Small (spec 2.3): a number and a word only, in the edge light, filling the [modifier] its row gives it. The title
- * at the top, the number and its word at the foot. [extra] goes between them, for the nap's stage strip. With no
- * number the word alone stands in its place in Body, rather than a dash over it ("Recovered"), unless it's [waiting]:
- * a word is never drawn at a number's size.
- */
-// The ink and the rim stay so the screens placing it compile: a Halo card has no coloured rim (Halo System board).
-@Suppress("UnusedParameter")
-@Composable
-internal fun SmallCard(
-    color: Color, title: String, value: String?, unit: String?, status: String?, modifier: Modifier = Modifier,
-    rim: Rim? = null, statusColor: Color = Ink.Secondary,
-    onClick: (() -> Unit)? = null, extra: (@Composable () -> Unit)? = null,
-    /** Waiting for its first value: the dim dash with [status] under it, rather than the word in its place. */
-    waiting: Boolean = false,
-    /** The number as plain text ([GlowType.smallValue]), for a Small that breaks down the card beside it. */
-    plain: Boolean = false,
-) {
-    HaloCard(modifier, onClick = onClick, verticalArrangement = Arrangement.Top) {
-        HaloTitle(title)
-        Spacer(Modifier.weight(1f))
-        if (value == null && status != null && !waiting) {
-            extra?.invoke()
-            Text(status, color = Color.White, style = GlowType.body, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            return@HaloCard
-        }
-        Row(verticalAlignment = Alignment.Bottom) {
-            when {
-                value == null -> WaitingDash(Modifier.padding(vertical = Space.S8), onTile = true)
-                plain -> Text(value, Modifier.cardNumber(value), color = Color.White, style = GlowType.smallValue, maxLines = 1)
-                else -> HaloBigNumber(value, cardNumberSize(DotSize.Edge), Modifier.cardNumber(value))
-            }
-            if (unit != null && value != null) Text(
-            unit, color = Ink.Secondary, style = GlowType.secondary, modifier = Modifier.padding(start = Space.S8),
-        )
-        }
-        extra?.invoke()
-        if (status != null) Text(status, color = statusColor, style = GlowType.secondary, modifier = Modifier.padding(top = Space.S8),
-            maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 

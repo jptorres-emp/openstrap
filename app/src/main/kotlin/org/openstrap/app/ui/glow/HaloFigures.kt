@@ -74,7 +74,6 @@ private val NUMBER_THEN_UNIT = Regex("""^([+\-−]?[\d.,:]+)(\s*.*)$""")
  * are one step above the surface ([OnSurface.line]).
  */
 // The lists arrive whole with each reading and never change in place.
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 @Composable
 internal fun HaloFigures(
     figures: List<Pair<String?, String>>,

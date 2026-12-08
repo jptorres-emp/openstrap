@@ -59,6 +59,9 @@ style:
     ignorePropertyDeclaration: true
     ignoreCompanionObjectPropertyDeclaration: true
     ignoreConstantDeclaration: true
+  # Imports nothing uses pile up after file splits (481 had by 2026-12-05).
+  UnusedImport:
+    active: true
   # Matches .editorconfig, so detekt and ktlint agree on the limit.
   MaxLineLength:
     maxLineLength: 140
@@ -100,5 +103,6 @@ Compose:
     active: true
   RememberMissing:
     active: true
+  # Off since 2026-12-05: strong skipping is on, so a List parameter no longer stops a composable from skipping.
   UnstableCollections:
-    active: true
+    active: false

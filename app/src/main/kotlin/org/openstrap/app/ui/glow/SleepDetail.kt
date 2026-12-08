@@ -53,7 +53,6 @@ import org.openstrap.app.data.SleepEdits
 import org.openstrap.app.data.SleepHistory
 import org.openstrap.app.data.HeartReadings
 import org.openstrap.app.data.db.SleepSession
-import org.openstrap.app.data.wasoMinutes
 import org.openstrap.app.presentation.ChartPoint
 import org.openstrap.app.ui.components.pressClickable
 import org.openstrap.app.ui.dashboard.DailyHistory
@@ -709,7 +708,6 @@ private fun SleepTimesSheet(
  * ones shown. The strap's times stay one tap away.
  */
 // The readings and the other sleeps arrive whole with the day and never change in place.
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 @Composable
 internal fun SleepTrim(
     shown: SleepSession, detected: SleepSession, heartRate: List<ChartPoint>, others: List<SleepSession>, now: Long,

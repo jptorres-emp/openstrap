@@ -43,7 +43,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -75,15 +74,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
 import org.openstrap.app.R
 import org.openstrap.app.data.DayStat
 import org.openstrap.app.i18n.Strings
@@ -1247,7 +1239,6 @@ internal fun series(
  * [sleepRow], as a night-scoped detail has, the night's Sleep score leads.
  */
 // The scores come from the metric's fixed definition and never change in place, so a stable list type wouldn't skip more often.
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 @Composable
 private fun RelatedList(
     related: List<Metric>, scores: List<Score>, state: DayUiState, recovery: org.openstrap.app.data.RecoveryResult?,
@@ -1277,7 +1268,6 @@ private fun RelatedList(
  * from your normal, the same value the status word and the headline read.
  */
 // The night values arrive whole with each update and never change in place.
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 @Composable
 @ReadOnlyComposable
 private fun detailFigures(
@@ -1317,7 +1307,6 @@ private fun detailFigures(
 
 /** A Signal's low, average and high for [detailFigures], from the night, the day's stored readings or a longer range's summary. */
 // The night values arrive whole with each update and never change in place.
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 private fun signalTrio(
     metric: Metric, night: Boolean, day: Boolean, state: DayUiState, summary: History.Summary?, nightValues: List<Float?>,
 ): Triple<Float?, Float?, Float?> = when {

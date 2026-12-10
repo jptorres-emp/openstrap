@@ -41,7 +41,6 @@ import org.openstrap.app.AppContainer
 import org.openstrap.app.BuildConfig
 import org.openstrap.app.PendingAction
 import org.openstrap.app.R
-import org.openstrap.app.data.HeartZones
 import org.openstrap.app.data.Recovery
 import org.openstrap.app.data.SampleData
 import org.openstrap.app.data.settings.UserProfile
@@ -138,7 +137,6 @@ internal fun PagesOverTab(
  * ([closeAll]). A page opened on its own (Profile from a card) is one centred column.
  */
 // The stack of pages is a new list on each change and is read whole, so its stability changes nothing here.
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 @Composable
 private fun OverPages(
     pages: List<Page>,

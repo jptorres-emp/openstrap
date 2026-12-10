@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -19,8 +18,6 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.openstrap.app.device.WorkoutState
-import org.openstrap.app.ui.glow.BigNumber
-import org.openstrap.app.ui.glow.BigNumberText
 import org.openstrap.app.ui.glow.GlowType
 import org.openstrap.app.ui.glow.draw.heroStyle
 import org.openstrap.app.ui.theme.Ink

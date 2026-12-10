@@ -7,10 +7,8 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import org.openstrap.app.BuildConfig
 import org.openstrap.app.R
 import org.openstrap.app.data.settings.BackupState
@@ -19,15 +17,14 @@ import org.openstrap.app.data.settings.HealthConnectAuto
 import org.openstrap.app.data.settings.UserProfile
 import org.openstrap.app.health.HcAvailability
 import org.openstrap.app.i18n.Strings
-import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.Stamp
 import org.openstrap.app.presentation.Units
 import java.util.concurrent.TimeUnit.MINUTES
-import org.openstrap.app.ui.glow.GlowLayout
 import org.openstrap.app.update.UpdateCopy
 import org.openstrap.app.ui.glow.PageGroup
 import org.openstrap.app.ui.glow.NavRow
 import org.openstrap.app.ui.theme.AppIcons
+import org.openstrap.app.ui.theme.ForkIcons
 
 /** The Goals row's value: "8,000 steps, 300 active kcal, 8 active hours". */
 fun goalsLine(goals: Goals, locale: java.util.Locale = java.util.Locale.getDefault(), strings: Strings = Strings.app): String =
@@ -164,7 +161,7 @@ fun YouPage(
                 )
                 NavRow(
                     stringResource(R.string.fork_weight_row), weightLine(weight, profile.usesImperial), onClick = onWeight, below = true,
-                    icon = AppIcons.ChartLine,
+                    icon = ForkIcons.ChartLine,
                 )
                 NavRow(
                     stringResource(R.string.fork_reports_row), stringResource(R.string.fork_reports_row_line), onClick = onReports,

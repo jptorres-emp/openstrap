@@ -2,6 +2,8 @@ package org.openstrap.app.ui.device
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -12,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Text
 import org.openstrap.app.R
@@ -24,7 +27,7 @@ import org.openstrap.app.ui.glow.ButtonPair
 import org.openstrap.app.ui.glow.GlowLineChart
 import org.openstrap.app.ui.glow.GlowType
 import org.openstrap.app.ui.glow.HaloSheet
-import org.openstrap.app.ui.glow.PageNumberField
+import org.openstrap.app.ui.glow.PageField
 import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.theme.Space
@@ -57,6 +60,9 @@ fun weightChange(summary: WeightLog.Summary?, imperial: Boolean, strings: String
 
 /** Under this, a change of the 7-day average reads as the same: it rounds to 0.0. */
 private const val SAME_KG = 0.05f
+
+/** The most characters the weight field takes: a weight like 158.7. */
+private const val WEIGHT_FIELD_LENGTH = 5
 
 /** The weight log's rows, as one stable value for Compose. */
 @androidx.compose.runtime.Immutable
@@ -103,10 +109,13 @@ internal fun WeightContent(
     val summary = remember(entries, today) { WeightLog.summary(entries.list, today) }
     val weeks = remember(entries, today) { WeightLog.weeks(entries.list, today) }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Space.S16)) {
-        PageNumberField(
-            text, onText, stringResource(R.string.fork_weight_field),
-            stringResource(if (imperial) R.string.fork_weight_unit_lb else R.string.fork_weight_unit_kg),
-            error = text.isNotBlank() && kg == null, decimal = true,
+        // Only digits and a point (or comma) get in, at most five ("158.7"), and the keyboard is the number pad.
+        PageField(
+            text, { v -> onText(v.filter { it.isDigit() || it == '.' || it == ',' }.take(WEIGHT_FIELD_LENGTH)) },
+            stringResource(R.string.fork_weight_field), Modifier.fillMaxWidth(),
+            unit = stringResource(if (imperial) R.string.fork_weight_unit_lb else R.string.fork_weight_unit_kg),
+            error = text.isNotBlank() && kg == null,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
         )
         summary?.week?.let { week ->
             Column(verticalArrangement = Arrangement.spacedBy(Space.S4)) {

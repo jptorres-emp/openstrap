@@ -4,11 +4,9 @@ import org.openstrap.app.ui.glow.HaloNote
 import org.openstrap.app.ui.glow.HaloBigNumber
 import org.openstrap.app.ui.glow.BigNumber
 import org.openstrap.app.ui.theme.Space
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,9 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,13 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -46,9 +36,6 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.windowInsetsPadding
-import kotlin.math.cos
-import kotlin.math.min
-import kotlin.math.sin
 import org.openstrap.app.data.Route
 import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.data.WorkoutTarget
@@ -60,12 +47,7 @@ import org.openstrap.app.ui.components.rememberHaptics
 import org.openstrap.app.ui.glow.*
 import org.openstrap.app.presentation.WorkoutCopy
 import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.workout.ZONE_COLORS
 import org.openstrap.app.ui.workout.ZoneSeconds
-import org.openstrap.app.ui.glow.draw.GlowMotion
-import org.openstrap.app.ui.glow.draw.GlowStyle
-import org.openstrap.app.ui.glow.draw.DotSize
-import org.openstrap.app.ui.glow.draw.chart
 import org.openstrap.app.ui.dashboard.LocalHeartZones
 import androidx.compose.ui.res.stringResource
 import org.openstrap.app.R
@@ -327,7 +309,6 @@ internal fun bucketRecent(recent: List<Pair<Long, Int>>, now: Long, windowS: Lon
  * has two readings.
  */
 // The readings arrive whole with each update and never change in place.
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 @Composable
 internal fun RecentHeartLine(recent: List<Pair<Long, Int>>, color: Color, height: Dp, windowS: Long, stroke: Dp = 2.dp) {
     val now = recent.lastOrNull()?.first ?: (System.currentTimeMillis() / 1000)

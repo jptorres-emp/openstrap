@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -46,15 +45,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.text.style.TextOverflow
 import org.openstrap.app.ui.glow.draw.LightAngle
 import org.openstrap.app.ui.glow.draw.heroStyle
 import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.workout.SplitRow
-import org.openstrap.app.ui.theme.FunnelSans
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
@@ -318,7 +314,6 @@ private fun CaptionRow(start: String, end: String, mid: String? = null) {
  * a calm session's week.
  */
 // The lists arrive whole with the workout and never change in place.
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 @Composable
 internal fun FamilySection(
     family: Workouts.Family, summary: PhoneSummary, liveRoute: List<Route.Point>, others: List<WorkoutAnalysis>, weekStarts: List<Long>,
@@ -416,7 +411,6 @@ private fun IntervalsCard(summary: PhoneSummary, readings: List<Pair<Long, Int>>
 }
 
 /** A game's card (board HaloSummaryGames): each half or period, then the time in zones. */
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 @Composable
 private fun GamesCard(summary: PhoneSummary, readings: List<Pair<Long, Int>>, zones: ZoneSeconds) {
     val heartZones = LocalHeartZones.current
@@ -511,7 +505,6 @@ private val SplitTimeWidth = 44.dp
  * part kilometre at the end has its time and no bar. The dot is the zone its average heart rate sat in.
  */
 // The rows arrive whole with the workout and never change in place.
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 @Composable
 private fun SplitBars(rows: List<SplitRow>, fastest: Int?, maxHr: Int) {
     val heartZones = LocalHeartZones.current
@@ -576,7 +569,6 @@ internal fun ZonesBlock(zones: ZoneSeconds, maxHr: Int) {
  * target alone. Nothing when there is none of them.
  */
 // The lists arrive whole with the workout and never change in place.
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 @Composable
 private fun IndoorCard(zones: ZoneSeconds, maxHr: Int, readings: List<Pair<Long, Int>>, target: Pair<String, Boolean>?, chart: Boolean) {
     val hasZones = zones.sum() > 0
@@ -822,7 +814,6 @@ internal fun ZoneStripPanel(zones: ZoneSeconds) = HaloCard { ZoneStripBlock(zone
  * smooth line with its two ends marked, then the clocks of its start and end. Without the line ([chart] off, or too few
  * readings) nothing.
  */
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 @Composable
 private fun HeartLineCard(
     readings: List<Pair<Long, Int>>, color: Color, start: Long, end: Long, settled: Pair<Int, Int>? = null, chart: Boolean = true,

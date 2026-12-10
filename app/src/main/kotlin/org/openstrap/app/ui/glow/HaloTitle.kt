@@ -20,7 +20,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import org.openstrap.app.ui.components.cardOpening
-import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.Space
 
 /*
@@ -152,7 +151,7 @@ private fun TitleNote(note: String, onNote: (() -> Unit)?) {
     ) {
         Text(note, color = Color.White, style = TitleSpec.Note, maxLines = 1)
         Spacer(Modifier.width(TitleSpec.Gap))
-        TapCaret(Ink.Tertiary)
+        RowTrail.Chevron()
     }
 }
 

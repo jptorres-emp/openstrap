@@ -21,7 +21,7 @@ internal fun ForkReportCard(week: ForkReports.Stretch, onClick: () -> Unit, modi
     val (value, line) = remember(week) { ReportsCopy.weekCard(week) }
     val days = remember(week) { week.days.map { it.recovery?.toFloat() } }
     TodayPictureCard(
-        MetricColors.readiness, stringResource(R.string.fork_today_report), PictureSize.Wide, value, unit = null, tag = null,
+        stringResource(R.string.fork_today_report), PictureSize.Wide, value, unit = null, tag = null,
         status = line, modifier = modifier, note = stringResource(R.string.fork_today_report_note), onClick = onClick,
         picture = { m -> DayBars(days, MetricColors.readiness, PictureSize.Wide, m) },
     )

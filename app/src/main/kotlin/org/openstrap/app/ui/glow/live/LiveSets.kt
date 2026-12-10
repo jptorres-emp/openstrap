@@ -59,8 +59,6 @@ import org.openstrap.app.ui.components.rememberHaptics
 import org.openstrap.app.ui.glow.ButtonPair
 import org.openstrap.app.ui.glow.HaloButton
 import org.openstrap.app.ui.glow.HaloButtonVariant
-import org.openstrap.app.ui.glow.Segment
-import org.openstrap.app.ui.glow.SegmentBar
 import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.glow.GlowLayout
 import org.openstrap.app.ui.glow.GlowType

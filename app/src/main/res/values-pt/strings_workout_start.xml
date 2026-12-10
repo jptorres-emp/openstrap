@@ -89,8 +89,6 @@
     <string name="workout_start_zone_note">Toca numa zona, ou em duas para um intervalo</string>
     <string name="workout_start_intervals_note_distance">Vibra a cada repetição de %1$s, %2$s no total</string>
     <string name="workout_start_intervals_note_time">Vibra a cada repetição de %1$s, %2$s no total</string>
-    <string name="workout_start_ask_to_end">Perguntar se quero terminar quando paro</string>
-    <string name="workout_start_ask_to_end_note">Vibra ao fim de 8 min sem movimento</string>
     <string name="workout_start_turn_on_location">Ligar a localização</string>
     <string name="workout_ready_connected">Strap ligada</string>
     <string name="workout_ready_live">Ao vivo da tua strap</string>

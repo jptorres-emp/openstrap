@@ -10,10 +10,6 @@
     <string name="workout_summary_drop_quick">Desceu %1$d no primeiro minuto. Uma descida rápida para ti.</string>
     <string name="workout_summary_drop_slow">Desceu %1$d no primeiro minuto. Uma descida lenta para ti.</string>
     <string name="workout_summary_drop_usual">Desceu %1$d no primeiro minuto. Perto do habitual para ti.</string>
-    <string name="workout_summary_load_above">Acima do teu habitual de %1$d</string>
-    <string name="workout_summary_load_below">Abaixo do teu habitual de %1$d</string>
-    <string name="workout_summary_load_usual">Perto do teu habitual</string>
-    <string name="workout_summary_load_learning">A aprender o teu habitual</string>
     <string name="workout_summary_load_title">Desta sessão de %1$s</string>
     <string name="workout_summary_load_title_workout">Deste treino</string>
     <string name="workout_summary_time_to_recover">Tempo de recuperação %1$s</string>
@@ -59,8 +55,6 @@
     <string name="workout_summary_rounds_hardest">A ronda %1$d foi a mais dura.</string>
     <string name="workout_summary_settled">O teu coração acalmou de %1$d para %2$d.</string>
     <string name="workout_summary_held">O teu coração manteve-se perto de %1$d.</string>
-    <string name="workout_summary_settled_short">Coração: de %1$d para %2$d</string>
-    <string name="workout_summary_held_short">Coração perto de %1$d</string>
     <string name="workout_summary_game_faded">O teu esforço baixou um pouco depois de %1$d min.</string>
     <string name="workout_summary_game_stronger">Acabaste mais forte do que começaste.</string>
     <string name="workout_summary_game_kept_up">Mantiveste o esforço até ao fim.</string>
@@ -79,9 +73,4 @@
     <string name="workout_summary_versus_higher">Frequência cardíaca média %1$d bpm mais alta em relação a %2$s, num tempo parecido.</string>
     <string name="workout_summary_versus_same">Frequência cardíaca média parecida com a de %1$s, num tempo parecido.</string>
     <string name="workout_summary_load_label">Carga</string>
-    <string name="workout_summary_load_label_hard">Carga, acima do habitual</string>
-    <string name="workout_summary_load_label_light">Carga, abaixo do habitual</string>
-    <string name="workout_summary_load_line">Carga %1$d</string>
-    <string name="workout_summary_load_line_hard">Carga %1$d, acima do habitual</string>
-    <string name="workout_summary_load_line_light">Carga %1$d, abaixo do habitual</string>
 </resources>

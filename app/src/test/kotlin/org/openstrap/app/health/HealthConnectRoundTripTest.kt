@@ -26,7 +26,6 @@ import org.openstrap.app.data.db.OpenStrapDatabase
 import org.openstrap.app.data.db.SkinTemperature
 import org.openstrap.app.data.db.SleepEdit
 import org.openstrap.app.data.db.SleepSession
-import org.openstrap.app.data.db.SleepStage
 import org.openstrap.app.data.db.Spo2Sample
 import org.openstrap.app.data.db.SportEffectRow
 import org.openstrap.app.data.db.Workout

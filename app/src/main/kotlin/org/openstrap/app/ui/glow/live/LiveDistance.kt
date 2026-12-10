@@ -7,7 +7,6 @@ import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.ui.theme.Greys
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.Pace
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -41,11 +40,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -60,16 +55,11 @@ import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.ui.components.HapticEvent
 import org.openstrap.app.ui.components.rememberHaptics
-import org.openstrap.app.ui.glow.GlowLayout
-import org.openstrap.app.ui.glow.draw.DotSize
 import org.openstrap.app.ui.glow.GlowType
-import org.openstrap.app.ui.glow.MediumBody
 import org.openstrap.app.ui.glow.TrendBad
 import org.openstrap.app.ui.glow.TrendGood
 import org.openstrap.app.ui.glow.activeSecondsState
 import org.openstrap.app.ui.glow.workoutColor
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.glow.dotFitScale
 import org.openstrap.app.presentation.LiveView
 import org.openstrap.app.presentation.WorkoutCopy
 import org.openstrap.app.ui.glow.WaitingDash
@@ -357,7 +347,6 @@ internal fun ZoneTick(bpm: Int?, r: WorkoutState.Recording) {
  * The pace as the hero (workout-rules.md, Run; board HaloLiveRun): "Pace now" with the average beside it, the pace in
  * the one dotted number, and the latest kilometre's line under it. Lit in the sport's lime from its edge.
  */
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 @Composable
 private fun PaceHero(
     r: WorkoutState.Recording, pace: Double?, averagePace: () -> Double?, speed: Boolean, route: List<Route.Point>,

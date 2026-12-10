@@ -142,11 +142,6 @@
     <string name="core_today_recover_short_by">Pronto às %1$s</string>
     <string name="core_today_recover_short_tomorrow">Pronto amanhã</string>
     <string name="core_today_recover_short_day">Pronto até %1$s</string>
-    <string name="core_today_load_line_learning">A aprender o teu habitual</string>
-    <string name="core_today_load_line_above">Carga acima do habitual</string>
-    <string name="core_today_load_line_usual">Carga perto do habitual</string>
-    <string name="core_today_load_line_below">Carga abaixo do habitual</string>
-    <string name="core_today_load_line_so_far">Carga de hoje até agora</string>
     <string name="core_today_load_word_learning">A aprender</string>
     <string name="core_today_week_first">As comparações semana a semana começam a partir de %1$s.</string>
     <string name="core_today_steps_up">Passos a subir %1$d%%</string>

@@ -93,9 +93,6 @@
         <item quantity="many">%1$d de %2$d dias no objetivo</item>
         <item quantity="other">%1$d de %2$d dias no objetivo</item>
     </plurals>
-    <string name="glow_today_week_steps_more">%1$d%% mais passos do que na semana anterior.</string>
-    <string name="glow_today_week_steps_fewer">%1$d%% menos passos do que na semana anterior.</string>
-    <string name="glow_today_week_steps_same">Mais ou menos os mesmos passos da semana anterior.</string>
     <string name="glow_today_against_normal">Face ao teu normal</string>
     <string name="glow_today_edit">Editar Hoje</string>
     <string name="glow_today_edit_note">Fixa até dois cartões por baixo do cartão de topo e arrasta-os para os ordenar. Os restantes seguem a hora do dia.</string>

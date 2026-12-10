@@ -6,8 +6,6 @@ import org.openstrap.app.ui.glow.HaloButtonSize
 import org.openstrap.app.ui.glow.HaloButtonVariant
 import org.openstrap.app.ui.glow.HaloButton
 import org.openstrap.app.ui.theme.Greys
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.background
@@ -18,7 +16,6 @@ import org.openstrap.app.ui.workout.FamilySummary
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,15 +31,10 @@ import org.openstrap.app.data.Structure
 import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutState
-import org.openstrap.app.ui.glow.HeroValue
-import org.openstrap.app.ui.glow.draw.DotSize
-import org.openstrap.app.ui.glow.draw.GlowMotion
 import org.openstrap.app.ui.glow.GlowType
 import org.openstrap.app.ui.glow.Segment
 import org.openstrap.app.ui.glow.SegmentBar
-import org.openstrap.app.ui.glow.draw.LightAngle
 import org.openstrap.app.ui.glow.activeSecondsState
-import org.openstrap.app.ui.glow.draw.heroStyle
 import org.openstrap.app.ui.glow.workoutClock
 import org.openstrap.app.ui.glow.workoutColor
 import org.openstrap.app.ui.theme.AppIcons

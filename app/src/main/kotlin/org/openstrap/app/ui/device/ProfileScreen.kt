@@ -21,7 +21,6 @@ import org.openstrap.app.R
 import org.openstrap.app.data.settings.Units
 import org.openstrap.app.data.settings.UserProfile
 import org.openstrap.app.i18n.Strings
-import org.openstrap.app.ui.glow.GlowLayout
 import org.openstrap.app.ui.glow.HaloConfirmSheet
 import org.openstrap.app.ui.glow.PageGroup
 import org.openstrap.app.ui.glow.NavRow

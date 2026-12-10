@@ -262,16 +262,6 @@
     <!-- Time to recover on a small card: ready on a weekday, "Friday". -->
     <string name="core_today_recover_short_day">Ready <xliff:g id="weekday" example="Friday">%1$s</xliff:g></string>
 
-    <!-- The line under Load today's number before there is a usual Load. A phrase. -->
-    <string name="core_today_load_line_learning">Learning your usual</string>
-    <!-- The line under Load today's number. -->
-    <string name="core_today_load_line_above">Load above your usual</string>
-    <!-- The line under Load today's number. -->
-    <string name="core_today_load_line_usual">Load near your usual</string>
-    <!-- The line under Load today's number. -->
-    <string name="core_today_load_line_below">Load below your usual</string>
-    <!-- The line under Load today's number, before the evening. -->
-    <string name="core_today_load_line_so_far">Load so far today</string>
     <!-- A small card's word for Load before there is a usual Load. One word. -->
     <string name="core_today_load_word_learning">Learning usual</string>
 

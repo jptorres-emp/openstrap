@@ -572,7 +572,10 @@ object Recovery {
          * starts from. Null without a main sleep, or when the strap was off then.
          */
         val atBedtime: Float? = null,
-    )
+    ) {
+        /** What the day drained, gross: movement, stress and living. */
+        val drained: Float get() = drainedExercise + drainedStress + drainedLiving
+    }
 
     /** Sleep recharge rate per minute, as a fraction of the remaining headroom (≈30 → 92 over 7.5 h). */
     const val SLEEP_K = 0.0060f

@@ -25,7 +25,6 @@ import org.openstrap.app.testing.inMemoryDb
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.ByteArrayOutputStream
-import java.io.File
 import java.io.FilterOutputStream
 import java.util.zip.ZipInputStream
 

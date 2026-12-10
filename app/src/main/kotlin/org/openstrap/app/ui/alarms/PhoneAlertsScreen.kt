@@ -4,7 +4,6 @@ import org.openstrap.app.ui.glow.HaloNote
 import org.openstrap.app.ui.glow.HaloPageHeader
 import org.openstrap.app.ui.glow.HaloPageList
 import org.openstrap.app.ui.glow.PageVariant
-import androidx.compose.foundation.layout.padding
 import org.openstrap.app.ui.glow.ButtonPair
 import org.openstrap.app.ui.theme.Space
 import android.Manifest
@@ -26,7 +25,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import org.openstrap.app.R
 import org.openstrap.app.i18n.Strings
@@ -41,7 +39,6 @@ import org.openstrap.app.device.StrapNotificationListener
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.PaddingValues
 import org.openstrap.app.ui.glow.HaloButton
-import org.openstrap.app.ui.glow.GlowLayout
 import org.openstrap.app.ui.device.SegmentSheet
 import org.openstrap.app.ui.glow.PageGroup
 import org.openstrap.app.ui.glow.NavRow

@@ -16,7 +16,6 @@ import org.openstrap.app.data.db.AppWorkoutRound
 import org.openstrap.app.data.db.AppWorkoutSet
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.DayWords
-import org.openstrap.app.presentation.LoadBand
 import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.WorkoutCopy
@@ -225,14 +224,6 @@ object FamilySummary {
             strings.format(R.string.workout_summary_held, to)
         }
 
-    /** [settledLine] as the share card says it: "Heart settled 96 to 66", or "Heart held near 72". */
-    fun settledShort(from: Int, to: Int, strings: Strings = Strings.app): String =
-        if (settledDrop(from, to) != null) {
-            strings.format(R.string.workout_summary_settled_short, from, to)
-        } else {
-            strings.format(R.string.workout_summary_held_short, to)
-        }
-
     /**
      * A game's [periods] from its rounds, named as the live screen names them out of the [of] it was set up with
      * ([StartCopy.periodName]: "1st half", "3rd quarter", "Period 2"), so a game ended early keeps its periods' names.
@@ -351,29 +342,6 @@ object FamilySummary {
         val days = starts.map { Instant.ofEpochSecond(it).atZone(zone).toLocalDate() }.toSet()
         return (0L until 7L).map { first.plusDays(it).let { d -> d to (d in days) } }
     }
-
-    /** "Load, hard" style label for the game hero's figure: Load and how it compares with your usual. */
-    fun loadLabel(load: Int, usual: Float?, strings: Strings = Strings.app): String = strings.get(
-        when (loadBand(load, usual)) {
-            LoadBand.Above -> R.string.workout_summary_load_label_hard
-            LoadBand.Below -> R.string.workout_summary_load_label_light
-            else -> R.string.workout_summary_load_label
-        },
-    )
-
-    /** The game's share card line, the number in: "Load 120, hard", "Load 80". */
-    fun loadLine(load: Int, usual: Float?, strings: Strings = Strings.app): String = strings.format(
-        when (loadBand(load, usual)) {
-            LoadBand.Above -> R.string.workout_summary_load_line_hard
-            LoadBand.Below -> R.string.workout_summary_load_line_light
-            else -> R.string.workout_summary_load_line
-        },
-        load,
-    )
-
-    /** How [load] compares with your [usual]: above it reads hard, below it light. */
-    private fun loadBand(load: Int, usual: Float?): LoadBand? =
-        org.openstrap.app.presentation.TodayCopy.loadStatus(load.toFloat(), usual, endOfDay = true)
 
     /** Whether [a] is a run whose distance came from GPS, the only one whose pace means something. */
     fun gpsDistance(meters: Float?, fromSteps: Boolean): Float? = meters?.takeIf { !fromSteps && it > 0f }

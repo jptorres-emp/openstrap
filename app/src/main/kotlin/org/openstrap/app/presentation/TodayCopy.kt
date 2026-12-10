@@ -390,17 +390,6 @@ object TodayCopy {
         return "$hours" to status
     }
 
-    /** The line under Load today's number, which says it's a Load and how it compares. */
-    fun loadLine(status: LoadBand?, strings: Strings = Strings.app): String = strings.get(
-        when (status) {
-            null -> R.string.core_today_load_line_learning
-            LoadBand.Above -> R.string.core_today_load_line_above
-            LoadBand.Usual -> R.string.core_today_load_line_usual
-            LoadBand.Below -> R.string.core_today_load_line_below
-            LoadBand.SoFar -> R.string.core_today_load_line_so_far
-        },
-    )
-
     /** Under Your week before there's a week before it to compare with: the week starts on the locale's first day. */
     val WEEK_FIRST: String get() = weekFirst()
 
@@ -428,16 +417,6 @@ object TodayCopy {
             pct == 0 -> strings.get(R.string.core_today_steps_steady)
             pct > 0 -> strings.format(R.string.core_today_steps_up, abs(pct))
             else -> strings.format(R.string.core_today_steps_down, abs(pct))
-        }
-    }
-
-    /** The Today week card's steps line: "12% more steps than the week before."; null without both weeks. */
-    fun weekStepsLine(now: Double?, before: Double?, strings: Strings = Strings.app): String? {
-        val pct = stepsPercent(now, before) ?: return null
-        return when {
-            pct == 0 -> strings.get(R.string.glow_today_week_steps_same)
-            pct > 0 -> strings.format(R.string.glow_today_week_steps_more, abs(pct))
-            else -> strings.format(R.string.glow_today_week_steps_fewer, abs(pct))
         }
     }
 

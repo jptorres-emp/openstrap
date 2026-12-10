@@ -567,8 +567,8 @@ class RecoveryEngine(private val dao: HealthDao) {
             SleepRegularity.grid(noon, gridStages.filter { it.second > noon && it.first < noon + 86_400 }) { it in wornMinutes }
         }
         // Midpoints as minutes after local noon, so a night never wraps round midnight.
-        fun minutesAfterNoon(t: Long) = Instant.ofEpochSecond(t).atZone(zone).toLocalTime().toSecondOfDay().let { ((it / 60 - 720) % 1440 + 1440) % 1440 }
-        val midpoints = mains.filterKeys { it > midnight - 7 * 86_400 + 3600 && it <= midnight }.values.map { minutesAfterNoon((it.start + it.end) / 2).toFloat() }
+        val midpoints = mains.filterKeys { it > midnight - 7 * 86_400 + 3600 && it <= midnight }.values
+            .map { SleepHistory.minutesAfterNoon((it.start + it.end) / 2, zone).toFloat() }
         val regularity = SleepRegularity.result(grids, midpoints)
         val sleepHealth = base.tonight?.let { n ->
             val main = mains[midnight]

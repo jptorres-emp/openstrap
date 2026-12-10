@@ -62,7 +62,7 @@ class HaloSmallPartsTest {
     @Test fun `segments are 44 or 36 on a track padded 4, the detail range Compact`() {
         assertEquals(listOf(44.dp, 36.dp), SegmentSize.entries.map { it.height })
         assertEquals(Space.S4, SegmentSpec.Pad)
-        val detail = ui.code("glow/GlowMetricDetail.kt")
+        val detail = ui.code("glow/DetailTemplate.kt")
         assertTrue("the detail's range is Compact 36", "size = SegmentSize.Compact" in detail)
         assertEquals("one segmented control", 1, ui.find(Regex("""fun GlowSegments\(""")).size)
     }

@@ -2,7 +2,6 @@ package org.openstrap.app.ui.alarms
 
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.ui.theme.Greys
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Arrangement
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -92,7 +90,6 @@ internal fun TimeWheels(initial: Int, onChange: (Int) -> Unit, modifier: Modifie
 }
 
 /** One wheel: [values] with the [chosen] one centred, snapping to each. Scrolling reports the centred value to [onPick]. */
-@Suppress("UnstableCollections", "ComposeUnstableCollections")
 @Composable
 internal fun Wheel(values: List<Int>, chosen: Int, onPick: (Int) -> Unit, label: (Int) -> String, modifier: Modifier = Modifier) {
     val start = remember { values.indexOf(chosen).coerceAtLeast(0) }

@@ -5,21 +5,16 @@ import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.R
 import androidx.compose.ui.res.stringResource
 import org.openstrap.app.i18n.Strings
-import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.Ranges
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.text.style.TextOverflow
-import org.openstrap.app.ui.components.cardNumber
 import org.openstrap.app.ui.dashboard.OffWords
 import org.openstrap.app.ui.dashboard.habitAgeOffStatus
 import org.openstrap.app.ui.dashboard.offTag
-import org.openstrap.app.ui.glow.draw.DotSize
 import org.openstrap.app.ui.glow.pictures.AgeScalePicture
 import org.openstrap.app.ui.glow.pictures.PictureSize
-import org.openstrap.app.ui.glow.pictures.ageScaleRim
 import org.openstrap.app.ui.glow.pictures.ageScaleX
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -115,9 +110,6 @@ internal fun termDetail(t: Healthspan.Term, age: Int, strings: Strings = Strings
 /** Seconds in a minute, for the sleep habit's minutes. */
 private const val MINUTE_S = 60L
 
-/** "Sunday 22 Nov" for local midnight [day] (epoch seconds), with no-break spaces so it never wraps inside the date. */
-internal fun sundayText(day: Long): String = DayWords.weekdayDayMonth(dateOf(day)).replace(' ', '\u00A0')
-
 /** What to add to the profile: "Add your birth year and sex to your profile to see your Habit Age." */
 internal fun profileReminder(missing: List<Healthspan.ProfileGap>, strings: Strings = Strings.app): String = strings.get(
     when {
@@ -178,20 +170,9 @@ fun HabitAgeEdgeCard(state: Healthspan.Outcome?, onClick: (() -> Unit)?, onOpenP
         val shown = r?.estimate?.roundToInt() ?: state.age
         val status = line?.text ?: if (shown != null) TabCopy.habitAgeForNow(waiting) else waiting
         if (shown != null) {
-            NumberWithTag(tag, Modifier.padding(top = Space.S12)) {
-                Row(verticalAlignment = Alignment.Bottom) {
-                    HaloBigNumber(shown.toString(), cardNumberSize(DotSize.Edge), Modifier.cardNumber(shown.toString()))
-                    Text(
-                        stringResource(R.string.glow_healthspan_years), color = Ink.Secondary, style = GlowType.secondary,
-                        modifier = Modifier.padding(start = Space.S8),
-                    )
-                }
-            }
+            CardNumber(shown.toString(), stringResource(R.string.glow_healthspan_years), tag, Modifier.padding(top = Space.S12))
         }
-        if (status != null) Text(
-            status, color = Ink.Secondary, style = GlowType.secondary,
-            modifier = Modifier.padding(top = Space.S8), maxLines = 2, overflow = TextOverflow.Ellipsis,
-        )
+        if (status != null) CardStatus(status, Space.S8, 2)
         if (r != null) {
             Spacer(Modifier.height(Space.S12))
             AgeScale(r.age, r.low, r.high, r.estimate)

@@ -168,8 +168,8 @@ private fun Suggestion(suggested: Int?, value: Int, use: (Int) -> Unit) {
  * One goal as a row of the goals panel (board HaloGoalsSheet): its [label], then a [StepperSize.Row] [HaloStepper] with
  * the goal and its [unit]. [step] moves it by one step down or
  * up (-1, 1) already held in [range]. A tap on the number opens it for typing ([edit] is what it starts with, [parse]
- * reads it): Enter or leaving the field keeps a value in range, anything else keeps the goal as it was and says the
- * range. [extra] sits under it, a note or the calorie suggestion.
+ * reads it): a value in range counts as it is typed, so Save works with the field still open, anything else keeps the
+ * goal as it was, and Enter or leaving the field says the range. [extra] sits under it, a note or the calorie suggestion.
  */
 @Composable
 private fun GoalRow(
@@ -192,6 +192,9 @@ private fun GoalRow(
     var typing by remember { mutableStateOf(false) }
     var text by remember { mutableStateOf("") }
     var refused by remember { mutableStateOf(false) }
+    // The goal as it was when typing began, for when what is typed isn't one.
+    var before by remember { mutableIntStateOf(value) }
+    fun typed(): Int? = parse(text)?.takeIf { it in range }
     val focus = remember { FocusRequester() }
     // The field reports "not focused" as soon as it's placed; only losing the focus it had commits.
     var focused by remember { mutableStateOf(false) }
@@ -199,9 +202,7 @@ private fun GoalRow(
         if (!typing) return
         typing = false
         focused = false
-        val typed = parse(text)?.takeIf { it in range }
-        refused = typed == null
-        if (typed != null) onChange(typed)
+        refused = typed() == null
     }
     val typeText = stringResource(typeLabel, label)
     HaloRow(
@@ -218,6 +219,7 @@ private fun GoalRow(
                             if (typing) it
                             else it.clickable(onClickLabel = typeText, role = Role.Button) {
                                 text = edit(value)
+                                before = value
                                 refused = false
                                 typing = true
                             }
@@ -226,7 +228,11 @@ private fun GoalRow(
                 ) {
                     if (typing) {
                         BasicTextField(
-                            text, { t -> text = t.filter { it.isDigit() || it == ':' || it == '.' || it == ',' }.take(MAX_TYPED) },
+                            text,
+                            { t ->
+                                text = t.filter { it.isDigit() || it == ':' || it == '.' || it == ',' }.take(MAX_TYPED)
+                                onChange(typed() ?: before)
+                            },
                             Modifier.fillMaxWidth().focusRequester(focus)
                                 .onFocusChanged { if (it.isFocused) focused = true else if (focused) commit() },
                             textStyle = StepperSize.Row.number.copy(color = Color.White, textAlign = TextAlign.Center), singleLine = true,

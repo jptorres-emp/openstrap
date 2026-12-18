@@ -83,6 +83,8 @@ class StrapManager(
         object : ConnectionManager.Hooks {
             override suspend fun setUp(client: GattClient, link: GattStrapLink, session: ChannelSession) {
                 afterAuth(client, session)
+                // Before the state says Connected: after it, the stream that starts on Connected is cut off and opened twice.
+                live.onConnected()
             }
             override fun connectedState(): ConnectionState.Connected = ConnectionState.Connected(battery, firmware, charging)
             override suspend fun onConnected(job: CoroutineScope, session: ChannelSession) {
@@ -299,7 +301,6 @@ class StrapManager(
             watchFeatures(s)
         }
         syncs.onConnected()
-        live.onConnected()
     }
 
     /**

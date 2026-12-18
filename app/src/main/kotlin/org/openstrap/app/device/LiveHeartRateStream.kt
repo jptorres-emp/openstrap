@@ -105,7 +105,10 @@ internal class LiveHeartRateStream(
         return changed
     }
 
-    /** A new connection: starts again if something still uses it, as Zepp's `uyl.f` restarts its consumers. */
+    /**
+     * A new connection, set up but not yet shown as Connected: starts again if something still uses it, as Zepp's `uyl.f`
+     * restarts its consumers.
+     */
     fun onConnected() {
         connects.update { it + 1 }
     }

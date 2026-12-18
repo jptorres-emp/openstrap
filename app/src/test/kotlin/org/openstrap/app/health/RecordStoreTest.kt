@@ -106,9 +106,29 @@ class RecordStoreTest {
             override suspend fun deleteRange(type: KClass<out Record>, range: TimeRangeFilter) = Unit
         }
         val one = listOf(sleep(1000, "openstrap:sleep:1000"))
-        val writers = List(4) { async { slow.writeSerially(lock, one, listOf(SleepSessionRecord::class to range)) } }
+        val writers = List(4) { async { slow.writeSerially(lock) { RecordBatch(one, listOf(SleepSessionRecord::class to range)) } } }
         writers.awaitAll()
         assertTrue(!overlapped)
+    }
+
+    @Test fun `a write waiting for another reads the database after it, so older records never land last`() = runTest {
+        val lock = Mutex()
+        val store = FakeStore(emptyList())
+        var inDatabase = "old"
+        suspend fun write() = store.writeSerially(lock) {
+            val read = inDatabase
+            yield()
+            RecordBatch(listOf(sleep(1000, "openstrap:sleep:$read")), listOf(SleepSessionRecord::class to range))
+        }
+        lock.lock()
+        val first = async { write() }
+        val second = async { write() }
+        yield()
+        // Both were asked for before this change, and neither may write what was there before it.
+        inDatabase = "new"
+        lock.unlock()
+        awaitAll(first, second)
+        assertEquals(setOf("openstrap:sleep:new"), store.records.map { it.metadata.clientRecordId }.toSet())
     }
 
     private val device = androidx.health.connect.client.records.metadata.Device(type = 0)

@@ -8,6 +8,7 @@ import org.openstrap.app.data.db.HealthDao
 import org.openstrap.app.data.db.restingHrIn
 import org.openstrap.app.data.settings.UserProfile
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 
 /**
@@ -34,12 +35,7 @@ class WorkoutEffectEngine(private val dao: HealthDao) {
 
         val loads = earlierLoads(w, zone)
         val load28 = loads.filter { it.first >= from - 28 * DAY }.sumOf { it.second.toDouble() }.toFloat()
-        val today = dayStart(from, zone)
-        val daily = (TREND_DAYS - 1 downTo 0).map { back ->
-            val d = today - back * DAY
-            loads.filter { dayStart(it.first, zone) == d }.sumOf { it.second.toDouble() }.toFloat()
-        }
-        val trend = Recovery.fitnessFatigue(daily).last()
+        val trend = Recovery.fitnessFatigue(dailyLoads(loads, date, zone)).last()
 
         val points = route ?: if (w.keepRoute) dao.routeOnce(w.start).map { it.point } else null
         val shownHr = WorkoutRecorder.expand(WorkoutRecorder.shown(w, hr, end)).map { it.timestamp to it.bpm }
@@ -160,7 +156,7 @@ class WorkoutEffectEngine(private val dao: HealthDao) {
      * int EPOC as it, native 04 §2.1) unless a phone workout covers the same time, so nothing counts twice.
      */
     private suspend fun earlierLoads(w: AppWorkout, zone: ZoneId): List<Pair<Long, Float>> {
-        val since = dayStart(w.from, zone) - (TREND_DAYS - 1) * DAY
+        val since = Days.start(Days.date(w.from, zone).minusDays(TREND_DAYS - 1L), zone)
         val phone = dao.appWorkoutsOnce(since, w.from).filter { it.start != w.start && it.end != null && it.from < w.from }
         val strap = dao.workoutsOnce(since, w.from).filter { s ->
             s.start < w.from && !Workouts.sameWorkout(s.start..s.end, Workouts.phoneRange(w, w.end!!)) &&
@@ -180,11 +176,20 @@ class WorkoutEffectEngine(private val dao: HealthDao) {
 
     private fun dayStart(t: Long, zone: ZoneId) = Days.start(t, zone)
 
-    private companion object {
-        const val DAY = 86_400L
+    internal companion object {
+        /**
+         * The load of each of the [TREND_DAYS] days to [today], oldest first, from (start, load) pairs. By date: a day is 23
+         * or 25 hours when the clocks change, so stepping back by 24 missed every day before it.
+         */
+        fun dailyLoads(loads: List<Pair<Long, Float>>, today: LocalDate, zone: ZoneId): List<Float> {
+            val byDay = loads.groupBy({ Days.date(it.first, zone) }, { it.second.toDouble() })
+            return (TREND_DAYS - 1 downTo 0).map { back -> byDay[today.minusDays(back.toLong())].orEmpty().sum().toFloat() }
+        }
+
+        private const val DAY = 86_400L
         /** Fitness takes 42 days to build (Recovery.CTL_DAYS); the activity class uses the last 28 of them. */
-        const val TREND_DAYS = Recovery.CTL_DAYS
-        const val DEFAULT_RESTING_HR = 60f
-        const val TAG = "unstrap"
+        private const val TREND_DAYS = Recovery.CTL_DAYS
+        private const val DEFAULT_RESTING_HR = 60f
+        private const val TAG = "unstrap"
     }
 }

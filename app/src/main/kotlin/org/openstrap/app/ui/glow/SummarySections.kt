@@ -129,6 +129,10 @@ internal fun summaryHero(family: Workouts.Family, summary: PhoneSummary, usualLo
     }
 }
 
+/** Whether [hero]'s row has the active kcal: a run with a pace, and strength, use its three places for other figures. */
+internal fun showsKcal(hero: SummaryHero, strings: Strings = Strings.app): Boolean =
+    strings.get(R.string.glow_summary_figure_active_kcal).let { name -> hero.figures.any { it.second == name } }
+
 /** What every kind's hero draws on, read once: the figures of [summary] and the labels they take. */
 private class HeroParts(val summary: PhoneSummary, val strings: Strings) {
     private val a = summary.analysis

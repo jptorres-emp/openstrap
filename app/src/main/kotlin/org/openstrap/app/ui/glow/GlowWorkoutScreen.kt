@@ -246,7 +246,8 @@ private fun PastSummary(
                     // The map is in the route card for a run; any other kind with a kept route has it here. The figures
                     // the hero's row shows are not said twice: only what it doesn't have.
                     val map = family != Workouts.Family.Distance && Route.mappable(summary.route)
-                    val rest = facts.filter { it.kind != WorkoutFact.Kind.Distance && it.kind != WorkoutFact.Kind.Calories }
+                    val said = setOfNotNull(WorkoutFact.Kind.Distance, WorkoutFact.Kind.Calories.takeIf { showsKcal(hero) })
+                    val rest = facts.filter { it.kind !in said }
                     if (rest.isNotEmpty() || map) WorkoutFacts(rest, summary.takeIf { map }, null)
                     val inDay = Workouts.activeKcal(a, null)?.let { k ->
                         val date = Instant.ofEpochSecond(a.shownStart).atZone(ZoneId.systemDefault()).toLocalDate()
@@ -442,7 +443,7 @@ private fun WorkoutFacts(facts: List<WorkoutFact>, summary: PhoneSummary?, worko
         val rest = facts.filter { workout == null || (it.kind != WorkoutFact.Kind.Distance && it.kind != WorkoutFact.Kind.Calories) }
         if (rest.isNotEmpty() || summary != null) HaloCard {
             if (rest.isNotEmpty()) Column {
-                rest.forEach { f -> FactRow(f.name, listOfNotNull(f.value, f.status).joinToString(" ")) }
+                rest.forEach { f -> FactRow(f.name, WorkoutDetailCopy.factLine(f)) }
             }
             summary?.let { RouteMap(it) }
         }

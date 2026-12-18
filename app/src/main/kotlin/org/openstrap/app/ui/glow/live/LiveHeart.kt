@@ -122,8 +122,8 @@ fun GlowWorkoutLiveScreen(
                         LiveDistanceScreen(r, liveHeartRate, recent, stats, connection, contentPadding, controls, route,
                             history, onLap, liveView, onLiveView, kcal, onSkip, split, compact)
                     r.strength -> LiveStrengthScreen(
-                        r, liveHeartRate, remember(history, recent) { WorkoutCopy.readings(history, recent) }, connection, contentPadding,
-                        controls, exercises,
+                        r, liveHeartRate, remember(history, recent) { WorkoutCopy.readings(history, recent) }, stats?.max, connection,
+                        contentPadding, controls, exercises,
                         onStartSet, onSetDone, onExtendRest, onExercise, onLogSet, compact,
                     )
                     family == Workouts.Family.Intervals && r.structure != null ->

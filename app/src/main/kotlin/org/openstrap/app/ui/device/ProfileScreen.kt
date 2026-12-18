@@ -57,46 +57,28 @@ fun ProfileScreen(profile: UserProfile, contentPadding: PaddingValues, onSave: (
     var age by rememberSaveable { mutableStateOf(profile.age()?.toString().orEmpty()) }
     var sex by rememberSaveable { mutableIntStateOf(when (profile.sex) { UserProfile.Sex.Female -> 0; UserProfile.Sex.Male -> 1; null -> 2 }) }
     var imperial by rememberSaveable { mutableStateOf(profile.usesImperial) }
-    // Entry text in the chosen units; converting on a unit switch keeps what the user typed.
-    var weight by rememberSaveable { mutableStateOf(profile.weightKg?.let { formatNumber(if (imperial) Units.kgToLb(it) else it) }.orEmpty()) }
-    var heightCm by rememberSaveable { mutableStateOf(profile.heightCm?.toString().orEmpty()) }
-    val (ft0, in0) = profile.heightCm?.let { Units.cmToFeetInches(it) } ?: (null to null)
-    var feet by rememberSaveable { mutableStateOf(ft0?.toString().orEmpty()) }
-    var inches by rememberSaveable { mutableStateOf(in0?.toString().orEmpty()) }
+    // Kept in kg and cm whatever the units, and only a pick changes them: pounds and inches are rounded for showing, so
+    // reading them back on Save would move a weight and height nobody touched.
+    var weightKg by rememberSaveable { mutableStateOf(profile.weightKg) }
+    var heightCm by rememberSaveable { mutableStateOf(profile.heightCm) }
     var activity by rememberSaveable { mutableIntStateOf(profile.activityLevel ?: -1) }
     var betaBlocker by rememberSaveable { mutableStateOf(profile.betaBlocker) }
     var pregnant by rememberSaveable { mutableStateOf(profile.pregnant) }
     var sleepNeed by rememberSaveable { mutableStateOf(profile.sleepNeedMinutes?.let { formatNumber(it / 60f) }.orEmpty()) }
 
     val ageValue = age.trim().toIntOrNull()?.takeIf { it in 10..100 }
-    val weightNumber = weight.trim().replace(',', '.').toFloatOrNull()
-    val weightValue = weightNumber?.let { if (imperial) Units.lbToKg(it) else it }?.takeIf { it in 25f..300f }
-    val heightValue = if (imperial) {
-        val f = feet.trim().toIntOrNull()
-        val i = inches.trim().ifEmpty { "0" }.toIntOrNull()?.takeIf { it in 0..11 }
-        if (f != null && i != null) Units.feetInchesToCm(f, i).takeIf { it in 100..250 } else null
-    } else heightCm.trim().toIntOrNull()?.takeIf { it in 100..250 }
-    val heightBlank = if (imperial) feet.isBlank() && inches.isBlank() else heightCm.isBlank()
+    val weightValue = weightKg?.takeIf { it in 25f..300f }
+    val heightValue = heightCm?.takeIf { it in 100..250 }
     // Hours, so "7.5" is 450 min; only 7-9 h is accepted (Recovery.SLEEP_NEED_MIN..MAX).
     val sleepNeedValue = sleepNeed.trim().replace(',', '.').toFloatOrNull()?.let { Math.round(it * 60) }
         ?.takeIf { it in org.openstrap.app.data.Recovery.SLEEP_NEED_MIN..org.openstrap.app.data.Recovery.SLEEP_NEED_MAX }
-    val valid = (age.isBlank() || ageValue != null) && (weight.isBlank() || weightValue != null) && (heightBlank || heightValue != null) &&
-        (sleepNeed.isBlank() || sleepNeedValue != null)
-
-    fun switchUnits(toImperial: Boolean) {
-        if (toImperial == imperial) return
-        // Carry valid entries across so switching never loses what was typed.
-        weightValue?.let { weight = formatNumber(if (toImperial) Units.kgToLb(it) else it) }
-        heightValue?.let { cm ->
-            heightCm = cm.toString()
-            Units.cmToFeetInches(cm).let { (f, i) -> feet = f.toString(); inches = i.toString() }
-        }
-        imperial = toImperial
-    }
+    val valid = (age.isBlank() || ageValue != null) && (weightKg == null || weightValue != null) &&
+        (heightCm == null || heightValue != null) && (sleepNeed.isBlank() || sleepNeedValue != null)
 
     // What the fields held when the page opened, so back knows whether there is anything to lose.
-    val initial = rememberSaveable { listOf(age, sex, imperial, weight, heightCm, feet, inches, activity, betaBlocker, pregnant, sleepNeed).joinToString("\u0000") }
-    val dirty = listOf(age, sex, imperial, weight, heightCm, feet, inches, activity, betaBlocker, pregnant, sleepNeed).joinToString("\u0000") != initial
+    val fields = listOf(age, sex, imperial, weightKg, heightCm, activity, betaBlocker, pregnant, sleepNeed).joinToString("\u0000")
+    val initial = rememberSaveable { fields }
+    val dirty = fields != initial
     var confirmDiscard by rememberSaveable { mutableStateOf(false) }
     val back: () -> Unit = { if (dirty) confirmDiscard = true else onBack() }
     BackHandler(onBack = back)
@@ -241,32 +223,42 @@ fun ProfileScreen(profile: UserProfile, contentPadding: PaddingValues, onSave: (
             stringResource(R.string.you_profile_units),
             listOf(stringResource(R.string.you_profile_units_metric), stringResource(R.string.you_profile_units_imperial)),
             if (imperial) 1 else 0,
-            onSave = { switchUnits(it == 1); sheet = null }, onDismiss = { sheet = null },
+            onSave = { imperial = it == 1; sheet = null }, onDismiss = { sheet = null },
             note = stringResource(R.string.you_profile_units_covers),
         )
-        "weight" -> StepperSheet(
-            stringResource(R.string.you_profile_weight),
-            weightNumber?.let { Math.round(it) } ?: if (imperial) DEFAULT_WEIGHT_LB else DEFAULT_WEIGHT_KG,
-            if (imperial) 55..660 else 25..300,
-            onSave = { weight = it.toString(); sheet = null }, onDismiss = { sheet = null },
-            clearLabel = if (weight.isNotBlank()) stringResource(R.string.you_profile_clear) else null,
-            onClear = { weight = ""; sheet = null }, unit = if (imperial) unitLb else unitKg,
-        )
-        "height" -> if (imperial) StepperSheet(
-            stringResource(R.string.you_profile_height),
-            heightValue?.let { Units.cmToFeetInches(it).let { (f, i) -> f * 12 + i } } ?: DEFAULT_HEIGHT_IN, 40..98,
-            onSave = { total ->
-                feet = (total / 12).toString(); inches = (total % 12).toString()
-                heightCm = Units.feetInchesToCm(total / 12, total % 12).toString(); sheet = null
-            },
-            onDismiss = { sheet = null }, format = { "${it / 12}′${it % 12}″" },
-            clearLabel = if (!heightBlank) stringResource(R.string.you_profile_clear) else null,
-            onClear = { heightCm = ""; feet = ""; inches = ""; sheet = null },
-        ) else StepperSheet(
+        // Saving the number the sheet opened with leaves the weight or height as it was, unrounded.
+        "weight" -> {
+            val shown = weightValue?.let { Math.round(if (imperial) Units.kgToLb(it) else it) }
+            StepperSheet(
+                stringResource(R.string.you_profile_weight),
+                shown ?: if (imperial) DEFAULT_WEIGHT_LB else DEFAULT_WEIGHT_KG,
+                if (imperial) WEIGHT_LB else WEIGHT_KG,
+                onSave = {
+                    if (it != shown) weightKg = if (imperial) Units.lbToKg(it.toFloat()) else it.toFloat()
+                    sheet = null
+                },
+                onDismiss = { sheet = null },
+                clearLabel = if (weightKg != null) stringResource(R.string.you_profile_clear) else null,
+                onClear = { weightKg = null; sheet = null }, unit = if (imperial) unitLb else unitKg,
+            )
+        }
+        "height" -> if (imperial) {
+            val shown = heightValue?.let { Units.cmToFeetInches(it).let { (f, i) -> f * 12 + i } }
+            StepperSheet(
+                stringResource(R.string.you_profile_height), shown ?: DEFAULT_HEIGHT_IN, 40..98,
+                onSave = { total ->
+                    if (total != shown) heightCm = Units.feetInchesToCm(total / 12, total % 12)
+                    sheet = null
+                },
+                onDismiss = { sheet = null }, format = { "${it / 12}′${it % 12}″" },
+                clearLabel = if (heightCm != null) stringResource(R.string.you_profile_clear) else null,
+                onClear = { heightCm = null; sheet = null },
+            )
+        } else StepperSheet(
             stringResource(R.string.you_profile_height), heightValue ?: DEFAULT_HEIGHT_CM, 100..250,
-            onSave = { heightCm = it.toString(); sheet = null }, onDismiss = { sheet = null },
-            clearLabel = if (!heightBlank) stringResource(R.string.you_profile_clear) else null,
-            onClear = { heightCm = ""; feet = ""; inches = ""; sheet = null },
+            onSave = { heightCm = it; sheet = null }, onDismiss = { sheet = null },
+            clearLabel = if (heightCm != null) stringResource(R.string.you_profile_clear) else null,
+            onClear = { heightCm = null; sheet = null },
             unit = stringResource(R.string.you_profile_unit_cm),
         )
         "activity" -> RadioSheet(
@@ -292,6 +284,9 @@ fun ProfileScreen(profile: UserProfile, contentPadding: PaddingValues, onSave: (
 private const val DEFAULT_AGE = 30
 private val AGE_RANGE = 10..100
 private const val DEFAULT_WEIGHT_KG = 70
+/** The weights to pick from, both ends inside the 25 to 300 kg a profile takes (55 lb is just under). */
+private val WEIGHT_KG = 25..300
+private val WEIGHT_LB = 56..660
 private const val DEFAULT_WEIGHT_LB = 155
 private const val DEFAULT_HEIGHT_CM = 170
 private const val DEFAULT_HEIGHT_IN = 67

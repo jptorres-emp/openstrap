@@ -114,11 +114,11 @@ internal enum class ChipSize(val height: Dp) {
 }
 
 /**
- * The chip: a pill [size] high with its [label] in 14, an optional [icon] in [tint] or status [dot] before it and a
- * [caret] after it when tapping opens a list. A [ChipVariant.Choice] says [selected] to a screen reader and takes
- * [role] (a checkbox by default); the others are buttons. Without [onClick] it is only a label. [description] is read
- * in place of a label too short to say it (a day's letter); [clickLabel] says what a tap does. A long label ends in an
- * ellipsis and leaves the caret its room.
+ * The chip: a pill [size] high with its [label] in 14, an optional [icon] in [tint] or status [dot] before it, a small
+ * [trail] icon in [tint] after it, and a [caret] when tapping opens a list. A [ChipVariant.Choice] says [selected] to a
+ * screen reader and takes [role] (a checkbox by default); the others are buttons. Without [onClick] it is only a label.
+ * [description] is read in place of a label too short to say it (a day's letter); [clickLabel] says what a tap does. A
+ * long label ends in an ellipsis and leaves the caret its room.
  */
 // One chip for three looks and an optional lead, label and caret: each branch is one slot or one look.
 @Suppress("CyclomaticComplexMethod")
@@ -132,7 +132,8 @@ internal fun HaloChip(
     selected: Boolean = false,
     icon: ImageVector? = null,
     tint: Color = Color.White,
-    dot: Color? = null,
+    dot: (@Composable () -> Unit)? = null,
+    trail: ImageVector? = null,
     caret: Boolean = false,
     enabled: Boolean = true,
     role: Role = if (variant == ChipVariant.Choice) Role.Checkbox else Role.Button,
@@ -170,7 +171,7 @@ internal fun HaloChip(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) Icon(icon, null, Modifier.size(ChipSpec.Glyph), tint = tint)
-        if (dot != null) Box(Modifier.size(ChipSpec.Dot).background(dot, Corner.Pill))
+        dot?.invoke()
         if (label.isNotEmpty()) {
             // Weighted only beside a caret, so a squeezed label gives way to it; a weight in a scrolling row would be zero wide.
             Text(
@@ -180,6 +181,7 @@ internal fun HaloChip(
                 color = ink, style = ChipSpec.Label, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
+        if (trail != null) Icon(trail, null, Modifier.size(IconSize.Caret), tint = tint)
         if (caret) Icon(AppIcons.CaretDown, null, Modifier.size(IconSize.Caret), tint = ink)
     }
 }

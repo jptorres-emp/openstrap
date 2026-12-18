@@ -76,6 +76,9 @@ object MetricColors {
     /** Green and amber are for the strap and the sync only, never a health value. */
     val good = Color(0xFF3DDC97)
     val warn = Color(0xFFFFB547)
+    /** The strap's dot while it connects, and once it is out of reach. For the strap only, as [good] and [warn] are. */
+    val strapConnecting = Color(0xFF38BDF8)
+    val strapLost = Color(0xFFFF5A5F)
 
     /** Battery colour: amber up to 40%, green above. */
     fun battery(level: Int?): Color = when {

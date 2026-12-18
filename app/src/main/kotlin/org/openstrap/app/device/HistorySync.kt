@@ -138,7 +138,7 @@ class HistorySync internal constructor(
         val jobs = if (only == null) all else ZeppJobs.only(all, only)
         log("history jobs: ${jobs.joinToString { jobLabel(it) }}")
         // Zepp runs every job and counts the ones that failed; the sync then ends with an error.
-        var failedTypes = 0
+        val failedTypes = mutableListOf<String>()
         jobs.forEachIndexed { i, job ->
             val step = Strings.app.format(R.string.system_sync_step, jobName(job), i + 1, jobs.size)
             state.value = SyncState.Running(step, i.toFloat() / jobs.size)
@@ -158,7 +158,7 @@ class HistorySync internal constructor(
             }
             // Zepp ignores the breath events' result (`stk`).
             val ignored = job is ZeppJob.Gdsp && job.spec.type == HistoryDataType.SLEEP_RESPIRATORY_RATE_EVENT
-            if (!ok && !ignored) failedTypes++
+            if (!ok && !ignored) failedTypes += jobLabel(job)
         }
         // A session the strap ran alongside a phone workout has just come in: its figures replace the model's.
         catching {
@@ -172,8 +172,8 @@ class HistorySync internal constructor(
             .onFailure { log("deleted sleep: $it") }
         state.value = when {
             fastRecharge -> SyncState.Failed(Strings.app.get(R.string.system_sync_fast_charge))
-            failedTypes > 0 -> {
-                log("history: $failedTypes types failed")
+            failedTypes.isNotEmpty() -> {
+                log("history: ${failedTypes.size} types failed: ${failedTypes.joinToString()}")
                 SyncState.Failed(Strings.app.get(R.string.system_sync_failed))
             }
             else -> SyncState.Done(System.currentTimeMillis() / 1000)
@@ -347,9 +347,13 @@ class HistorySync internal constructor(
                 is GdspFetch.Failed -> {
                     log("history ${spec.type}: ${f.reason}")
                     if (f.fastRecharge) fastRecharge = true
+                    // Not a failure here, though Zepp's is: the check only follows a chunk already read, and says the
+                    // strap has nothing newer. One sleep record dated ahead (seen on 3.27.0.1, issue 113) sets the
+                    // cursor past every other, and failed every sync until its date came. The ACK stays Zepp's.
+                    if (f.cyclic) break@loop
                     // Zepp's type result is the last exchange's status (`l59.f`, `ixi.a`): chunks that came first are
                     // still stored, but the type failed, and so does the sync.
-                    if (f.cyclic || --retries <= 0 || fastRecharge) { ok = false; break@loop }
+                    if (--retries <= 0 || fastRecharge) { ok = false; break@loop }
                     continue@loop
                 }
             }

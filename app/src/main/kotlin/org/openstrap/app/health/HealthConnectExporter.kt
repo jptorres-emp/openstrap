@@ -80,8 +80,8 @@ class HealthConnectExporter(
 
     /**
      * Every write to Health Connect (the worker, turning auto sync on, a saved workout, an edited sleep, the manual
-     * copy) goes through this one lock. A write reads its own records, inserts, then deletes the stale ones, so two
-     * side by side could delete what the other had just inserted.
+     * copy) goes through this one lock, from reading the database to the last delete. Two side by side could delete what
+     * the other had just inserted, and one built before another but written after it would put older data back.
      */
     private val writeLock = Mutex()
 
@@ -189,7 +189,14 @@ class HealthConnectExporter(
         ZoneId.systemDefault().rules.getOffset(Instant.ofEpochSecond(epochSeconds))
 
     /** Exports everything in [from, to] (epoch seconds). Returns the number of records written. */
-    suspend fun export(from: Long, to: Long, now: Long = System.currentTimeMillis() / 1000): Int = withContext(work) {
+    suspend fun export(from: Long, to: Long): Int = withContext(work) {
+        store.writeSerially(writeLock) { batch(from, to, nowSeconds()) }
+    }
+
+    /** The time now, read once a write has the lock: sleep carries it as its version, and the lower of two is ignored. */
+    private fun nowSeconds() = System.currentTimeMillis() / 1000
+
+    private suspend fun batch(from: Long, to: Long, now: Long): RecordBatch {
         val records = mutableListOf<Record>()
         records += heartRate(from, to)
         records += steps(from, to)
@@ -228,11 +235,10 @@ class HealthConnectExporter(
         val resting = restingHr(from, to, ZoneId.systemDefault())
         records += resting
 
-        store.writeSerially(writeLock, records, kcalRanges + replaced + (SleepSessionRecord::class to sleepRange(from, to))) {
+        return RecordBatch(records, kcalRanges + replaced + (SleepSessionRecord::class to sleepRange(from, to))) {
             dropMovedRestingHr(resting)
             dropStaleStrapWorkouts(from, to, strapSessions)
         }
-        records.size
     }
 
     /**
@@ -254,15 +260,15 @@ class HealthConnectExporter(
      * Writes only the sleep in [from, to] again, with the skin temperature over it, as [export] does: for a sleep the
      * user moved, deleted or brought back, which changes nothing else. Returns the number of records written.
      */
-    suspend fun exportSleep(from: Long, to: Long, now: Long = System.currentTimeMillis() / 1000): Int {
+    suspend fun exportSleep(from: Long, to: Long): Int = store.writeSerially(writeLock) {
+        val now = nowSeconds()
         val records = sleep(from, to, now).toMutableList()
         val replaced = mutableListOf<Pair<KClass<out Record>, TimeRangeFilter>>(SleepSessionRecord::class to sleepRange(from, to))
         if (writesSkinTemperature(client.permissionController.getGrantedPermissions())) {
             replaced += SkinTemperatureRecord::class to sleepRange(from, to)
             records += skinTemperature(from, to, now)
         }
-        store.writeSerially(writeLock, records, replaced)
-        return records.size
+        RecordBatch(records, replaced)
     }
 
     /** Granted, on a phone whose Health Connect has skin temperature: only then may its records be touched. */
@@ -322,16 +328,16 @@ class HealthConnectExporter(
      * touches, whose kcal it moved. Sleep is left alone. Returns the number of records written; 0 for a workout that
      * isn't there or hasn't ended.
      */
-    suspend fun exportWorkout(start: Long, now: Long = System.currentTimeMillis() / 1000): Int {
-        val w = dao.appWorkoutOnce(start) ?: return 0
-        val end = w.end ?: return 0
+    suspend fun exportWorkout(start: Long): Int = store.writeSerially(writeLock) {
+        val now = nowSeconds()
+        val w = dao.appWorkoutOnce(start)
+        val end = w?.end ?: return@writeSerially RecordBatch(emptyList(), emptyList())
         val (from, to) = AutoHealthConnect.workoutRange(w.from, end, now)
         val (kcal, kcalRanges) = calories(w.from, end, now)
         val records = heartRate(from, to) + steps(from, to) + workouts(listOf(w)) + kcal
         // A strap workout this one now overlaps was written before it was known; its record goes.
         val strap = strapWorkouts(w.from, end)
-        store.writeSerially(writeLock, records, kcalRanges) { dropStaleStrapWorkouts(w.from, end, strap) }
-        return records.size
+        RecordBatch(records, kcalRanges) { dropStaleStrapWorkouts(w.from, end, strap) }
     }
 
     /**
@@ -688,18 +694,22 @@ internal suspend fun RecordStore.write(records: List<Record>, replaced: List<Pai
     }
 }
 
+/** What one [writeSerially] writes: [write]'s arguments, then [after], more work on the same store (taking out moved records). */
+internal class RecordBatch(
+    val records: List<Record>,
+    val replaced: List<Pair<KClass<out Record>, TimeRangeFilter>>,
+    val after: suspend RecordStore.() -> Unit = {},
+)
+
 /**
- * [write] with [after] (more work on the same store, such as taking out moved records), all under [lock], so no other
- * writer's read, insert and delete runs in between.
+ * Builds a batch and [write]s it, all under [lock], so no other writer's read, insert and delete runs in between and the
+ * last batch written is always the last one read from the database. Returns the number of records written.
  */
-internal suspend fun RecordStore.writeSerially(
-    lock: Mutex,
-    records: List<Record>,
-    replaced: List<Pair<KClass<out Record>, TimeRangeFilter>>,
-    after: suspend RecordStore.() -> Unit = {},
-) = lock.withLock {
-    write(records, replaced)
-    after()
+internal suspend fun RecordStore.writeSerially(lock: Mutex, build: suspend () -> RecordBatch): Int = lock.withLock {
+    val batch = build()
+    write(batch.records, batch.replaced)
+    batch.after(this)
+    batch.records.size
 }
 
 /** The most records one Health Connect call takes. */

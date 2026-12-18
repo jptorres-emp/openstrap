@@ -158,6 +158,15 @@ object WorkoutDetailCopy {
             },
         )
 
+    /** A fact's value and status on one line of its row, calories as "320 kcal, Total 380". */
+    fun factLine(f: WorkoutFact, strings: Strings = Strings.app): String {
+        val kcal = strings.get(R.string.workout_detail_fact_kcal)
+        val status = f.status
+        return if (f.kind == WorkoutFact.Kind.Calories && status != null && status != kcal) {
+            strings.format(R.string.glow_summary_join, "${f.value} $kcal", status)
+        } else listOfNotNull(f.value, status).joinToString(" ")
+    }
+
     /**
      * A kcal target as a fact, after Calories: "300 kcal" with "Reached at 24:40" ([reachedSeconds]), "Reached" when it
      * got there without a time, or "Not reached, 212 of 300" from [activeKcal]. Null for no target or another kind.

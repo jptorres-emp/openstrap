@@ -98,6 +98,8 @@ internal fun LiveStrengthScreen(
     r: WorkoutState.Recording,
     liveHeartRate: Int?,
     history: List<Pair<Long, Int>>,
+    /** The highest heart rate so far: the workout's own is only filled in when it ends. */
+    peakHeartRate: Int?,
     connection: ConnectionState,
     contentPadding: PaddingValues,
     controls: LiveControls,
@@ -133,7 +135,7 @@ internal fun LiveStrengthScreen(
         paused = { LivePaused(r, liveHeartRate.takeIf { connected }, history, listOf(
             r.setsCounted.toString() to stringResource(R.string.workout_live_figure_sets),
             Strength.kgLifted(r.sets)?.let { Strength.kgText(it) } to stringResource(R.string.workout_live_figure_kg_lifted),
-            r.workout.maxHeartRate?.toString() to stringResource(R.string.workout_live_figure_peak_bpm),
+            peakHeartRate?.toString() to stringResource(R.string.workout_live_figure_peak_bpm),
         )) },
     ) {
         val moment = steady

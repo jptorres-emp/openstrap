@@ -90,6 +90,8 @@ jobs:
         if: steps.merge.outputs.state == 'merged' && steps.check.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
+          # gh would otherwise pick the "upstream" remote (the original) and start no build here.
+          GH_REPO: ${{ github.repository }}
           SYNC_TOKEN: ${{ secrets.SYNC_TOKEN }}
         run: |
           git push -q origin HEAD:main

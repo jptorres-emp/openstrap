@@ -10,10 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import org.openstrap.app.data.ForkFitnessTest
 import org.openstrap.app.data.ForkReports
 import org.openstrap.app.data.Journal
 import org.openstrap.app.data.settings.UserProfile
@@ -43,7 +40,7 @@ internal fun ReportsPageHost(
         report, padding, onJournal = { journaling = true }, onBack = close, atProgress = atProgress,
         onToggleTest = { start ->
             scope.launch {
-                withContext(Dispatchers.IO) { ForkFitnessTest.Marks.toggle(forkTestMarks(container), start) }
+                source.toggleTest(start)
                 version++
             }
         },

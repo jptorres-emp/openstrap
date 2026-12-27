@@ -67,6 +67,11 @@ class ForkReportsSource(
         )
     }
 
+    /** Marks the workout from [start] as a monthly fitness test, or unmarks it ([ForkFitnessTest.Marks]). */
+    suspend fun toggleTest(start: Long, dispatcher: CoroutineDispatcher = Dispatchers.IO) {
+        withContext(dispatcher) { testMarks?.let { ForkFitnessTest.Marks.toggle(it, start) } }
+    }
+
     /**
      * The monthly fitness tests ([ForkFitnessTest]): the workouts marked as tests read as such, and the recent ones that
      * could be one, marked or not, to mark or unmark.

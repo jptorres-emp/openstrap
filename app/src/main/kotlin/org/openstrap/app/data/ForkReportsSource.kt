@@ -104,13 +104,15 @@ class ForkReportsSource(
         profile: UserProfile, age: Int?, weighIns: List<WeighIn>, rhr: Map<Long, Float>, at: LocalDate, zone: ZoneId,
     ): ForkProgress.Vo2? {
         val then = Weights.on(weighIns, at.minusDays(1), zone)?.let { profile.copy(weightKg = it.kg) } ?: profile
-        val estimate = Vo2max.estimate(then, age, rhr, DayWindow.of(at, zone).from).first
-        val kg = then.weightKg
-        val m = then.heightCm?.let { it / CM_PER_M }
+        val estimate = Vo2max.estimate(then, age, rhr, DayWindow.of(at, zone).from).first ?: return null
+        val bmi = then.weightKg?.let { kg -> then.heightCm?.let { cm -> kg / ((cm / CM_PER_M) * (cm / CM_PER_M)) } }
         val level = then.activityLevel
-        if (estimate == null || age == null || kg == null || m == null || level == null) return null
-        val mets = Vo2max.jurcaMets(then.sex == UserProfile.Sex.Male, age, kg / (m * m), estimate.restingHr, level)
-        return ForkProgress.Vo2(mets * Vo2max.ML_PER_MET, estimate.restingHr)
+        return if (age != null && bmi != null && level != null) {
+            val mets = Vo2max.jurcaMets(then.sex == UserProfile.Sex.Male, age, bmi, estimate.restingHr, level)
+            ForkProgress.Vo2(mets * Vo2max.ML_PER_MET, estimate.restingHr)
+        } else {
+            null
+        }
     }
 
     /** [date]'s morning as a report's day: its scores and its night, the bedtime read from the noon before. */

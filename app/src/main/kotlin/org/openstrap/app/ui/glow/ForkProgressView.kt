@@ -86,7 +86,8 @@ private fun ProgressHero(progress: ForkProgress.Progress) {
 
 /** One signal week by week ([values], a point a week from [starts]) in [color], under its title and [note]. */
 @Composable
-@Suppress("LongParameterList")
+// The weeks arrive whole with each report and never change in place.
+@Suppress("ComposeUnstableCollections")
 private fun SignalChart(
     title: String, values: List<Float?>, starts: List<java.time.LocalDate>, color: Color, places: Int, note: String?,
 ) {

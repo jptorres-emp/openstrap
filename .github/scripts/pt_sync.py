@@ -1,7 +1,8 @@
 """Keeps the fork's Portuguese (res/values-pt) in step after a merge of the original: drops the Portuguese for any
-text the original removed (or marked untranslatable), which lint fails on as ExtraTranslation, and lists the text the
-Portuguese is missing or whose English changed since BASE, for the sync's summary. New text shows in English until
-it is translated.
+text the original removed (or marked untranslatable), which lint fails on as ExtraTranslation, and for any whose
+placeholders no longer match the English (a %d become %s, a value fewer), which would throw when the app formats it
+and which lint fails on as StringFormatMatches. Lists the text the Portuguese is missing or whose English changed
+since BASE, for the sync's summary. New or dropped text shows in English until it is translated.
 
 Usage: pt_sync.py RES_DIR BASE_REV > summary.md
 """
@@ -19,6 +20,17 @@ def declared(text):
     for kind, name, attrs in NAME.findall(text):
         (fixed if 'translatable="false"' in attrs else names).add(name)
     return names, fixed
+
+
+def placeholders(inner):
+    """The format placeholders of a string's or plural's text, by argument and type: {('1', 's'), ('2', 'd')}."""
+    found = re.findall(r'%(?:(\d+)\$)?[-#+ 0,(]*\d*(?:\.\d+)?([a-zA-Z%])', re.sub(r'<[^>]+>', '', inner))
+    return {(index, kind) for index, kind in found if kind != '%'}
+
+
+def texts(text):
+    """Each string's or plural's raw text, by name."""
+    return {m.group(2): m.group(3) for m in re.finditer(r'<(string|plurals)\s+name="([^"]+)"[^>]*>(.*?)</\1>', text, re.S)}
 
 
 def english(text):
@@ -48,7 +60,7 @@ def prune(text, keep):
 
 def main(res, base):
     values, pt = os.path.join(res, 'values'), os.path.join(res, 'values-pt')
-    names, fixed, now = set(), set(), {}
+    names, fixed, now, specs = set(), set(), {}, {}
     for f in sorted(os.listdir(values)):
         if f.startswith('strings') and f.endswith('.xml'):
             text = open(os.path.join(values, f), encoding='utf-8').read()
@@ -56,20 +68,23 @@ def main(res, base):
             names |= n
             fixed |= x
             now.update(english(text))
-    have, dropped = set(), []
+            specs.update({k: placeholders(v) for k, v in texts(text).items()})
+    have, dropped, unmatched = set(), [], []
     for f in sorted(os.listdir(pt)):
         path = os.path.join(pt, f)
         text = open(path, encoding='utf-8').read()
         n, _ = declared(text)
         gone = sorted(n - names)
-        if gone:
+        wrong = sorted(k for k, v in texts(text).items() if k in names and placeholders(v) != specs.get(k))
+        if gone or wrong:
             dropped += gone
-            text = prune(text, names)
+            unmatched += wrong
+            text = prune(text, names - set(wrong))
             if not declared(text)[0]:
                 os.remove(path)
                 continue
             open(path, 'w', encoding='utf-8').write(text)
-        have |= n & names
+        have |= (n & names) - set(wrong)
     before = {}
     listed = subprocess.run(['git', 'ls-tree', '--name-only', f'{base}:{os.path.relpath(values)}'], capture_output=True, text=True).stdout
     for f in listed.split():
@@ -80,6 +95,8 @@ def main(res, base):
     changed = sorted(k for k in names & have if k in before and before[k] != now.get(k))
     print('### Portuguese\n')
     print(f'- Dropped for text the original removed: {len(dropped)}' + (f" ({', '.join(dropped)})" if dropped else ''))
+    print(f'- Dropped as their placeholders changed, in English until translated again: {len(unmatched)}'
+          + (f" ({', '.join(unmatched)})" if unmatched else ''))
     print(f'- New text still in English: {len(missing)}' + (f" ({', '.join(missing)})" if missing else ''))
     print(f'- English changed since the last sync, Portuguese to check: {len(changed)}' + (f" ({', '.join(changed)})" if changed else ''))
 

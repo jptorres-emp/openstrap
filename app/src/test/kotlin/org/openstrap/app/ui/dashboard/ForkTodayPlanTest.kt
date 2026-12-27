@@ -22,6 +22,17 @@ class ForkTodayPlanTest {
         assertEquals(TodayEdits(), TodayEdits().togglePin(TodayCard.Report))
     }
 
+    @Test fun `beside the original's Weight card the order is Weight, the week, then the report`() {
+        val cards = todayCards(Moment.Midday, TodayFacts(weight = true, report = true)).map { it.card }
+        assertEquals(
+            listOf(TodayCard.Weight, TodayCard.Week, TodayCard.Report),
+            cards.filter { it in setOf(TodayCard.Weight, TodayCard.Week, TodayCard.Report) },
+        )
+        val monday = todayCards(Moment.Midday, TodayFacts(weight = true, report = true, reportFirst = true)).map { it.card }
+        assertEquals(TodayCard.Report, monday[1])
+        assertEquals(monday.indexOf(TodayCard.Weight) + 1, monday.indexOf(TodayCard.Week))
+    }
+
     @Test fun `with the weekly report every moment stays varied, on Mondays too, with the week or Habit Age hidden`() {
         val hides = listOf(emptySet(), setOf(TodayCard.Week), setOf(TodayCard.HabitAge, TodayCard.StartWorkout))
         for (m in Moment.entries) for (first in listOf(false, true)) for (hidden in hides) for ((wide, across) in layouts) {

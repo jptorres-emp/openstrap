@@ -8,6 +8,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.openstrap.app.data.DayKey
+import org.openstrap.app.data.ForkWeights
 import org.openstrap.app.testing.MigrationHarness
 import org.openstrap.app.testing.inMemoryDb
 import org.robolectric.RobolectricTestRunner
@@ -41,7 +42,7 @@ class ForkDatabaseTest {
     private fun at(date: LocalDate, hour: Int, minute: Int): Long = date.atTime(hour, minute).atZone(lisbon).toEpochSecond()
 
     private fun typed(date: LocalDate, time: Long, kg: Float, updatedMs: Long) =
-        WeighIn(ForkDatabase.weighInId(DayKey.of(date)), time, kg, WeighIn.TYPED, null, updatedMs)
+        WeighIn(ForkWeights.id(date), time, kg, WeighIn.TYPED, null, updatedMs)
 
     @Test fun `the fork's version 20 opens at the current one with its weights, workouts and days`() = runTest {
         val file = harness.create(fork20, ForkDatabase.FORK_VERSION) {
@@ -98,6 +99,62 @@ class ForkDatabaseTest {
         assertFalse(hasWeightTable(db))
     }
 
+    @Test fun `a fork 33 weight logged in milliseconds, off its day or without its time is dated sensibly`() = runTest {
+        val oct5 = LocalDate.of(2026, 10, 5)
+        val oct6 = LocalDate.of(2026, 10, 6)
+        val oct7 = LocalDate.of(2026, 10, 7)
+        val file = harness.create(fork33, ForkDatabase.FORK_WEIGHT_VERSION) {
+            // In milliseconds, as an old fork 20 kept it; logged the day after; restored without its time (its day's key).
+            execSQL("INSERT INTO weight (day, kg, updatedAt) VALUES (?, 90.1, ?)", arrayOf<Any>(DayKey.of(oct5), at(oct5, 8, 0) * 1000))
+            execSQL("INSERT INTO weight (day, kg, updatedAt) VALUES (?, 90.2, ?)", arrayOf<Any>(DayKey.of(oct6), at(oct7, 9, 0)))
+            execSQL("INSERT INTO weight (day, kg, updatedAt) VALUES (?, 90.3, ?)", arrayOf<Any>(DayKey.of(oct7), DayKey.of(oct7)))
+        }
+        assertTrue(ForkDatabase.repair(file, lisbon, now))
+        val dao = harness.open(file, lisbon).healthDao()
+        assertEquals(
+            listOf(
+                typed(oct5, at(oct5, 8, 0), 90.1f, at(oct5, 8, 0) * 1000),
+                typed(oct6, noon(oct6), 90.2f, at(oct7, 9, 0) * 1000),
+                typed(oct7, noon(oct7), 90.3f, DayKey.of(oct7) * 1000),
+            ),
+            dao.weighInsAll(),
+        )
+    }
+
+    @Test fun `weights left behind are moved at a later launch, a day's weigh-in kept`() = runTest {
+        val nov20 = LocalDate.of(2026, 11, 20)
+        // Already at the original's 34, a `weight` table still there, its day's weigh-in moved once before.
+        val file = harness.create(34) {
+            execSQL("CREATE TABLE `weight` (`day` INTEGER NOT NULL, `kg` REAL NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`day`))")
+            execSQL("INSERT INTO weight (day, kg, updatedAt) VALUES (?, 92.4, ?)", arrayOf<Any>(DayKey.of(nov20), at(nov20, 7, 45)))
+            execSQL("INSERT INTO weight (day, kg, updatedAt) VALUES (?, 92.0, ?)", arrayOf<Any>(DayKey.of(nov20.plusDays(1)), 0))
+            execSQL(
+                "INSERT INTO weigh_in (id, time, kg, source, origin, updatedAt, deleted) VALUES (?, ?, 92.9, 0, NULL, 5, 0)",
+                arrayOf<Any>(ForkWeights.id(nov20), at(nov20, 6, 0)),
+            )
+        }
+        assertTrue(ForkDatabase.repair(file, lisbon, now))
+        val db = harness.open(file, lisbon)
+        assertEquals(
+            listOf(typed(nov20, at(nov20, 6, 0), 92.9f, 5), typed(nov20.plusDays(1), noon(nov20.plusDays(1)), 92.0f, now)),
+            db.healthDao().weighInsAll(),
+        )
+        assertEquals(34, db.openHelper.readableDatabase.version)
+        assertFalse(hasWeightTable(db))
+    }
+
+    @Test fun `a fork 33 that has the original's weight log already still steps back and opens`() = runTest {
+        val nov20 = LocalDate.of(2026, 11, 20)
+        val file = harness.create(fork33, ForkDatabase.FORK_WEIGHT_VERSION) {
+            execSQL(ForkDatabase.CREATE_WEIGH_IN)
+            execSQL("INSERT INTO weight (day, kg, updatedAt) VALUES (?, 92.4, ?)", arrayOf<Any>(DayKey.of(nov20), at(nov20, 7, 45)))
+        }
+        assertTrue(ForkDatabase.repair(file, lisbon, now))
+        val db = harness.open(file, lisbon)
+        assertEquals(listOf(typed(nov20, at(nov20, 7, 45), 92.4f, at(nov20, 7, 45) * 1000)), db.healthDao().weighInsAll())
+        assertEquals(34, db.openHelper.readableDatabase.version)
+    }
+
     @Test fun `a repaired file isn't repaired twice, and the original's own files are left alone`() {
         val fork = harness.create(fork20, ForkDatabase.FORK_VERSION)
         assertTrue(ForkDatabase.repair(fork, lisbon))
@@ -118,5 +175,6 @@ class ForkDatabaseTest {
     }
 
     private fun hasWeightTable(db: OpenStrapDatabase): Boolean =
-        db.openHelper.readableDatabase.query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'weight'").use { it.moveToFirst() }
+        db.openHelper.readableDatabase.query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'weight'")
+            .use { it.moveToFirst() }
 }

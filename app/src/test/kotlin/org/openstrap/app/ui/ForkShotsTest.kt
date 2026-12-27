@@ -55,8 +55,9 @@ import kotlin.random.Random
 
 /**
  * The fork's own pieces drawn to PNGs under build/shots, for a look without a phone, with the fork's default plain
- * numbers ([LocalPlainNumbers], in Barlow Condensed): the numbers at every size, the weight sheet's body, the Reports page's week, month and Training view (from 60 made-up days run
- * through the reports' own sums) and the journal, in Portuguese (the fork's language) and English. Off unless
+ * numbers ([LocalPlainNumbers], in Barlow Condensed): the numbers at every size, the Reports page's week, month and
+ * Training view (from 60 made-up days run through the reports' own sums) and the journal, in Portuguese (the fork's
+ * language) and English. Off unless
  * OPENSTRAP_SHOTS is set (the wip check sets it).
  */
 @RunWith(RobolectricTestRunner::class)

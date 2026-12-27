@@ -2,6 +2,7 @@ package org.openstrap.app.export
 
 import androidx.room.withTransaction
 import org.openstrap.app.data.DayKey
+import org.openstrap.app.data.ForkWeights
 import org.openstrap.app.data.Workouts
 import org.openstrap.app.data.db.DayKeyMerge
 import org.openstrap.app.data.db.AppWorkout
@@ -88,6 +89,15 @@ class CsvImporter(private val db: OpenStrapDatabase, private val batch: Int = CS
         suspend fun file(name: String, zip: ZipInputStream) {
             if (name == SettingsBackup.FILE) {
                 settings = zip.readBytes().toString(Charsets.UTF_8)
+                return
+            }
+            // The fork's: a backup from before the original's weight log has its weights in weight.csv ([ForkWeights]).
+            if (name == ForkWeights.LEGACY_FILE) {
+                val (rows, bad) = readForkWeights(CsvReader(zip.reader(Charsets.UTF_8)), ZoneId.systemDefault(), System.currentTimeMillis())
+                val have = db.healthDao().weighInsAll().mapTo(HashSet()) { it.id }
+                val fresh = rows.filter { it.id !in have }
+                if (fresh.isNotEmpty()) db.healthDao().upsertWeighIns(fresh)
+                count(name, Outcome(fresh.size, rows.size - fresh.size, bad))
                 return
             }
             val table = tables[name] ?: return

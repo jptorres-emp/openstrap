@@ -4,10 +4,9 @@ import android.database.sqlite.SQLiteDatabase
 import android.util.Log
 import androidx.core.database.sqlite.transaction
 import org.openstrap.app.data.DayKey
+import org.openstrap.app.data.ForkWeights
 import java.io.File
-import java.time.LocalTime
 import java.time.ZoneId
-import java.util.UUID
 
 /**
  * Where the fork's database parted from the original's, put back on the original's path before Room opens the file,
@@ -17,8 +16,9 @@ import java.util.UUID
  *   The original's own version 20 added `daily_energy` and two calorie columns to `app_workout` instead, and its
  *   migrations from 20 on expect them. A fork 20 becomes the original's 20 with the weight table kept, its days, still
  *   local midnights there, as [DayKey]s, as the original's version 28 did for its own tables ([DayKeyMigration]).
- * - The fork's version 33: the original's 32 plus the same `weight` table, one weight a day. The original's 33 changed
- *   `app_workout` instead, and its 34 brought a weight log of its own ([WeighIn]), which takes the fork's weights.
+ * - The fork's version 33: the original's 32 plus the same `weight` table, one weight a day. The original's 33 added
+ *   `app_workout.name` instead, and its 34 brought a weight log of its own ([WeighIn]), which takes the fork's weights
+ *   ([ForkWeights]).
  */
 object ForkDatabase {
     /** The version number the fork and the original both used, for different schemas. */
@@ -43,8 +43,9 @@ object ForkDatabase {
 
     /**
      * Repairs [file] when it's a fork 20 (version 20, a `weight` table and no `daily_energy`), and moves a fork's weights
-     * into the original's log (a `weight` table at a version from 20 to 33); true when it did either. Each is one
-     * transaction: a failure leaves the file as it was, and Room's own upgrade then stops on it without losing data.
+     * into the original's log whenever a `weight` table is there; true when it did either. Each is one transaction that
+     * a failure leaves undone. Should a fork 33's move fail, Room's upgrade then stops at each launch, without losing
+     * data, until a build repairs it; a `weight` table left at another version is moved at a later launch.
      */
     fun repair(file: File, zone: ZoneId = ZoneId.systemDefault(), nowMs: Long = System.currentTimeMillis()): Boolean {
         if (!file.isFile) return false
@@ -52,14 +53,11 @@ object ForkDatabase {
         return SQLiteDatabase.openDatabase(file.path, null, flags).use { db ->
             val fork = db.version == FORK_VERSION && hasTable(db, "weight") && !hasTable(db, "daily_energy")
             if (fork) upgrade(db, zone)
-            val weights = db.version in FORK_VERSION..FORK_WEIGHT_VERSION && hasTable(db, "weight") && !hasTable(db, "weigh_in")
+            val weights = db.version >= FORK_VERSION && hasTable(db, "weight")
             if (weights) moveWeights(db, zone, nowMs)
             fork || weights
         }
     }
-
-    /** A moved weight's id: the same for the same day, so a move that ran before adds nothing twice. */
-    fun weighInId(day: Long): String = UUID.nameUUIDFromBytes("org.openstrap.fork.weight:$day".toByteArray()).toString()
 
     /** The original's version 20 additions, and the weight's days as date keys, in one transaction. */
     private fun upgrade(db: SQLiteDatabase, zone: ZoneId) {
@@ -87,30 +85,25 @@ object ForkDatabase {
     }
 
     /**
-     * The fork's weights into the original's log as typed weigh-ins and the `weight` table dropped, in one transaction.
-     * Each is dated when it was logged, which its updatedAt (epoch seconds) is when it falls on its day, else at noon. A
-     * fork 33 then steps back to the original's 32, which it is apart from the weights, so Room runs the original's 33
-     * and 34 next: its 34 creates `weigh_in` only if it isn't there.
+     * The fork's weights into the original's log as typed weigh-ins ([ForkWeights.weighIn]) and the `weight` table
+     * dropped, in one transaction; a day that has its weigh-in already keeps it. A fork 33 (no `app_workout.name`) then
+     * steps back to the original's 32, which it is apart from the weights, so Room runs the original's 33 and 34 next:
+     * its 34 creates `weigh_in` only if it isn't there.
      */
     private fun moveWeights(db: SQLiteDatabase, zone: ZoneId, nowMs: Long) {
         val moved = db.transaction {
             execSQL(CREATE_WEIGH_IN)
             val rows = weights(this)
             for (r in rows) {
-                val date = DayKey.date(r.day)
-                // A fork 20 may have kept milliseconds.
-                val seconds = if (r.updatedAt > LATEST_SECONDS) r.updatedAt / MILLIS_PER_SECOND else r.updatedAt
-                val day = date.atStartOfDay(zone).toEpochSecond() until date.plusDays(1).atStartOfDay(zone).toEpochSecond()
-                val time = if (seconds in day) seconds else date.atTime(LocalTime.NOON).atZone(zone).toEpochSecond()
-                val changed = if (seconds > 0) minOf(seconds * MILLIS_PER_SECOND, nowMs) else nowMs
+                val w = ForkWeights.weighIn(DayKey.date(r.day), r.kg.toFloat(), r.updatedAt, zone, nowMs)
                 execSQL(
                     "INSERT OR IGNORE INTO `weigh_in` (`id`, `time`, `kg`, `source`, `origin`, `updatedAt`, `deleted`) " +
-                        "VALUES (?, ?, ?, ${WeighIn.TYPED}, NULL, ?, 0)",
-                    arrayOf<Any>(weighInId(r.day), time, r.kg, changed),
+                        "VALUES (?, ?, ?, ?, NULL, ?, 0)",
+                    arrayOf<Any>(w.id, w.time, w.kg, w.source, w.updatedAt),
                 )
             }
             execSQL("DROP TABLE `weight`")
-            if (version == FORK_WEIGHT_VERSION) version = BEFORE_WEIGHT
+            if (version == FORK_WEIGHT_VERSION && !hasColumn(this, "app_workout", "name")) version = BEFORE_WEIGHT
             rows.size
         }
         Log.i(TAG, "fork weight log moved: $moved weights into weigh_in")
@@ -132,8 +125,5 @@ object ForkDatabase {
             generateSequence { if (c.moveToNext()) c.getString(name) else null }.any { it == column }
         }
 
-    /** Past this an updatedAt is in milliseconds: as seconds it would be after the year 5000. */
-    private const val LATEST_SECONDS = 100_000_000_000L
-    private const val MILLIS_PER_SECOND = 1_000L
     private const val TAG = "ForkDatabase"
 }

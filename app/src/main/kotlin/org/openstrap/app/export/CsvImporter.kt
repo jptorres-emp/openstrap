@@ -91,16 +91,7 @@ class CsvImporter(private val db: OpenStrapDatabase, private val batch: Int = CS
                 settings = zip.readBytes().toString(Charsets.UTF_8)
                 return
             }
-            // The fork's: a backup from before the original's weight log has its weights in weight.csv ([ForkWeights]).
-            if (name == ForkWeights.LEGACY_FILE) {
-                val (rows, bad) = readForkWeights(CsvReader(zip.reader(Charsets.UTF_8)), ZoneId.systemDefault(), System.currentTimeMillis())
-                val have = db.healthDao().weighInsAll().mapTo(HashSet()) { it.id }
-                val fresh = rows.filter { it.id !in have }
-                if (fresh.isNotEmpty()) db.healthDao().upsertWeighIns(fresh)
-                count(name, Outcome(fresh.size, rows.size - fresh.size, bad))
-                return
-            }
-            val table = tables[name] ?: return
+            val table = tables[name] ?: return forkFile(name, zip)
             val records = CsvReader(zip.reader(Charsets.UTF_8))
             val key = table.key
             val parent = key.parent
@@ -120,6 +111,19 @@ class CsvImporter(private val db: OpenStrapDatabase, private val batch: Int = CS
                     count(table.file, table.stream(records) { rows -> missing(key, rows) })
                 else -> count(table.file, table.read(records)?.backfill(added))
             }
+        }
+
+        /**
+         * The fork's: a file of no table here that a fork backup has, its weight log's from before the original's
+         * (weight.csv, [ForkWeights]), whose weigh-ins go in unless the phone has them. Any other is left out.
+         */
+        private suspend fun forkFile(name: String, zip: ZipInputStream) {
+            if (name != ForkWeights.LEGACY_FILE) return
+            val (rows, bad) = readForkWeights(CsvReader(zip.reader(Charsets.UTF_8)), ZoneId.systemDefault(), System.currentTimeMillis())
+            val have = db.healthDao().weighInsAll().mapTo(HashSet()) { it.id }
+            val fresh = rows.filter { it.id !in have }
+            if (fresh.isNotEmpty()) db.healthDao().upsertWeighIns(fresh)
+            count(name, Outcome(fresh.size, rows.size - fresh.size, bad))
         }
 
         /** Every file read: the tables that waited go in, and the children of parents left out come out again. */

@@ -438,38 +438,6 @@ private fun YouPageHost(
     }
 }
 
-/**
- * The fork's Reports page, worked out as it opens and again after the journal is saved there
- * ([org.openstrap.app.data.ForkReportsSource]).
- */
-@Composable
-private fun ReportsPageHost(hooks: PageHooks, profile: UserProfile, padding: PaddingValues, close: () -> Unit) {
-    val container = hooks.container
-    val dao = container.database.healthDao()
-    val source = remember { org.openstrap.app.data.ForkReportsSource(dao, container.workouts) }
-    var version by remember { androidx.compose.runtime.mutableIntStateOf(0) }
-    val report by androidx.compose.runtime.produceState<org.openstrap.app.data.ForkReports.Report?>(null, version, profile) {
-        value = source.load(profile)
-    }
-    var journaling by rememberSaveable { mutableStateOf(false) }
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
-    org.openstrap.app.ui.glow.ReportsPage(report, padding, onJournal = { journaling = true }, onBack = close)
-    val shown = report
-    if (journaling && shown != null) {
-        org.openstrap.app.ui.device.JournalSheet(
-            org.openstrap.app.ui.device.JournalTicks(shown.yesterday.orEmpty()),
-            onSave = { habits ->
-                journaling = false
-                scope.launch {
-                    org.openstrap.app.data.Journal.save(dao, shown.today.minusDays(1), habits)
-                    version++
-                }
-            },
-            onDismiss = { journaling = false },
-        )
-    }
-}
-
 /** The Strap page, with what the strap holds read once it's connected. */
 @Composable
 private fun StrapPageHost(

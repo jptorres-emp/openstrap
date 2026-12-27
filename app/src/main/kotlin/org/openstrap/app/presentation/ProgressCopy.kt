@@ -41,19 +41,19 @@ object ProgressCopy {
 
     /**
      * Today's card: the VO2 max estimate now as its value (null without one), and the line under it, the verdict and
-     * the heart's changes: "Improving · Resting HR −1.4 bpm · HRV +7%", "≈" for one within its threshold.
+     * the heart's changes: "Improving. Resting HR −1.4 bpm, HRV +7%", "≈" for one within its threshold.
      */
     fun card(p: ForkProgress.Progress, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): Pair<String?, String> {
         val value = p.vo2maxNow?.roundToInt()?.toString()
         if (p.verdict == ForkProgress.Verdict.Learning) {
             return value to strings.format(R.string.fork_progress_card_learning, nightsShort(p))
         }
-        val parts = listOfNotNull(
-            verdict(p.verdict, strings),
+        val changes = listOfNotNull(
             p.restingHr?.let { strings.format(R.string.fork_progress_card_rhr, rhrChange(it, locale, strings)) },
             p.hrv?.let { strings.format(R.string.fork_progress_card_hrv, hrvChange(it, locale, strings)) },
         )
-        return value to parts.joinToString(" · ")
+        val word = verdict(p.verdict, strings)
+        return value to if (changes.isEmpty()) word else "$word. ${changes.joinToString(", ")}"
     }
 
     /** Resting heart rate's change: "−1.4 bpm", or "≈" within its threshold. */
@@ -72,7 +72,7 @@ object ProgressCopy {
             strings.format(R.string.fork_progress_percent, signed(c.percent, 0, locale))
         }
 
-    /** A signal's line on its chart: "52 bpm now, 54 before · better", or that a window lacks the nights. */
+    /** A signal's line on its chart: "52 bpm now, 54 before, better", or that a window lacks the nights. */
     fun signal(
         c: ForkProgress.Change?, places: Int, unit: String, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app,
     ): String =
@@ -86,7 +86,7 @@ object ProgressCopy {
         }
 
     /**
-     * The VO2 max estimate's line: "+1.2 on 4 weeks ago · mostly from your weight", "about the same", or none while it
+     * The VO2 max estimate's line: "+1.2 on 4 weeks ago, mostly from your weight", "about the same", or none while it
      * can't be worked out.
      */
     fun vo2(c: ForkProgress.Vo2Change?, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String = when {

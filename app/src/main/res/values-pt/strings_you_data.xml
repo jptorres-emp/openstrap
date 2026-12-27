@@ -117,7 +117,7 @@
     <string name="you_backup_every_week">Todas as semanas</string>
     <string name="you_backup_every_sync_line">Atualiza o ficheiro do dia, no máximo a cada 15 min</string>
     <string name="you_backup_every_timed_line">Enquanto o telemóvel carrega</string>
-    <string name="you_backup_keep">Guardar</string>
+    <string name="you_backup_keep">Manter</string>
     <string name="you_backup_keep_last">Últimas %1$d</string>
     <string name="you_backup_keep_all">Tudo</string>
     <string name="you_backup_keep_note">Um ficheiro por dia. Os mais antigos são apagados depois da próxima cópia, e os outros ficheiros nunca são tocados.</string>

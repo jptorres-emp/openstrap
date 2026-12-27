@@ -164,6 +164,11 @@ class ForkDatabaseTest {
         assertFalse(ForkDatabase.repair(forkWeights, lisbon))
         for (version in listOf(20, 32, 33, 34)) assertFalse("the original's $version", ForkDatabase.repair(harness.create(version), lisbon))
         assertFalse(ForkDatabase.repair(File("/nonexistent/openstrap.db"), lisbon))
+        // A table called `weight` of another schema, should the original one day have one, is left alone.
+        val other = harness.create(34) {
+            execSQL("CREATE TABLE `weight` (`id` INTEGER NOT NULL, `grams` INTEGER NOT NULL, PRIMARY KEY(`id`))")
+        }
+        assertFalse(ForkDatabase.repair(other, lisbon))
     }
 
     @Test fun `a new database has the original's weight log and not the fork's`() = runTest {

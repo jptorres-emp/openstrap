@@ -42,7 +42,7 @@
         <item quantity="other">%d noites até agora</item>
     </plurals>
     <string name="glow_sleep_week_night_asleep">%1$s, %2$s a dormir</string>
-    <string name="glow_sleep_week_night_none">%1$s, sem sono</string>
+    <string name="glow_sleep_week_night_none">%1$s, sem sono registado</string>
     <string name="glow_sleep_week_spoken">%1$d h %2$d min</string>
     <string name="glow_sleep_week_before">Semana anterior</string>
     <string name="glow_sleep_average_score">Pontuação média</string>

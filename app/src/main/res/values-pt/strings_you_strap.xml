@@ -92,7 +92,7 @@
     <string name="you_strap_share_footnote">Para partilhar, abre a lista de sensores no outro dispositivo e escolhe a strap.</string>
     <string name="you_strap_setting_not_taken">A strap não aceitou a mudança. Tenta de novo.</string>
     <string name="you_move_summary">Ligado, das %1$s às %2$s</string>
-    <string name="you_move_note">Uma vibração quando estás parado há demasiado tempo</string>
+    <string name="you_move_note">Uma vibração quando passas demasiado tempo sem te mexer</string>
     <string name="you_move_footnote">É a própria strap que vigia e decide quanto tempo é demasiado.</string>
     <string name="you_move_from">Desde</string>
     <string name="you_move_to">Até</string>
@@ -100,8 +100,8 @@
     <string name="you_move_midday">Pausa a meio do dia</string>
     <string name="you_move_break_note">Sem lembretes entre estas horas</string>
     <string name="you_move_hours_note">Os lembretes só vêm entre estas horas</string>
-    <string name="you_move_from_title">Lembrar a partir das</string>
-    <string name="you_move_to_title">Lembrar até às</string>
-    <string name="you_move_break_from_title">Pausa a partir das</string>
-    <string name="you_move_break_to_title">Pausa até às</string>
+    <string name="you_move_from_title">Início dos lembretes</string>
+    <string name="you_move_to_title">Fim dos lembretes</string>
+    <string name="you_move_break_from_title">Início da pausa</string>
+    <string name="you_move_break_to_title">Fim da pausa</string>
 </resources>

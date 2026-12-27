@@ -23,9 +23,22 @@ def declared(text):
 
 
 def placeholders(inner):
-    """The format placeholders of a string's or plural's text, by argument and type: {('1', 's'), ('2', 'd')}."""
-    found = re.findall(r'%(?:(\d+)\$)?[-#+ 0,(]*\d*(?:\.\d+)?([a-zA-Z%])', re.sub(r'<[^>]+>', '', inner))
-    return {(index, kind) for index, kind in found if kind != '%'}
+    """
+    The format placeholders of a string's or plural's text, by argument and type: {('1', 's'), ('2', 'd')}. An
+    unnumbered one takes the next argument, as Java formats it, so `%d de %d` and `%1$d de %2$d` are the same.
+    """
+    found = set()
+    items = re.findall(r'<item[^>]*>(.*?)</item>', inner, re.S) or [inner]
+    for text in items:
+        implicit = 0
+        for index, kind in re.findall(r'%(?:(\d+)\$)?[-#+ 0,(]*\d*(?:\.\d+)?([a-zA-Z%])', re.sub(r'<[^>]+>', '', text)):
+            if kind in ('%', 'n'):
+                continue
+            if not index:
+                implicit += 1
+                index = str(implicit)
+            found.add((index, kind))
+    return found
 
 
 def texts(text):

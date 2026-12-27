@@ -36,7 +36,7 @@
     <string name="weight_two_days">%1$s e %2$s</string>
     <string name="weight_imported_from">De %1$s, pelo Health Connect.</string>
     <string name="weight_imported_from_unknown">Lida do Health Connect.</string>
-    <string name="weight_imported_note">Se a mudares na %1$s, muda aqui também. Se a removeres aqui, a %1$s fica com ela.</string>
+    <string name="weight_imported_note">Se a mudares em %1$s, muda aqui também. Se a removeres aqui, %1$s fica com ela.</string>
     <string name="weight_imported_note_unknown">Se a removeres aqui, o Health Connect fica com ela.</string>
     <string name="weight_imported_remove">Remover do unstrap</string>
     <string name="weight_logged">Registado %1$s</string>

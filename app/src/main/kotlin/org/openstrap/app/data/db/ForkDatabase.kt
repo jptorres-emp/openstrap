@@ -30,6 +30,9 @@ object ForkDatabase {
     /** The original's version that the fork's 33 is, apart from its weights. */
     const val BEFORE_WEIGHT = 32
 
+    /** The fork's `weight` table's columns: a table of another schema, should the original one day have one so named, stays. */
+    private val FORK_WEIGHT_COLUMNS = setOf("day", "kg", "updatedAt")
+
     /** The original's `daily_energy` at version 20, as its schema file 20.json has it. */
     const val CREATE_DAILY_ENERGY = "CREATE TABLE IF NOT EXISTS `daily_energy` (`day` INTEGER NOT NULL, " +
         "`updatedAt` INTEGER NOT NULL, `totalKcal` REAL NOT NULL, `activeKcal` REAL NOT NULL, `bmrKcal` REAL NOT NULL, " +
@@ -53,7 +56,7 @@ object ForkDatabase {
         return SQLiteDatabase.openDatabase(file.path, null, flags).use { db ->
             val fork = db.version == FORK_VERSION && hasTable(db, "weight") && !hasTable(db, "daily_energy")
             if (fork) upgrade(db, zone)
-            val weights = db.version >= FORK_VERSION && hasTable(db, "weight")
+            val weights = db.version >= FORK_VERSION && hasTable(db, "weight") && columns(db, "weight") == FORK_WEIGHT_COLUMNS
             if (weights) moveWeights(db, zone, nowMs)
             fork || weights
         }
@@ -119,10 +122,12 @@ object ForkDatabase {
     private fun hasTable(db: SQLiteDatabase, name: String): Boolean =
         db.rawQuery("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", arrayOf(name)).use { it.moveToFirst() }
 
-    private fun hasColumn(db: SQLiteDatabase, table: String, column: String): Boolean =
+    private fun hasColumn(db: SQLiteDatabase, table: String, column: String): Boolean = column in columns(db, table)
+
+    private fun columns(db: SQLiteDatabase, table: String): Set<String> =
         db.rawQuery("PRAGMA table_info(`$table`)", null).use { c ->
             val name = c.getColumnIndexOrThrow("name")
-            generateSequence { if (c.moveToNext()) c.getString(name) else null }.any { it == column }
+            generateSequence { if (c.moveToNext()) c.getString(name) else null }.toSet()
         }
 
     private const val TAG = "ForkDatabase"

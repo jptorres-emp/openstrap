@@ -37,7 +37,7 @@ class ForkFitnessTestTest {
         val (w, hr) = test(150, 30)
         val r = ForkFitnessTest.analyse(w, hr, zone)!!
         assertEquals(150, r.effortHr)
-        assertEquals(30, r.recovery!!, 1)
+        assertTrue(r.recovery!! in 29..31)
         assertEquals(LocalDate.of(2025, 12, 27), r.date)
     }
 

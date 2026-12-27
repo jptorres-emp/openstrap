@@ -42,20 +42,24 @@ def placeholders(inner):
 
 
 def texts(text):
-    """Each string's or plural's raw text, by name."""
-    return {m.group(2): m.group(3) for m in re.finditer(r'<(string|plurals)\s+name="([^"]+)"[^>]*>(.*?)</\1>', text, re.S)}
+    """
+    Each string's or plural's raw text, by kind and name: a string and a plural can share a name (you_profile_age), and
+    each is its own entry.
+    """
+    return {(m.group(1), m.group(2)): m.group(3)
+            for m in re.finditer(r'<(string|plurals)\s+name="([^"]+)"[^>]*>(.*?)</\1>', text, re.S)}
 
 
 def english(text):
-    """Each string's or plural's text, by name, to see which changed."""
-    out = {}
-    for m in re.finditer(r'<(string|plurals)\s+name="([^"]+)"[^>]*>(.*?)</\1>', text, re.S):
-        out[m.group(2)] = re.sub(r'\s+', ' ', m.group(3)).strip()
-    return out
+    """Each string's or plural's text, by kind and name, to see which changed."""
+    return {k: re.sub(r'\s+', ' ', v).strip() for k, v in texts(text).items()}
 
 
-def prune(text, keep):
-    """[text] without the strings and plurals whose names aren't in [keep], one block at a time."""
+def prune(text, keep, drop=frozenset()):
+    """
+    [text] without the strings and plurals whose names aren't in [keep], nor those in [drop] (by kind and name), one
+    block at a time.
+    """
     lines, out, skip = text.split('\n'), [], None
     for line in lines:
         if skip is not None:
@@ -63,7 +67,7 @@ def prune(text, keep):
                 skip = None
             continue
         m = NAME.search(line)
-        if m and m.group(2) not in keep:
+        if m and (m.group(2) not in keep or (m.group(1), m.group(2)) in drop):
             if f'</{m.group(1)}>' not in line:
                 skip = m.group(1)
             continue
@@ -88,16 +92,16 @@ def main(res, base):
         text = open(path, encoding='utf-8').read()
         n, _ = declared(text)
         gone = sorted(n - names)
-        wrong = sorted(k for k, v in texts(text).items() if k in names and placeholders(v) != specs.get(k))
+        wrong = sorted(k for k, v in texts(text).items() if k[1] in names and placeholders(v) != specs.get(k))
         if gone or wrong:
             dropped += gone
-            unmatched += wrong
-            text = prune(text, names - set(wrong))
+            unmatched += [name if kind == 'string' else f'{name} ({kind})' for kind, name in wrong]
+            text = prune(text, names, set(wrong))
             if not declared(text)[0]:
                 os.remove(path)
                 continue
             open(path, 'w', encoding='utf-8').write(text)
-        have |= (n & names) - set(wrong)
+        have |= declared(text)[0] & names
     before = {}
     listed = subprocess.run(['git', 'ls-tree', '--name-only', f'{base}:{os.path.relpath(values)}'], capture_output=True, text=True).stdout
     for f in listed.split():
@@ -105,7 +109,7 @@ def main(res, base):
             shown = subprocess.run(['git', 'show', f'{base}:{os.path.relpath(values)}/{f}'], capture_output=True, text=True).stdout
             before.update(english(shown))
     missing = sorted(names - have)
-    changed = sorted(k for k in names & have if k in before and before[k] != now.get(k))
+    changed = sorted({name for (kind, name), text in now.items() if name in have and before.get((kind, name), text) != text})
     print('### Portuguese\n')
     print(f'- Dropped for text the original removed: {len(dropped)}' + (f" ({', '.join(dropped)})" if dropped else ''))
     print(f'- Dropped as their placeholders changed, in English until translated again: {len(unmatched)}'

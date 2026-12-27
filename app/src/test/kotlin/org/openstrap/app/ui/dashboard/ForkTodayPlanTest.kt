@@ -35,13 +35,16 @@ class ForkTodayPlanTest {
 
     @Test fun `with the weekly report every moment stays varied, on Mondays too, with the week or Habit Age hidden`() {
         val hides = listOf(emptySet(), setOf(TodayCard.Week), setOf(TodayCard.HabitAge, TodayCard.StartWorkout))
-        for (m in Moment.entries) for (first in listOf(false, true)) for (hidden in hides) for ((wide, across) in layouts) {
-            val facts = TodayFacts(workout = true, healthspan = true, report = true, reportFirst = first)
-            val out = varyLooks(applyEdits(todayCards(m, facts), TodayEdits(hidden = hidden), m), m, false, wide, across)
-            val what = "$m monday=$first hidden=$hidden wide=$wide across=$across"
-            assertEquals(what, emptyList<Pair<Int, Int>>(), lookClashes(out, wide, m, smallsAcross = across))
-            assertEquals(what, emptyList<Pair<Int, Int>>(), litClashes(out, wide, m, across))
-            assertEquals(what, TodayCard.Report !in hidden, out.any { it.card == TodayCard.Report })
+        for (m in Moment.entries) for (first in listOf(false, true)) for (weight in listOf(false, true)) for (hidden in hides) {
+            for ((wide, across) in layouts) {
+                // With the original's Weight card on too, whose look sits beside the report's.
+                val facts = TodayFacts(workout = true, healthspan = true, report = true, reportFirst = first, weight = weight)
+                val out = varyLooks(applyEdits(todayCards(m, facts), TodayEdits(hidden = hidden), m), m, false, wide, across)
+                val what = "$m monday=$first weight=$weight hidden=$hidden wide=$wide across=$across"
+                assertEquals(what, emptyList<Pair<Int, Int>>(), lookClashes(out, wide, m, smallsAcross = across))
+                assertEquals(what, emptyList<Pair<Int, Int>>(), litClashes(out, wide, m, across))
+                assertEquals(what, TodayCard.Report !in hidden, out.any { it.card == TodayCard.Report })
+            }
         }
     }
 }

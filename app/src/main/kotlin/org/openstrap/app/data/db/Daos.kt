@@ -823,7 +823,6 @@ interface HealthDao : RangedReads, ForkDao {
     @Query("SELECT * FROM check_in WHERE day BETWEEN :from AND :to ORDER BY day")
     suspend fun checkInsOnce(from: LocalDate, to: LocalDate): List<CheckInRow>
 
-
     // Each Sunday's Habit Age estimate, for the next week's comparison.
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertHabitAgeWeek(row: HabitAgeWeekRow)

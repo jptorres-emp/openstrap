@@ -95,7 +95,6 @@ jobs:
           SYNC_TOKEN: ${{ secrets.SYNC_TOKEN }}
         run: |
           git push -q origin HEAD:main
-          git push -q origin 'refs/tags/v*:refs/tags/v*' || true
           # A push with the workflow's own token starts no workflow, so the fork build is started here.
           if [ -z "$SYNC_TOKEN" ]; then gh workflow run fork-build.yml --ref main; fi
           echo "Pushed to main, and the fork build started." >> "$GITHUB_STEP_SUMMARY"

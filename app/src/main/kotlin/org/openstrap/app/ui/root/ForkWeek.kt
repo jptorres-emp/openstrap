@@ -6,6 +6,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.openstrap.app.AppContainer
+import org.openstrap.app.data.ForkFitnessTest
 import org.openstrap.app.data.ForkProgressHistory
 import org.openstrap.app.data.ForkReports
 import org.openstrap.app.data.ForkReportsSource
@@ -36,4 +37,8 @@ internal fun rememberForkReport(container: AppContainer, synced: Long?): ForkRep
 /** The fork's reports from [container]'s data, keeping the progress history in the app's files. */
 internal fun forkReportsSource(container: AppContainer): ForkReportsSource = ForkReportsSource(
     container.database.healthDao(), container.workouts, File(container.app.filesDir, ForkProgressHistory.FILE),
+    forkTestMarks(container),
 )
+
+/** The file of the workouts marked as fitness tests. */
+internal fun forkTestMarks(container: AppContainer): File = File(container.app.filesDir, ForkFitnessTest.Marks.FILE)

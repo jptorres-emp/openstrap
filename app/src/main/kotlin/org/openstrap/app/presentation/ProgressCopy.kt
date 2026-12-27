@@ -52,7 +52,7 @@ object ProgressCopy {
             p.restingHr?.let { strings.format(R.string.fork_progress_card_rhr, rhrChange(it, locale, strings)) },
             p.hrv?.let { strings.format(R.string.fork_progress_card_hrv, hrvChange(it, locale, strings)) },
         )
-        val word = verdict(p.verdict, strings)
+        val word = verdict(p.verdict, strings) + (p.certainty?.let { ", " + FitnessTestCopy.certainty(it, strings) } ?: "")
         return value to if (changes.isEmpty()) word else "$word. ${changes.joinToString(", ")}"
     }
 

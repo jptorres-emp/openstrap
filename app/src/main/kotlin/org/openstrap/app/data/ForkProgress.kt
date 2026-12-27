@@ -51,6 +51,11 @@ object ForkProgress {
     const val MAX_LAG_CORRELATION = 0.7f
     /** A VO2 max estimate change under this reads as the same (ml/kg/min). */
     const val VO2_SAME = 1f
+    /** A moved verdict's strongest change past its threshold this many times is high certainty, or medium. */
+    const val HIGH_CERTAINTY = 2f
+    const val MEDIUM_CERTAINTY = 1.4f
+    private val MOVED = setOf(Verdict.Improving, Verdict.Declining, Verdict.Mixed, Verdict.Fatigue)
+
     /** Load is high when the last week's runs this far over your usual, or your usual rose this much over the windows. */
     const val HIGH_LOAD = 1.1f
 
@@ -76,7 +81,7 @@ object ForkProgress {
      * A signal over the last 4 weeks ([now]) against the 4 before ([before]), which way it moved for you, and the
      * [threshold] it had to pass (in HRV's log for HRV).
      */
-    data class Change(val now: Float, val before: Float, val direction: Direction, val threshold: Float = 0f) {
+    data class Change(val now: Float, val before: Float, val direction: Direction, val threshold: Float = 0f, val strength: Float = 0f) {
         val delta: Float get() = now - before
         /** The change in percent of [before]. */
         val percent: Float get() = if (before == 0f) 0f else (now / before - 1f) * PERCENT
@@ -94,6 +99,12 @@ object ForkProgress {
         val same: Boolean get() = abs(delta) < VO2_SAME
         val fromWeight: Float get() = delta - fromHeart
     }
+
+    /**
+     * How sure a verdict that moved is, from how far its strongest signal is past its threshold ([Change.strength]): at
+     * least twice it is high, 1.4 times medium, less low.
+     */
+    enum class Certainty { High, Medium, Low }
 
     enum class Verdict {
         /** One signal better and the other not worse. */
@@ -131,6 +142,19 @@ object ForkProgress {
         val highLoad: Boolean,
         val weeks: List<Week>,
     ) {
+        /** How sure the verdict is; null for one that didn't move (steady, learning, no recent data, a recent dip). */
+        val certainty: Certainty?
+            get() {
+                if (verdict !in MOVED) return null
+                val strongest = listOfNotNull(restingHr, hrv).filter { it.direction != Direction.Steady }.maxOfOrNull { it.strength }
+                return when {
+                    strongest == null -> null
+                    strongest >= HIGH_CERTAINTY -> Certainty.High
+                    strongest >= MEDIUM_CERTAINTY -> Certainty.Medium
+                    else -> Certainty.Low
+                }
+            }
+
         /** The weeks of the last [LINE_WEEKS], for the card's line and the default view. */
         val recentWeeks: List<Week> get() = weeks.filter { it.start > today.minusWeeks(LINE_WEEKS.toLong()) }
     }
@@ -229,7 +253,7 @@ object ForkProgress {
             (delta < 0) == lowerIsBetter -> Direction.Better
             else -> Direction.Worse
         }
-        return Change(now, before, direction, threshold)
+        return Change(now, before, direction, threshold, if (threshold > 0) abs(delta) / threshold else 0f)
     }
 
     /** Whether a window from [from] has [MIN_NIGHTS] and [MIN_NIGHTS_A_WEEK] in each of its 4 weeks. */

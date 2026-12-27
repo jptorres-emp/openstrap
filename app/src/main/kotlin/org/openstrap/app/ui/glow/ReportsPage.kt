@@ -45,6 +45,8 @@ import kotlin.math.roundToInt
 @Composable
 internal fun ReportsPage(
     report: ForkReports.Report?, contentPadding: PaddingValues, onJournal: () -> Unit, onBack: () -> Unit, atProgress: Boolean = false,
+    /** Marks a workout, by its start, as a monthly fitness test, or unmarks it. */
+    onToggleTest: (Long) -> Unit = {},
 ) {
     BackHandler(onBack = onBack)
     var view by rememberSaveable { mutableIntStateOf(if (atProgress) PROGRESS else WEEK) }
@@ -67,7 +69,7 @@ internal fun ReportsPage(
             item { GlowSegments(views, view, { view = it }, role = Role.Tab, size = SegmentSize.Compact) }
             when (view) {
                 TRAINING -> trainingItems(report)
-                PROGRESS -> progressItems(report.progress, range) { range = it }
+                PROGRESS -> progressItems(report.today, report.progress, report.tests, range, { range = it }, onToggleTest)
                 else -> reportItems(report, view == MONTH, onJournal)
             }
         }
@@ -183,6 +185,7 @@ private fun ReportsAbout(onDismiss: () -> Unit) {
         SheetSection(stringResource(R.string.fork_progress_rhr), stringResource(R.string.fork_progress_info_rhr))
         SheetSection(stringResource(R.string.fork_progress_hrv), stringResource(R.string.fork_progress_info_hrv))
         SheetSection(stringResource(R.string.fork_progress_vo2_title), stringResource(R.string.fork_progress_info_vo2))
+        SheetSection(stringResource(R.string.fork_test_title), stringResource(R.string.fork_test_info))
         SheetSection(stringResource(R.string.fork_progress_info_caveats_title), stringResource(R.string.fork_progress_info_caveats))
     }
 }

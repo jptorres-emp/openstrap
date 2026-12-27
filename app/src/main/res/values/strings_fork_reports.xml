@@ -267,4 +267,23 @@
     <string name="fork_progress_info_vo2">An estimate without an exercise test, from age, BMI, resting HR and your activity level. Margin of about ±5. It changes mostly with weight: losing fat raises it even without a change in fitness. That\'s why it doesn\'t count in the verdict.</string>
     <string name="fork_progress_info_caveats_title">Caveats</string>
     <string name="fork_progress_info_caveats">This compares trends, it isn\'t a diagnosis. Illness, alcohol, travel, heat and poor sleep shift the values for days. The strap doesn\'t measure strength. For true aerobic fitness, an exercise test is more reliable than the VO2 max estimate. The weeks are kept in the app, so the history grows with time.</string>
+    <string name="fork_progress_certainty_high">high certainty</string>
+    <string name="fork_progress_certainty_medium">medium certainty</string>
+    <string name="fork_progress_certainty_low">low certainty</string>
+    <string name="fork_test_title">Monthly fitness test</string>
+    <string name="fork_test_fitter">Fitter</string>
+    <string name="fork_test_same">Same fitness</string>
+    <string name="fork_test_less_fit">Less fit</string>
+    <string name="fork_test_first">First test: <xliff:g id="bpm" example="148">%1$d</xliff:g> bpm in the effort. Repeat it in 4 weeks, at the same pace, to compare.</string>
+    <string name="fork_test_effort"><xliff:g id="bpm" example="148">%1$d</xliff:g> bpm in the effort, <xliff:g id="change" example="−5">%2$s</xliff:g> on the test of <xliff:g id="date" example="20 Nov">%3$s</xliff:g>.</string>
+    <string name="fork_test_recovery">Dropped <xliff:g id="bpm" example="32">%1$d</xliff:g> bpm in the first minute of rest, <xliff:g id="change" example="+4">%2$s</xliff:g>.</string>
+    <string name="fork_test_recovery_alone">Dropped <xliff:g id="bpm" example="32">%1$d</xliff:g> bpm in the first minute of rest.</string>
+    <string name="fork_test_none_yet">No test yet</string>
+    <string name="fork_test_due_now">Time for your next test</string>
+    <string name="fork_test_due">Next from <xliff:g id="date" example="24 Jan">%1$s</xliff:g></string>
+    <string name="fork_test_candidate"><xliff:g id="sport" example="Rowing">%1$s</xliff:g>, <xliff:g id="minutes" example="12">%2$d</xliff:g> min, <xliff:g id="date" example="20 Dec">%3$s</xliff:g></string>
+    <string name="fork_test_how">Pick an effort you can repeat exactly (rowing, bike or treadmill, always at the same pace or watts). Record it as a workout in the app: warm up a few minutes, hold the test pace for 5 minutes or more, then stand still for 2 minutes and end the workout. Do it rested, at the same time of day, with no pauses. Then mark it here.</string>
+    <string name="fork_test_mark_title">Mark a recent workout as the test</string>
+    <string name="fork_test_no_candidates">No recent workout of 9 to 30 minutes without pauses.</string>
+    <string name="fork_test_info">Unlike the nightly signals, this measures fitness directly: the same effort should cost a lower heart rate as you get fitter, and your heart rate should fall faster in the first minute of rest. The effort is the 3 minutes before the last 2 of the workout, the recovery how far it falls in the minute after. A test compares with your last one of the same sport. The heart rate in the effort decides (3 bpm or more), the recovery only when that is the same (6 bpm or more). It only works if the pace is really the same, so use a machine that shows it.</string>
 </resources>

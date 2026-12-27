@@ -216,4 +216,23 @@
     <string name="fork_progress_info_vo2">Uma estimativa sem teste de esforço, calculada a partir da idade, do IMC, da FC em repouso e do teu nível de atividade. Margem de cerca de ±5. Muda sobretudo com o peso: perder gordura faz subir o valor mesmo sem mudança na forma. Por isso não entra no veredicto.</string>
     <string name="fork_progress_info_caveats_title">Limitações</string>
     <string name="fork_progress_info_caveats">Isto compara tendências, não é um diagnóstico. Doença, álcool, viagens, calor e mau sono mexem nos valores durante dias. A pulseira não mede a força. Para a forma aeróbia real, um teste de esforço é mais fiável do que a estimativa de VO2 máx. As semanas ficam guardadas na app, por isso o histórico cresce com o tempo.</string>
+    <string name="fork_progress_certainty_high">certeza alta</string>
+    <string name="fork_progress_certainty_medium">certeza média</string>
+    <string name="fork_progress_certainty_low">certeza baixa</string>
+    <string name="fork_test_title">Teste de forma mensal</string>
+    <string name="fork_test_fitter">Em melhor forma</string>
+    <string name="fork_test_same">Forma igual</string>
+    <string name="fork_test_less_fit">Em pior forma</string>
+    <string name="fork_test_first">Primeiro teste: %1$d bpm no esforço. Repete daqui a 4 semanas, ao mesmo ritmo, para comparar.</string>
+    <string name="fork_test_effort">%1$d bpm no esforço, %2$s face ao teste de %3$s.</string>
+    <string name="fork_test_recovery">Desceu %1$d bpm no primeiro minuto de descanso, %2$s.</string>
+    <string name="fork_test_recovery_alone">Desceu %1$d bpm no primeiro minuto de descanso.</string>
+    <string name="fork_test_none_yet">Ainda sem testes</string>
+    <string name="fork_test_due_now">Está na altura do próximo teste</string>
+    <string name="fork_test_due">Próximo a partir de %1$s</string>
+    <string name="fork_test_candidate">%1$s, %2$d min, %3$s</string>
+    <string name="fork_test_how">Escolhe um esforço que consigas repetir igual (remo, bicicleta ou passadeira, sempre ao mesmo ritmo ou watts). Grava-o como treino na app: aquece uns minutos, mantém o ritmo do teste 5 minutos ou mais, depois fica parado 2 minutos e termina o treino. Faz o teste descansado, à mesma hora do dia e sem pausas. Depois marca-o aqui.</string>
+    <string name="fork_test_mark_title">Marca um treino recente como teste</string>
+    <string name="fork_test_no_candidates">Sem treinos recentes de 9 a 30 minutos sem pausas.</string>
+    <string name="fork_test_info">Ao contrário dos sinais da noite, isto mede a forma diretamente: com melhor forma, o mesmo esforço custa uma FC mais baixa, e a FC desce mais depressa no primeiro minuto de descanso. O esforço são os 3 minutos antes dos últimos 2 do treino, a recuperação quanto a FC desce no minuto a seguir. Cada teste compara com o último do mesmo desporto. Decide a FC no esforço (3 bpm ou mais), e a recuperação só quando essa é igual (6 bpm ou mais). Só funciona se o ritmo for mesmo igual, por isso usa uma máquina que o mostre.</string>
 </resources>

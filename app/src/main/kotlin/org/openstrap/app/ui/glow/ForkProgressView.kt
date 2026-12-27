@@ -12,12 +12,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import org.openstrap.app.R
+import org.openstrap.app.data.ForkFitnessTest
 import org.openstrap.app.data.ForkProgress
 import org.openstrap.app.presentation.DayWords
+import org.openstrap.app.presentation.FitnessTestCopy
 import org.openstrap.app.presentation.ProgressCopy
 import org.openstrap.app.presentation.Units
+import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.theme.Space
+import java.time.LocalDate
 import kotlin.math.roundToInt
 
 /**
@@ -26,9 +30,13 @@ import kotlin.math.roundToInt
  * picked (3 months, a year or all the history kept, [ForkProgressHistory][org.openstrap.app.data.ForkProgressHistory]),
  * each with its change.
  */
-internal fun LazyListScope.progressItems(progress: ForkProgress.Progress?, range: Int, onRange: (Int) -> Unit) {
+internal fun LazyListScope.progressItems(
+    today: LocalDate, progress: ForkProgress.Progress?, tests: ForkFitnessTest.Tests?, range: Int, onRange: (Int) -> Unit,
+    onToggleTest: (Long) -> Unit,
+) {
     if (progress == null || progress.weeks.isEmpty()) {
         item(key = "progressEmpty") { DetailEmpty(stringResource(R.string.fork_progress_empty)) }
+        tests?.let { t -> item(key = "progressTest") { TestCard(t, today, onToggleTest) } }
         return
     }
     item(key = "progressHero") { ProgressHero(progress) }
@@ -70,6 +78,37 @@ internal fun LazyListScope.progressItems(progress: ForkProgress.Progress?, range
             )
         }
     }
+    tests?.let { t -> item(key = "progressTest") { TestCard(t, today, onToggleTest) } }
+}
+
+/**
+ * The monthly fitness test: what the last says against the one before of its sport, the effort's heart rate test by
+ * test, when the next is due, how to do it, and the recent workouts that could be one, to mark or unmark.
+ */
+@Composable
+private fun TestCard(tests: ForkFitnessTest.Tests, today: LocalDate, onToggle: (Long) -> Unit) {
+    val note = remember(tests, today) { FitnessTestCopy.due(tests, today) }
+    HaloCard(title = { HaloTitle(stringResource(R.string.fork_test_title), note = note) }) {
+        Column(verticalArrangement = Arrangement.spacedBy(Space.S8)) {
+            tests.comparison?.let { Text(FitnessTestCopy.verdict(it.verdict), color = MetricColors.heart, style = GlowType.verdict) }
+            remember(tests) { FitnessTestCopy.result(tests) }?.let { Text(it, color = Ink.Primary, style = GlowType.body) }
+            val same = tests.sameSport
+            if (same.size >= 2) {
+                val labels = remember(same) { listOf(same.first(), same.last()).map { DayWords.dayMonth(it.date) }.distinct() }
+                DetailLineChart(same.map { it.effortHr.toFloat() }, MetricColors.heart, labels)
+            }
+            if (tests.results.isEmpty()) {
+                Text(stringResource(R.string.fork_test_how), color = GlowType.noteColor, style = GlowType.secondary)
+            }
+            Text(stringResource(R.string.fork_test_mark_title), color = GlowType.noteColor, style = GlowType.secondary)
+            if (tests.candidates.isEmpty()) {
+                Text(stringResource(R.string.fork_test_no_candidates), color = GlowType.noteColor, style = GlowType.secondary)
+            }
+            tests.candidates.forEach { c ->
+                HaloChip(remember(c) { FitnessTestCopy.candidate(c) }, { onToggle(c.start) }, selected = c.start in tests.marked)
+            }
+        }
+    }
 }
 
 /** The verdict, the page's one big word, and what it compares. */
@@ -77,6 +116,7 @@ internal fun LazyListScope.progressItems(progress: ForkProgress.Progress?, range
 private fun ProgressHero(progress: ForkProgress.Progress) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.S4)) {
         Text(ProgressCopy.verdict(progress.verdict), color = MetricColors.heart, style = GlowType.verdict)
+        progress.certainty?.let { Text(FitnessTestCopy.certainty(it), color = Ink.Primary, style = GlowType.body) }
         Text(
             stringResource(R.string.fork_progress_hero_note, progress.nightsNow, progress.nightsBefore),
             color = GlowType.noteColor, style = GlowType.secondary,

@@ -48,6 +48,12 @@ class ForkProgressTest {
         assertTrue(abs(p.hrv!!.percent - 16f) < 1f)
     }
 
+    @Test fun `a verdict that moved says how sure it is`() {
+        assertEquals(ForkProgress.Certainty.High, progress(nights(rhrNow = 52f, hrvNow = 58f)).certainty)
+        assertEquals(ForkProgress.Certainty.Low, progress(nights(rhrNow = 53.8f)).certainty)
+        assertNull(progress(nights()).certainty)
+    }
+
     @Test fun `one better and the other steady is improving`() {
         assertEquals(Verdict.Improving, progress(nights(rhrNow = 52f)).verdict)
     }

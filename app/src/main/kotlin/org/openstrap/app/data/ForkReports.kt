@@ -156,6 +156,8 @@ object ForkReports {
         val training: ForkTraining.Training = ForkTraining.Training(),
         /** The physical progress: VO2 max, resting heart rate and HRV over 4 weeks against the 4 before ([ForkProgress]). */
         val progress: ForkProgress.Progress? = null,
+        /** The monthly fitness tests ([ForkFitnessTest]). */
+        val tests: ForkFitnessTest.Tests? = null,
     )
 
     /** [days] in figures, the counts divided by [per] (3 for the three weeks a week is compared with). */

@@ -21,7 +21,7 @@ class ProgressCopyTest {
             ForkProgress.Change(52.6f, 54f, Direction.Better),
             ForkProgress.Change(53.5f, 50f, Direction.Better),
         )
-        assertEquals("47" to "Improving. Resting HR \u22121.4 bpm, HRV +7%", ProgressCopy.card(p))
+        assertEquals("47" to "Improving, low certainty. Resting HR \u22121.4 bpm, HRV +7%", ProgressCopy.card(p))
         val steady = progress(ForkProgress.Verdict.Steady, ForkProgress.Change(54.2f, 54f, Direction.Steady), null)
         assertEquals("Steady. Resting HR \u2248", ProgressCopy.card(steady).second)
         assertEquals("Nights still needed: 5", ProgressCopy.card(progress(ForkProgress.Verdict.Learning, null, null)).second)

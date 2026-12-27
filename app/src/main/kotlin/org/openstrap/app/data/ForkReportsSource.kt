@@ -25,6 +25,8 @@ class ForkReportsSource(
     private val workouts: WorkoutRepository,
     /** The progress history's file ([ForkProgressHistory]); null keeps none. */
     private val history: File? = null,
+    /** The file of workouts marked as fitness tests ([ForkFitnessTest.Marks]); null has none. */
+    private val testMarks: File? = null,
 ) {
     suspend fun load(
         profile: UserProfile,
@@ -61,7 +63,26 @@ class ForkReportsSource(
             ForkHabits.effects(marked, read.usualLoad), marked.firstOrNull { it.date == today.minusDays(1) }?.journal,
             ForkTraining.training(marked, today.minusDays(1), read.fatigue, read.usualLoad),
             progress(read, today, profile, zone),
+            tests(today, zone),
         )
+    }
+
+    /**
+     * The monthly fitness tests ([ForkFitnessTest]): the workouts marked as tests read as such, and the recent ones that
+     * could be one, marked or not, to mark or unmark.
+     */
+    private suspend fun tests(today: LocalDate, zone: ZoneId): ForkFitnessTest.Tests {
+        val marks = testMarks?.let { ForkFitnessTest.Marks.read(it) }.orEmpty()
+        val all = dao.appWorkoutsAll()
+        val results = all.filter { it.start in marks }
+            .mapNotNull { w -> ForkFitnessTest.analyse(w, dao.appWorkoutHeartRateOnce(w.start), zone) }.sortedBy { it.start }
+        val since = DayWindow.of(today.minusDays(ForkFitnessTest.CANDIDATE_DAYS), zone).from
+        val candidates = all.filter { it.from >= since && ForkFitnessTest.fits(it) }.sortedByDescending { it.start }
+            .take(MAX_CANDIDATES).map { w ->
+                val minutes = ((w.end ?: w.from) - w.from) / SECONDS_A_MINUTE
+                ForkFitnessTest.Candidate(w.start, Instant.ofEpochSecond(w.from).atZone(zone).toLocalDate(), w.sportType, minutes.toInt())
+            }
+        return ForkFitnessTest.Tests(results, candidates, marks, ForkFitnessTest.due(results))
     }
 
     /**
@@ -136,5 +157,7 @@ class ForkReportsSource(
         const val NOON = 12 * 60
         const val DAY_MINUTES = 24 * 60
         const val CM_PER_M = 100f
+        const val MAX_CANDIDATES = 6
+        const val SECONDS_A_MINUTE = 60L
     }
 }

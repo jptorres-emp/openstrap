@@ -12,11 +12,9 @@
     <string name="glow_sleep_an_hour">por hora</string>
     <string name="glow_sleep_scrubbed">%1$s %2$s</string>
     <string name="glow_sleep_week_average">Média das últimas 7 noites</string>
-    <string name="glow_sleep_no_scores">Sem pontuações</string>
     <string name="glow_sleep_in_last_7_nights">Nas últimas 7 noites</string>
     <string name="glow_sleep_no_score">Sem pontuação</string>
     <string name="glow_sleep_what_shaped">O que moldou a pontuação</string>
-    <string name="glow_sleep_no_scores_week">Ainda sem pontuações de sono nas últimas 7 noites.</string>
     <string name="glow_sleep_adjust_times">Ajustar horas</string>
     <string name="glow_sleep_delete_text">%1$s. %2$s</string>
     <string name="glow_sleep_undo">Anular</string>

@@ -6,8 +6,5 @@
     <string name="core_settings_buzz_long">Longa</string>
     <string name="core_settings_call_steady">Contínua</string>
     <string name="core_settings_call_pulsed">Pulsada</string>
-    <string name="core_settings_call_5s">5 s</string>
-    <string name="core_settings_call_10s">10 s</string>
-    <string name="core_settings_call_15s">15 s</string>
     <string name="core_settings_call_until_answered">Até atender</string>
 </resources>

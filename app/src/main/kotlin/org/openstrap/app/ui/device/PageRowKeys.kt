@@ -7,11 +7,13 @@ package org.openstrap.app.ui.device
  */
 internal object PageRowKeys {
     const val PROFILE = "Profile"
+    const val WEIGHT = "Weight"
     const val HEART_ZONES = "Heart rate zones"
     const val GOALS_AND_BESTS = "Goals and bests"
     const val REPORTS = "Reports"
     const val WORKOUTS = "Workouts"
     const val APPEARANCE = "Appearance"
+    const val APP_SHORTCUTS = "App icon shortcuts"
     const val HEALTH_CONNECT = "Health Connect"
     const val BACKUP = "Backup"
     const val DELETED_SLEEP = "Deleted sleep"
@@ -20,6 +22,7 @@ internal object PageRowKeys {
     const val ALARMS = "Alarms"
     const val PHONE_ALERTS = "Phone alerts"
     const val HEALTH_ALERTS = "Health alerts"
+    const val MOVE_REMINDER = "Move reminder"
     const val FIRMWARE = "Firmware"
     const val ZEPP_ACCOUNT = "Zepp account"
 }

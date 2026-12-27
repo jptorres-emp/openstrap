@@ -40,7 +40,6 @@
     <string name="you_backup_folder">Pasta das cópias</string>
     <string name="you_backup_now">Fazer cópia agora</string>
     <string name="you_backup_now_running">A fazer a cópia</string>
-    <string name="you_backup_now_note">Guarda um zip em %2$s todos os dias e mantém os últimos %1$d.</string>
     <string name="you_backup_off_note">Ao ligar, escolhes uma pasta. O unstrap guarda lá um zip todos os dias e mantém os últimos %1$d.</string>
     <string name="you_backup_restore_note">Serve qualquer zip do unstrap. Preenche o que falta neste telemóvel.</string>
     <string name="you_backup_save_copy">Guardar uma cópia</string>

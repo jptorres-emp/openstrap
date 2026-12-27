@@ -11,6 +11,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import org.openstrap.app.BuildConfig
 import org.openstrap.app.R
+import org.openstrap.app.data.settings.AppShortcuts
 import org.openstrap.app.data.settings.BackupState
 import org.openstrap.app.data.settings.Goals
 import org.openstrap.app.data.settings.HealthConnectAuto
@@ -24,7 +25,6 @@ import org.openstrap.app.update.UpdateCopy
 import org.openstrap.app.ui.glow.PageGroup
 import org.openstrap.app.ui.glow.NavRow
 import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.ForkIcons
 
 /** The Goals row's value: "8,000 steps, 300 active kcal, 8 active hours". */
 fun goalsLine(goals: Goals, locale: java.util.Locale = java.util.Locale.getDefault(), strings: Strings = Strings.app): String =
@@ -103,6 +103,9 @@ fun YouPage(
     logLines: Int,
     contentPadding: PaddingValues,
     onProfile: () -> Unit,
+    /** The newest weigh-in, said on the Weight row, which opens that page; null until read. */
+    weightLine: String?,
+    onWeight: () -> Unit,
     /** Your max heart rate once worked out, said on the Heart rate zones row, which opens that page. */
     maxHeartRate: Int?,
     onHeartZones: () -> Unit,
@@ -116,6 +119,9 @@ fun YouPage(
     /** The big numbers as plain digits rather than dots, said on the Appearance row, which opens that page. */
     plainNumbers: Boolean,
     onAppearance: () -> Unit,
+    /** How many shortcuts the app icon's menu has, said on its row, which opens the App icon shortcuts page. */
+    appShortcutCount: Int,
+    onAppShortcuts: () -> Unit,
     /** Auto sync to Health Connect, said on its row; the row opens the Health Connect page. */
     healthConnectAuto: HealthConnectAuto,
     /** Whether Health Connect is there or can be installed, for the row's stopped wording. */
@@ -138,10 +144,6 @@ fun YouPage(
     onBack: () -> Unit,
     /** The row whose page is open beside the list on a wide screen, by its key in [PageRowKeys], or null. */
     selected: String? = null,
-    /** The weight log's last weight and averages (the fork's), said on the Weight row; null before the first. */
-    weight: org.openstrap.app.data.WeightLog.Summary? = null,
-    /** Opens the weight sheet. */
-    onWeight: () -> Unit = {},
     /** Opens the fork's Reports page. */
     onReports: () -> Unit = {},
     /** Whether yesterday's journal is answered, said on the Journal row; null while it's read. */
@@ -160,8 +162,8 @@ fun YouPage(
                     selected = selected == PageRowKeys.PROFILE,
                 )
                 NavRow(
-                    stringResource(R.string.fork_weight_row), weightLine(weight, profile.usesImperial), onClick = onWeight, below = true,
-                    icon = ForkIcons.ChartLine,
+                    stringResource(R.string.weight_title), weightLine.orEmpty(), onClick = onWeight, below = true, icon = AppIcons.Scale,
+                    selected = selected == PageRowKeys.WEIGHT,
                 )
                 NavRow(
                     stringResource(R.string.fork_reports_row), stringResource(R.string.fork_reports_row_line), onClick = onReports,
@@ -223,6 +225,11 @@ fun YouPage(
                     stringResource(if (plainNumbers) R.string.you_row_plain_numbers else R.string.you_appearance_dot_numbers),
                     onClick = onAppearance, below = true, divider = false,
                     icon = AppIcons.SlidersHorizontal, selected = selected == PageRowKeys.APPEARANCE,
+                )
+                NavRow(
+                    stringResource(R.string.app_shortcuts_title),
+                    stringResource(R.string.app_shortcuts_count, appShortcutCount, AppShortcuts.MAX), onClick = onAppShortcuts,
+                    below = true, icon = AppIcons.Lightning, selected = selected == PageRowKeys.APP_SHORTCUTS,
                 )
                 NavRow(
                     stringResource(R.string.you_row_updates), UpdateCopy.summary(updates, installedVersion, now), onClick = onUpdates,

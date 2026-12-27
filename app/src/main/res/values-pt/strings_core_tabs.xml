@@ -45,7 +45,6 @@
     <string name="core_tab_charge_recharged">Recarregou</string>
     <string name="core_tab_charge_drained">Gastou</string>
     <string name="core_tab_charge_first_night">A Energia começa depois da primeira noite. É o sono que a enche.</string>
-    <string name="core_tab_charge_waiting">A Energia aparece quando a strap tiver algumas horas de frequência cardíaca.</string>
     <string name="core_tab_charge_now">Agora</string>
     <string name="core_tab_charge_used">Gastaste %1$d desde que acordaste</string>
     <string name="core_tab_charge_up">Mais %1$d desde que acordaste</string>

@@ -7,7 +7,7 @@
     <string name="glow_delete">删除</string>
     <string name="glow_continue">继续</string>
     <string name="glow_share">分享</string>
-    <string name="glow_trim">裁剪</string>
+    <string name="glow_more_options">更多选项</string>
     <string name="glow_loading">正在加载</string>
     <string name="glow_unit_bpm">bpm</string>
     <string name="glow_unit_min">分钟</string>
@@ -19,7 +19,6 @@
     <string name="glow_no_value_yet">暂无读数</string>
     <string name="glow_back">返回</string>
     <string name="glow_page_switch">切换</string>
-    <string name="glow_page_change">更改</string>
     <string name="glow_tag_about">关于 %1$s</string>
     <string name="glow_info_what">它是什么</string>
     <string name="glow_info_normal">你的常态是多少</string>

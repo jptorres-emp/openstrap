@@ -1,30 +1,13 @@
 package org.openstrap.app.data.db
 
-import androidx.room.Insert
-import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import kotlinx.coroutines.flow.Flow
-import java.time.LocalDate
 
 /**
  * The fork's own reads and writes, kept apart from the original's [HealthDao], which takes them by extending this:
- * the weight log ([WeightEntry]) and the steps filled in from the extended minutes
- * ([ActivityMinute.KIND_FROM_EXTENDED], which the mode repair in [HealthDao.fixActivityModeNibble] leaves alone).
+ * the steps filled in from the extended minutes ([ActivityMinute.KIND_FROM_EXTENDED], which the mode repair in
+ * [HealthDao.fixActivityModeNibble] leaves alone). Its weight log went into the original's ([WeighIn], [ForkDatabase]).
  */
 interface ForkDao {
-    // Weights the user logged, one a day.
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertWeights(rows: List<WeightEntry>)
-
-    @Query("DELETE FROM weight WHERE day = :day")
-    suspend fun deleteWeight(day: LocalDate)
-
-    @Query("SELECT * FROM weight WHERE day BETWEEN :from AND :to ORDER BY day")
-    fun weights(from: LocalDate, to: LocalDate): Flow<List<WeightEntry>>
-
-    @Query("SELECT * FROM weight ORDER BY day")
-    suspend fun weightsAll(): List<WeightEntry>
-
     /**
      * Steps for minutes with no activity record (type 1) from the extended records (type 88) between [from] and [to]:
      * the strap keeps type 1 about 43 hours and type 88 for months, so a phone away longer still gets the day's steps.

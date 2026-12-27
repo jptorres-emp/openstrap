@@ -8,7 +8,6 @@
     <string name="glow_workout_zone_range">%1$s bpm</string>
     <string name="glow_workout_suggestion_title">Parece um treino</string>
     <string name="glow_workout_suggestion_text">%1$s, %2$s, sobretudo na zona %3$d, %4$d bpm em média</string>
-    <string name="glow_workout_suggestion_save">Guardar como treino</string>
     <string name="glow_workout_suggestion_dismiss">Não é treino</string>
     <string name="glow_workout_add_title">Juntar um treino</string>
     <string name="glow_workout_add_no_heart">A strap ainda não enviou a frequência cardíaca deste dia. Sincroniza e tenta de novo.</string>
@@ -30,7 +29,6 @@
     <string name="glow_workout_trim_car">Terminado às %1$s. Ficaram de fora %2$s de condução.</string>
     <string name="glow_workout_trim_auto">Terminado às %1$s, quando paraste. Ficaram de fora os %2$s seguintes.</string>
     <string name="glow_workout_trim_range">Cortado, agora das %1$s. Nada é apagado.</string>
-    <string name="glow_workout_heart_by_zone">Cores por zona</string>
     <string name="glow_workout_heart_at">Às %1$s</string>
     <string name="glow_workout_heart_at_after">Às %1$s, depois do fim</string>
     <string name="glow_workout_unit_bpm_average">bpm médio</string>

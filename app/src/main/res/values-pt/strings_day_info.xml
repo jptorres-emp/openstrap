@@ -175,5 +175,4 @@
     <string name="day_info_recovery_note_hrv">A VFC da noite passada não estava limpa o suficiente, por isso valem os %1$d ms da strap.</string>
     <string name="day_info_recovery_note_resting_hr">A frequência cardíaca em repouso da noite passada não estava limpa o suficiente, por isso valem os %1$d bpm da strap.</string>
     <string name="day_info_recovery_note_week_thin">A VFC da semana assenta em %1$d de 7 noites, por isso é menos segura do que o habitual.</string>
-    <string name="day_info_charge_note_estimated">A strap esteve fora do pulso durante a noite, por isso hoje começou com uma estimativa.</string>
 </resources>

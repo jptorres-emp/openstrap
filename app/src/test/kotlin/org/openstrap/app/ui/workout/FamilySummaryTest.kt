@@ -24,6 +24,7 @@ class FamilySummaryTest {
         val day = LocalDate.of(2026, 10, 30).atStartOfDay(utc).toEpochSecond()
         val now = day + 20 * 3600
         assertEquals("This morning, 07:12", FamilySummary.whenLine(day + 7 * 3600 + 12 * 60, now, utc, Locale.UK))
+        assertEquals("this morning, 07:12", FamilySummary.whenLine(day + 7 * 3600 + 12 * 60, now, utc, Locale.UK, midLine = true))
         assertEquals("Today, 14:00", FamilySummary.whenLine(day + 14 * 3600, now, utc, Locale.UK))
         assertEquals("This evening, 19:05", FamilySummary.whenLine(day + 19 * 3600 + 5 * 60, now, utc, Locale.UK))
         assertEquals("Yesterday, 10:00", FamilySummary.whenLine(day - 14 * 3600, now, utc, Locale.UK))
@@ -123,11 +124,6 @@ class FamilySummaryTest {
         assertEquals(FamilySummary.PEAK_MIN_SHARE, shares[3]!!, 1e-4f)
         assertEquals(listOf<Float?>(null, null), FamilySummary.peakShares(listOf(null, null)))
         assertEquals(listOf<Float?>(1f, 1f), FamilySummary.peakShares(listOf(150, 150)))
-    }
-
-    @Test
-    fun zoneMinutesRoundAndKeepAMinuteForAShortStay() {
-        assertEquals(listOf(6, 0, 1, 31, 17), FamilySummary.zoneMinutes(listOf(360, 0, 20, 1850, 1020)))
     }
 
     @Test

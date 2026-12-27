@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Unstrap</string>
-    <string name="shortcut_run">Começar corrida</string>
-    <string name="shortcut_strength">Começar força</string>
-    <string name="shortcut_run_long">Começar uma corrida</string>
-    <string name="shortcut_strength_long">Começar um treino de força</string>
     <string name="tile_workout">Começar treino</string>
     <string name="widget_moment_name">Momento</string>
     <string name="widget_moment_description">O que importa agora, ao longo do teu dia</string>

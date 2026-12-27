@@ -290,6 +290,11 @@ data class AppWorkout(
      * ends, kept or not, so its bests can be worked out again later. Null without GPS. Added in version 25.
      */
     val stretches: String? = null,
+    /**
+     * What you called a free training ([org.openstrap.app.data.SportGroups.canName]), shown for its sport's name; null
+     * without one. At most [NAME_LENGTH] characters. Added in version 33.
+     */
+    val name: String? = null,
 ) {
     val lapMarks: List<Long> get() = laps.split(',').mapNotNull { it.toLongOrNull() }
 
@@ -309,6 +314,9 @@ data class AppWorkout(
     fun withPause(from: Long, to: Long) = copy(pauses = (pauseRanges.map { "${it.first}-${it.last}" } + "$from-$to").joinToString(","), pausedAt = null)
 
     companion object {
+        /** The longest [name], in characters. */
+        const val NAME_LENGTH = 40
+
         const val SOURCE_APP = 0
         const val SOURCE_STRAP = 1
         const val SOURCE_SUGGESTED = 2
@@ -475,7 +483,7 @@ data class SportEffectRow(
 
 /**
  * The strap's own readiness for a day (module 0x0049), kept next to OpenStrap's so the two can be compared
- * and ours fitted later. The strap keeps only its latest score, so each sync saves it.
+ * and ours fitted later. A score of the strap's own stays when Zepp's phone code later writes one over it on the strap.
  */
 @Entity(tableName = "strap_readiness")
 data class StrapReadinessRow(
@@ -713,13 +721,32 @@ data class DailyCaloriesRow(
 }
 
 /**
- * A weight the user logged for the day [day] (one a day: a second the same day replaces it), in kilograms (version
- * 33, the fork's weight log). Logging one also sets the profile's weight, which calories and VO2 max read. A phone that
- * had the fork's own version 20 already has the table, its days moved to [DayKey]s ([ForkDatabase]).
+ * One weigh-in ([org.openstrap.app.data.WeightLog]), typed by the user or read from Health Connect. A removed one keeps
+ * its row with [deleted] set, as [SleepEdit] does: without it, one from Health Connect would come back on the next read,
+ * and a removal made while copying is off would never reach Health Connect.
  */
-@Entity(tableName = "weight")
-data class WeightEntry(
-    @PrimaryKey val day: LocalDate,
+@Entity(tableName = "weigh_in")
+data class WeighIn(
+    /**
+     * A random id for a typed one, the record's own id for one from Health Connect. It stays through edits and
+     * restores, which is what keeps an entry from being copied twice.
+     */
+    @PrimaryKey val id: String,
+    /** When it was taken, epoch seconds. */
+    val time: Long,
     val kg: Float,
-    val updatedAt: Long,
-)
+    /** [TYPED] or [HEALTH_CONNECT]. */
+    @ColumnInfo(defaultValue = "0") val source: Int = TYPED,
+    /** The package of the app that wrote it to Health Connect, null for a typed one. */
+    val origin: String? = null,
+    /** When it was last changed, epoch milliseconds: the version its Health Connect record carries. */
+    @ColumnInfo(defaultValue = "0") val updatedAt: Long = 0,
+    @ColumnInfo(defaultValue = "0") val deleted: Boolean = false,
+) {
+    val typed: Boolean get() = source == TYPED
+
+    companion object {
+        const val TYPED = 0
+        const val HEALTH_CONNECT = 1
+    }
+}

@@ -54,9 +54,9 @@ import java.time.ZoneId
         PersonalBest::class,
         BadgeRow::class,
         WeekResult::class,
-        WeightEntry::class,
+        WeighIn::class,
     ],
-    version = 33,
+    version = OpenStrapDatabase.VERSION,
     autoMigrations = [
         AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4),
         AutoMigration(from = 4, to = 5), AutoMigration(from = 5, to = 6),
@@ -70,8 +70,7 @@ import java.time.ZoneId
         AutoMigration(from = 23, to = 24),
         AutoMigration(from = 24, to = 25, spec = SleepEditMigration::class),
         AutoMigration(from = 28, to = 29), AutoMigration(from = 29, to = 30),
-        // The fork's weight log; a phone with the fork's own version 20 has the table already (ForkDatabase).
-        AutoMigration(from = 32, to = 33),
+        AutoMigration(from = 32, to = 33), AutoMigration(from = 33, to = 34),
     ],
 )
 @TypeConverters(DayKeyConverter::class)
@@ -79,6 +78,8 @@ abstract class OpenStrapDatabase : RoomDatabase() {
     abstract fun healthDao(): HealthDao
 
     companion object {
+        const val VERSION = 34
+
         /**
          * Migrations Room can't make itself, after the automatic ones above. [zone] is asked for when the day keys are
          * converted ([DayKeyMigration]), so it is the phone's zone when the database first opens after the upgrade.
@@ -92,7 +93,8 @@ abstract class OpenStrapDatabase : RoomDatabase() {
         const val NAME = "openstrap.db"
 
         fun create(context: Context): OpenStrapDatabase {
-            // A phone that ran the fork's own version 20 first becomes the original's 20, so the upgrade below works.
+            // A phone on the fork's own version 20 or 33 first goes back on the original's path, its weights moved into
+            // the original's weight log, so the upgrade below works.
             runCatching { ForkDatabase.repair(context.getDatabasePath(NAME)) }
                 .onFailure { android.util.Log.w("OpenStrapDatabase", "fork database repair failed: $it") }
             return Room.databaseBuilder(context, OpenStrapDatabase::class.java, NAME).addMigrations(*MIGRATIONS).build()

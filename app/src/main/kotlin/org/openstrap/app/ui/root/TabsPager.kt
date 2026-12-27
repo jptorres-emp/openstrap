@@ -220,7 +220,7 @@ internal fun TabsPager(
                 nav.stack(t), isOpen = { it.isNotEmpty() }, keys = { s -> s.map(Detail::keyOf) }, minWidth = SideBySideWidth,
                 detail = { stack -> stack.lastOrNull()?.let { detail(t, it) } },
             ) {
-                PullToSync(strap.sync, connected, container.strap::syncNow) {
+                PullToSync(strap.sync, connected, container.strap.syncSkipped, container.strap::syncNow) {
                     Box(Modifier.dayHeld(shown.pending)) { TabRoot(
                         t, nav, shown, histories, today, container, dayVm, workoutsVm, rootVm, live, padding, showCharge,
                         onChargeConsume, header, onOpenPage, seeHabitAge,
@@ -273,6 +273,7 @@ private fun TabRoot(
         Tab.Today -> CompositionLocalProvider(LocalGlowMood provides (today.moment?.let(::momentMood) ?: GlowMood.Day)) {
             val edits by rootVm.todayEdits.collectAsStateWithLifecycle()
             val habitAgeSeen by rootVm.habitAgeSeenAsOf.collectAsStateWithLifecycle()
+            val weight by rootVm.weighIns.collectAsStateWithLifecycle()
             // The fork's weekly report card, worked out again after each sync.
             val weekReport = rememberForkWeek(container, today.strap.record.lastSuccess)
             GlowTodayScreen(
@@ -310,6 +311,7 @@ private fun TabRoot(
                 onSyncNow = container.strap::syncNow,
                 usualBedtime = today.usualBedtime,
                 wear = shown.wear, firstScore = shown.firstScore,
+                weight = weight, onOpenWeight = { onOpenPage(Page.Weight) },
                 weekReport = weekReport, onOpenReports = { onOpenPage(Page.Reports) },
             )
         }

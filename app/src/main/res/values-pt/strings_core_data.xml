@@ -3,8 +3,6 @@
     <string name="core_data_recovery_hrv">%1$s ms, %2$s%% vs. normal</string>
     <string name="core_data_recovery_resting_hr">%1$s bpm, %2$s vs. normal</string>
     <string name="core_data_recovery_asleep">%1$s a dormir</string>
-    <string name="core_data_recovery_no_debt">Sem dívida de sono</string>
-    <string name="core_data_recovery_debt">%1$s de dívida de sono</string>
     <string name="core_data_recovery_lowest_hr">Frequência cardíaca mais baixa %1$s antes de acordar</string>
     <string name="core_data_recovery_temperature">%1$s °C vs. normal</string>
     <string name="core_data_recovery_breathing">%1$s/min vs. normal</string>

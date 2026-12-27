@@ -30,6 +30,8 @@ import androidx.compose.foundation.layout.width
 import org.openstrap.app.ui.dashboard.Info
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import org.openstrap.app.ui.components.FixedList
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -117,6 +119,8 @@ fun GlowWorkoutSummaryScreen(
     /** What it earned ([RewardsCopy.summary]), null while it's worked out. */
     rewards: SummaryRewards? = null,
     celebrations: Celebrations? = null,
+    /** Names a free training; blank takes the name away. */
+    onName: (String) -> Unit = {},
 ) {
     val a = summary?.analysis
     // A workout too short to count toward the goal and the badges sets no longest-workout best either.
@@ -172,9 +176,10 @@ fun GlowWorkoutSummaryScreen(
     }
     BackHandler(onBack = done)
     var info by rememberSaveable { mutableStateOf(false) }
+    var loadInfo by rememberSaveable { mutableStateOf(false) }
+    var naming by rememberSaveable { mutableStateOf(false) }
     val trim = summary?.let { rememberWorkoutTrim(it, onTrim, onUndoTrim) }
-    // Share and Done stay on the bottom edge; Delete waits at the end of the page. Nothing to share until the workout
-    // has loaded.
+    // Share and Done stay on the bottom edge. Nothing to share until the workout has loaded.
     HaloPageColumn(contentPadding, pinned = {
             // Share is a round icon at Done's height and Done takes the rest of the row (board HaloSummaryRun).
             if (a != null && hero != null) Row(
@@ -189,14 +194,19 @@ fun GlowWorkoutSummaryScreen(
             }
             else HaloButton(stringResource(R.string.glow_done), done, Modifier.fillMaxWidth(), variant = HaloButtonVariant.Primary, size = HaloButtonSize.Main)
         }) {
-        // Back, the sport and when, with Trim at the right (board HaloSummaryRun). Done is only on the bottom edge,
-        // beside Share.
+        // Back, the sport and when, with Trim and Delete in the menu at the right (board HaloSummaryMenu). Done is
+        // only on the bottom edge, beside Share.
         HaloPageHeader(
             a?.sportName ?: stringResource(R.string.glow_workout_untitled), done,
             titleSuffix = a?.let { workoutTags(it.workout.sportType) },
-            subtitle = a?.let { FamilySummary.whenLine(it.shownStart, System.currentTimeMillis() / 1000) },
+            subtitle = a?.let {
+                val time = FamilySummary.whenLine(it.shownStart, System.currentTimeMillis() / 1000, midLine = it.name != null)
+                if (it.name != null) namedSubtitle(it, time) else time
+            },
+            onTitle = if (a?.canName == true) ({ naming = true }) else null,
+            titleIcon = AppIcons.PencilEdit, titleLabel = stringResource(R.string.glow_name_title),
             trailing = trim?.let { t ->
-                { HaloChip(stringResource(R.string.glow_trim), t.open, icon = AppIcons.Scissors) }
+                { WorkoutMenu(stringResource(R.string.glow_workout_delete_phone), onDelete, onTrim = t.open) }
             },
         )
         if (summary == null || a == null || trim == null) {
@@ -225,26 +235,49 @@ fun GlowWorkoutSummaryScreen(
                 SummaryHero(h.value, h.unit, h.figures, said, h.line, h.pace, h.title)
             }
         }
-        SummaryHeroCard(shownHero, sportFamilyColor(w.sportType, family), family = family, note = Ranges.times(a.shownStart, a.end))
+        SummaryHeroCard(shownHero, sportFamilyColor(w.sportType, family), family = family, note = heroTimes(a))
         // What was done to the times, under the hero that says them.
         TrimNote(summary, trim.undo, Modifier.padding(horizontal = Space.S4), onCard = false)
         val weekStarts = remember(workouts) { workoutDayStarts(workouts) }
-        FamilySection(family, summary, liveRoute, others, weekStarts, week = shownRewards?.week, figures = shownHero.figures)
+        FamilySection(
+            family, summary, liveRoute, others, weekStarts, week = shownRewards?.week, figures = shownHero.figures,
+            // Every kind but mind and body, whose own card keeps its line.
+            heart = {
+                if (family != Workouts.Family.MindBody && a.heartRate.isNotEmpty()) {
+                    WorkoutHeartCard(a, remember(a) { ZoneSeconds(a.zoneSeconds) }, afterEnd = false)
+                }
+            },
+        )
         EarnedChips(earned)
         // The drop only with heart rate to show: recorded in the workout, or arriving live after it.
         val live = calmDown?.takeIf { it.start == w.start }
         val dropShown = summary.recorded.isNotEmpty() || !live?.readings.isNullOrEmpty()
         // Mind and body has no drop card (workout-rules.md, Summary).
         if (dropShown && family != Workouts.Family.MindBody) CalmDownHero(summary, live, usualDrop) { info = true }
-        WorkoutLoadCard(a, usualLoad)
-        DeleteWorkout(stringResource(R.string.glow_workout_delete_phone), onDelete)
+        WorkoutLoadCard(a, usualLoad) { loadInfo = true }
     }
     if (info) InfoSheet(
         Info(stringResource(R.string.glow_summary_drop_title), SummaryCopy.DROP_MEANING, emptyList(), "", "", ""),
         MetricColors.heart, null, null,
         onDismiss = { info = false },
     )
+    if (loadInfo && summary != null && a != null) {
+        val usual = remember(workouts, a) {
+            Workouts.usualLoad(workouts.filter { it.workout.start != a.workout.start }.map { it.workout.trainingLoad })
+        }
+        EffectInfo(a, usual, summary.strapWorkouts, summary.effectFromStrap, onDismiss = { loadInfo = false })
+    }
     trim?.let { HaloTrimSheet(it) }
+    if (naming && a != null) NameTrainingSheet(a, FixedList(workouts), onName, onDismiss = { naming = false })
+}
+
+/** The hero's note: when the workout ran, and how long of that it was paused: "17:42 to 18:14, paused 0:20". */
+@Composable
+@ReadOnlyComposable
+private fun heroTimes(a: WorkoutAnalysis): String {
+    val times = Ranges.times(a.shownStart, a.end)
+    val paused = a.durationSeconds - a.activeSeconds
+    return if (paused <= 0) times else stringResource(R.string.glow_summary_times_paused, times, workoutClock(paused))
 }
 
 /**

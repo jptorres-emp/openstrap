@@ -35,12 +35,10 @@ import org.openstrap.app.data.ForkTally
 import org.openstrap.app.data.ForkTarget
 import org.openstrap.app.data.ForkTraining
 import org.openstrap.app.data.JournalHabit
-import org.openstrap.app.data.db.WeightEntry
 import org.openstrap.app.R
 import org.openstrap.app.testing.ComposeRules
 import org.openstrap.app.ui.device.JournalContent
 import org.openstrap.app.ui.device.JournalTicks
-import org.openstrap.app.ui.device.WeightContent
 import org.openstrap.app.ui.glow.DotMatrixText
 import org.openstrap.app.ui.glow.GlowType
 import org.openstrap.app.ui.glow.ReportsPage
@@ -96,19 +94,6 @@ class ForkShotsTest {
                     Text(size.name, style = GlowType.secondary, color = Color.White)
                 }
             }
-        }
-    }
-
-    @Test fun weight() = weight("fork_weight")
-
-    private fun weight(name: String) {
-        val today = LocalDate.of(2026, 11, 21)
-        val kg = listOf(93.6f, 93.4f, 93.5f, 93.1f, 93.0f, 92.9f, 92.6f, 92.8f, 92.4f, 92.5f, 92.1f, 92.0f)
-        val entries = kg.flatMapIndexed { week, w ->
-            listOf(0L, 3L).map { d -> WeightEntry(today.minusDays(7L * (kg.size - 1 - week) + d), w + d * 0.1f, 1) }
-        }
-        shot(name) {
-            Box(Modifier.width(360.dp)) { WeightContent(org.openstrap.app.ui.device.WeightEntries(entries), today, false, "92.0", {}, 92.0f) }
         }
     }
 
@@ -177,8 +162,6 @@ class ForkShotsTest {
     @Test @Config(qualifiers = "+pt-rPT") fun journalPortuguese() = shot("fork_journal_pt") {
         Box(Modifier.width(380.dp)) { JournalContent(JournalTicks(setOf(JournalHabit.Alcohol, JournalHabit.Stretching)), { _, _ -> }) }
     }
-
-    @Test @Config(qualifiers = "+pt-rPT") fun weightPortuguese() = weight("fork_weight_pt")
 
     private companion object {
         const val SOCCER = 191

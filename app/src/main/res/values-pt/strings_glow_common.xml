@@ -7,7 +7,6 @@
     <string name="glow_delete">Apagar</string>
     <string name="glow_continue">Continuar</string>
     <string name="glow_share">Partilhar</string>
-    <string name="glow_trim">Cortar</string>
     <string name="glow_loading">A carregar</string>
     <string name="glow_unit_bpm">bpm</string>
     <string name="glow_unit_min">min</string>
@@ -19,7 +18,6 @@
     <string name="glow_no_value_yet">Ainda sem leitura</string>
     <string name="glow_back">Voltar</string>
     <string name="glow_page_switch">Mudar</string>
-    <string name="glow_page_change">Alterar</string>
     <string name="glow_tag_about">Sobre: %1$s</string>
     <string name="glow_info_what">O que é</string>
     <string name="glow_info_normal">O que é normal para ti</string>

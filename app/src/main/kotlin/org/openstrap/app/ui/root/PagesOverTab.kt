@@ -41,6 +41,12 @@ import org.openstrap.app.AppContainer
 import org.openstrap.app.BuildConfig
 import org.openstrap.app.PendingAction
 import org.openstrap.app.R
+import org.openstrap.app.ui.workout.sportFamilyColor
+import org.openstrap.app.ui.theme.SportIcons
+import org.openstrap.app.ui.theme.AppIcons
+import org.openstrap.app.i18n.Strings
+import org.openstrap.app.presentation.StartSport
+import org.openstrap.app.data.settings.AppShortcuts
 import org.openstrap.app.data.Recovery
 import org.openstrap.app.data.SampleData
 import org.openstrap.app.data.settings.UserProfile
@@ -49,9 +55,17 @@ import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.ui.alarms.AlarmsScreen
 import org.openstrap.app.ui.alarms.AlarmsViewModel
+import org.openstrap.app.ui.alarms.AppBuzzScreen
+import org.openstrap.app.ui.alarms.BedtimeBuzzScreen
+import org.openstrap.app.ui.alarms.BedtimeBuzzViewModel
+import org.openstrap.app.ui.alarms.bedtimeSummary
 import org.openstrap.app.ui.alarms.HealthAlertsScreen
+import org.openstrap.app.ui.alarms.MoveReminderPage
 import org.openstrap.app.ui.alarms.PhoneAlertsScreen
 import org.openstrap.app.ui.device.AppearancePage
+import org.openstrap.app.ui.device.AppShortcutsPage
+import org.openstrap.app.ui.device.ShortcutList
+import org.openstrap.app.ui.device.ShortcutLook
 import org.openstrap.app.ui.device.WorkoutSettingsScreen
 import org.openstrap.app.ui.components.GrowFromButton
 import org.openstrap.app.ui.components.GrowProgress
@@ -77,7 +91,12 @@ import org.openstrap.app.ui.device.rememberHealthConnectAvailability
 import org.openstrap.app.ui.firmware.FirmwareScreen
 import org.openstrap.app.ui.firmware.ZeppAccountScreen
 import org.openstrap.app.ui.glow.GlowLayout
+import org.openstrap.app.device.appLabel
+import org.openstrap.app.presentation.WeightCopy
+import org.openstrap.app.ui.weight.WeightActions
+import org.openstrap.app.ui.weight.WeightPage
 import org.openstrap.app.update.Releases
+import java.time.ZoneId
 
 /**
  * The pages over the tab: the You page and the Strap page, and what they open. They grow out of the button that
@@ -155,7 +174,7 @@ private fun OverPages(
 ) {
     val container = hooks.container
     // Read from the strap when first needed (the Strap page's rows show what it holds), and again on each page that edits it.
-    val needsAlarms = pages.any { it == Page.Strap || it == Page.Alarms || it == Page.HealthAlerts }
+    val needsAlarms = pages.any { it in ALARM_PAGES }
     val alarmsVm: AlarmsViewModel? = if (needsAlarms) viewModel(key = "alarms", factory = ViewModelFactories.alarms(container)) else null
     // One page. [list] is set for the You or Strap page as the list beside a pane: its rows open there, the row whose
     // page is open is marked, and its back closes everything.
@@ -166,7 +185,8 @@ private fun OverPages(
         when (shown) {
             null -> Unit
             Page.You -> YouPageHost(hooks, profile, padding, rowOpens, selected, onGoals, back)
-            Page.Strap, Page.Alarms, Page.HealthAlerts, Page.PhoneAlerts, Page.Firmware, Page.ZeppAccount -> {
+            Page.Strap, Page.Alarms, Page.BedtimeBuzz, Page.HealthAlerts, Page.MoveReminder, Page.PhoneAlerts, Page.AppBuzz,
+            Page.Firmware, Page.ZeppAccount -> {
                 StrapPage(shown, hooks, alarmsVm, requestBluetooth, padding, lastSeen, preview, rowOpens, selected, back, open, close)
             }
             else -> DataPage(shown, hooks, profile, padding, open, close)
@@ -206,10 +226,18 @@ private fun StrapPage(
     val container = hooks.container
     when (shown) {
         Page.Strap -> alarmsVm?.let { StrapPageHost(hooks, it, requestBluetooth, padding, lastSeen, preview, rowOpens, selected, back) }
-        Page.Alarms, Page.HealthAlerts -> alarmsVm?.let { AlarmsPage(it, health = shown == Page.HealthAlerts, padding, close) }
-        Page.PhoneAlerts -> PhoneAlertsScreen(
-            viewModel(key = "phoneAlerts", factory = ViewModelFactories.phoneAlerts(container)), padding, onBack = close,
+        Page.Alarms, Page.HealthAlerts -> alarmsVm?.let {
+            AlarmsPage(container, it, health = shown == Page.HealthAlerts, padding, onBedtime = { open(Page.BedtimeBuzz) }, close)
+        }
+        Page.MoveReminder -> alarmsVm?.let { MoveReminderPage(it, container.strap.connection, padding, close) }
+        Page.BedtimeBuzz -> BedtimeBuzzScreen(
+            viewModel(key = "bedtimeBuzz", factory = ViewModelFactories.bedtimeBuzz(container)), padding, onBack = close,
         )
+        Page.PhoneAlerts -> PhoneAlertsScreen(
+            viewModel(key = "phoneAlerts", factory = ViewModelFactories.phoneAlerts(container)), padding,
+            onApps = { open(Page.AppBuzz) }, onBack = close,
+        )
+        Page.AppBuzz -> AppBuzzScreen(viewModel(key = "appBuzz", factory = ViewModelFactories.appBuzz(container)), padding, onBack = close)
         Page.Firmware -> FirmwareScreen(hooks.firmwareVm, padding, onBack = close, onZeppAccount = { open(Page.ZeppAccount) })
         Page.ZeppAccount -> ZeppAccountScreen(hooks.firmwareVm, padding, onBack = close)
         else -> Unit
@@ -227,6 +255,7 @@ private fun DataPage(
     close: () -> Unit,
 ) {
     val container = hooks.container
+    val weighIns by hooks.rootVm.weighIns.collectAsStateWithLifecycle()
     when (shown) {
         Page.HealthConnect -> HealthConnectPageHost(hooks, padding, close)
         Page.Backup -> BackupPageHost(hooks, padding, close)
@@ -239,8 +268,20 @@ private fun DataPage(
             RewardsPage(shown, hooks.rootVm, container.rewards.firstDay, padding, open, close)
         Page.Profile -> ProfileScreen(
             profile, padding, onSave = { hooks.deviceVm.saveProfile(it); close() }, onBack = close,
-            onHeartZones = { open(Page.HeartZones) },
+            onHeartZones = { open(Page.HeartZones) }, onWeight = { open(Page.Weight) },
+            weighIn = weighIns?.entries?.firstOrNull(), today = weighIns?.today,
         )
+        Page.Weight -> {
+            val context = LocalContext.current
+            // A name is asked of the phone once per app, however long the log.
+            val names = remember(context) { mutableMapOf<String, String?>() }
+            WeightPage(
+                weighIns, padding,
+                WeightActions(hooks.rootVm::logWeight, hooks.rootVm::editWeighIn, hooks.rootVm::deleteWeighIn),
+                appName = { app -> names.getOrPut(app) { appLabel(context, app) } },
+                onHealthConnect = { open(Page.HealthConnect) }, onBack = close,
+            )
+        }
         Page.Reports -> ReportsPageHost(hooks, profile, padding, close)
         Page.HeartZones -> HeartZonesPage(container, padding, hooks.rootVm::setMaxHeartRate, hooks.rootVm::setHeartZones, close)
         Page.WorkoutSettings -> {
@@ -255,6 +296,14 @@ private fun DataPage(
             val plainNumbers by hooks.rootVm.plainNumbers.collectAsStateWithLifecycle()
             AppearancePage(plainNumbers, padding, onPlainNumbers = hooks.rootVm::setPlainNumbers, onBack = close)
         }
+        Page.AppShortcuts -> {
+            val shortcuts by hooks.rootVm.appShortcuts.collectAsStateWithLifecycle()
+            val sides by hooks.rootVm.workoutSides.collectAsStateWithLifecycle()
+            AppShortcutsPage(
+                ShortcutList(shortcuts), { id -> shortcutLook(id, sides) }, padding,
+                onChange = hooks.rootVm::setAppShortcuts, onBack = close,
+            )
+        }
         Page.Diagnostics -> {
             val log by container.strap.log.collectAsStateWithLifecycle()
             DiagnosticsScreen(log, padding, onBack = close)
@@ -265,13 +314,24 @@ private fun DataPage(
 
 /** The alarms, or the health alerts, read from the strap afresh as the page opens. */
 @Composable
-private fun AlarmsPage(alarms: AlarmsViewModel, health: Boolean, padding: PaddingValues, close: () -> Unit) {
+private fun AlarmsPage(
+    container: AppContainer,
+    alarms: AlarmsViewModel,
+    health: Boolean,
+    padding: PaddingValues,
+    onBedtime: () -> Unit,
+    close: () -> Unit,
+    bedtimeVm: BedtimeBuzzViewModel = viewModel(key = "bedtimeBuzz", factory = ViewModelFactories.bedtimeBuzz(container)),
+) {
     LaunchedEffect(Unit) { alarms.refresh() }
     val alarmsState by alarms.state.collectAsStateWithLifecycle()
     if (health) {
         HealthAlertsScreen(alarms, alarmsState, padding, onBack = close)
     } else {
-        AlarmsScreen(alarms, alarmsState, padding, onBack = close)
+        val chosen by bedtimeVm.chosen.collectAsStateWithLifecycle()
+        val plan by bedtimeVm.plan.collectAsStateWithLifecycle()
+        val bedtime = chosen?.let { c -> plan?.let { bedtimeSummary(c, it) } }
+        AlarmsScreen(alarms, alarmsState, padding, bedtime, onBedtime, onBack = close)
     }
 }
 
@@ -297,12 +357,9 @@ private fun YouPageHost(
     val updateWaiting by hooks.rootVm.updateWaiting.collectAsStateWithLifecycle()
     val deletedSleep by hooks.dayVm.deletedSleep.collectAsStateWithLifecycle()
     val youMaxHr by hooks.workoutsVm.maxHeartRate.collectAsStateWithLifecycle()
-    // The fork's weight log: its rows for the sheet and the row's line, read as the page opens.
-    val dao = container.database.healthDao()
-    val weights by remember { org.openstrap.app.data.WeightLog.recent(dao) }.collectAsStateWithLifecycle(null)
-    var weighing by rememberSaveable { mutableStateOf(false) }
-    val weightScope = androidx.compose.runtime.rememberCoroutineScope()
     // The fork's journal: yesterday's answer for the Journal row and its sheet, read again after a save.
+    val dao = container.database.healthDao()
+    val journalScope = androidx.compose.runtime.rememberCoroutineScope()
     var journalRead by remember { androidx.compose.runtime.mutableIntStateOf(0) }
     val journal by androidx.compose.runtime.produceState<org.openstrap.app.data.Journal.Entry?>(null, journalRead) {
         value = org.openstrap.app.data.Journal.yesterday(dao)
@@ -310,6 +367,8 @@ private fun YouPageHost(
     var journaling by rememberSaveable { mutableStateOf(false) }
     val askToEnd by hooks.rootVm.askToEnd.collectAsStateWithLifecycle()
     val plainNumbers by hooks.rootVm.plainNumbers.collectAsStateWithLifecycle()
+    val appShortcuts by hooks.rootVm.appShortcuts.collectAsStateWithLifecycle()
+    val weighIns by hooks.rootVm.weighIns.collectAsStateWithLifecycle()
     // The Sleep goal row's own sheet, a small picker in place of the five goals.
     var sleepGoalOpen by rememberSaveable { mutableStateOf(false) }
     // Permissions can be taken back in Health Connect while away: the row says so on return.
@@ -320,6 +379,8 @@ private fun YouPageHost(
     YouPage(
         profile, goals, Recovery.sleepNeed(profile.age(), profile.sleepNeedMinutes), log.size, padding,
         onProfile = { open(Page.Profile) },
+        weightLine = weighIns?.let { WeightCopy(it.imperial, it.today, ZoneId.systemDefault()).youLine(it.entries.firstOrNull()) },
+        onWeight = { open(Page.Weight) },
         maxHeartRate = youMaxHr,
         onHeartZones = { open(Page.HeartZones) },
         onGoals = onGoals,
@@ -329,6 +390,8 @@ private fun YouPageHost(
         onWorkouts = { open(Page.WorkoutSettings) },
         plainNumbers = plainNumbers,
         onAppearance = { open(Page.Appearance) },
+        appShortcutCount = appShortcuts.size,
+        onAppShortcuts = { open(Page.AppShortcuts) },
         healthConnectAuto = hcAuto,
         healthConnectAvailability = hcAvailability,
         onHealthConnect = { open(Page.HealthConnect) },
@@ -344,8 +407,6 @@ private fun YouPageHost(
         onSampleData = if (SampleData.AVAILABLE && isTestApp) ({ deviceVm.loadSampleData() }) else null,
         onBack = onBack,
         selected = selected?.row,
-        weight = weights?.let { org.openstrap.app.data.WeightLog.summary(it.entries, it.today) },
-        onWeight = { weighing = true },
         onReports = { open(Page.Reports) },
         journalDone = journal?.habits?.let { true } ?: journal?.let { false },
         onJournal = { journaling = true },
@@ -356,23 +417,12 @@ private fun YouPageHost(
             org.openstrap.app.ui.device.JournalTicks(day.habits.orEmpty()),
             onSave = { habits ->
                 journaling = false
-                weightScope.launch {
+                journalScope.launch {
                     org.openstrap.app.data.Journal.save(dao, day.date, habits)
                     journalRead++
                 }
             },
             onDismiss = { journaling = false },
-        )
-    }
-    val recent = weights
-    if (weighing && recent != null) {
-        org.openstrap.app.ui.device.WeightSheet(
-            org.openstrap.app.ui.device.WeightEntries(recent.entries), recent.today, profile.usesImperial,
-            onSave = { kg ->
-                weighing = false
-                weightScope.launch { org.openstrap.app.data.WeightLog.save(dao, container.settings, profile, kg) }
-            },
-            onDismiss = { weighing = false },
         )
     }
     if (sleepGoalOpen) {
@@ -446,6 +496,8 @@ private fun StrapPageHost(
         onAlarms = { open(Page.Alarms) },
         onPhoneAlerts = { open(Page.PhoneAlerts) },
         onHealthAlerts = { open(Page.HealthAlerts) },
+        onMoveReminder = { open(Page.MoveReminder) },
+        onShareHeartRate = { alarms.setShareHeartRate(it) },
         onFirmware = { open(Page.Firmware) },
         onZeppAccount = { open(Page.ZeppAccount) },
         onBack = onBack,
@@ -459,6 +511,7 @@ private fun HealthConnectPageHost(hooks: PageHooks, padding: PaddingValues, onBa
     val context = LocalContext.current
     val deviceVm = hooks.deviceVm
     val hcAuto by deviceVm.healthConnectAuto.collectAsStateWithLifecycle()
+    val weightRead by deviceVm.weightRead.collectAsStateWithLifecycle()
     val hcAvailability = rememberHealthConnectAvailability()
     // As on the You page: the switch says so when permissions were taken back meanwhile.
     LifecycleResumeEffect(Unit) {
@@ -480,6 +533,7 @@ private fun HealthConnectPageHost(hooks: PageHooks, padding: PaddingValues, onBa
         caloriesMissing = hooks.healthConnect.caloriesMissing,
         onOfferCalories = hooks.healthConnect.offerCalories,
         offersSkinTemperature = hooks.healthConnect.offersSkinTemperature,
+        weight = weightRead, onWeight = hooks.healthConnect.weight,
     )
 }
 
@@ -489,12 +543,16 @@ private fun BackupPageHost(hooks: PageHooks, padding: PaddingValues, onBack: () 
     val backup by deviceVm.backup.collectAsStateWithLifecycle()
     val backingUp by deviceVm.backingUp.collectAsStateWithLifecycle()
     val folder = backup.folder?.let(Uri::parse)
+    val files by deviceVm.backupFolder.collectAsStateWithLifecycle()
     BackupPage(
-        backup, backingUp, padding,
+        backup, backingUp, files, padding,
         onTurnOn = hooks.backup.turnOn,
         onTurnOff = { deviceVm.turnOffBackup() },
         onFolder = { hooks.backup.chooseFolder(folder) },
         onBackUpNow = { deviceVm.backUpNow() },
+        onEvery = { deviceVm.setBackupEvery(it) },
+        onKeep = { deviceVm.setBackupKeep(it) },
+        onPickKeep = { deviceVm.readBackupFolder() },
         onRestore = { hooks.backup.restore(folder) },
         onSaveCopy = hooks.backup.saveCopy,
         onBack = onBack,
@@ -560,3 +618,13 @@ private fun UpdatesPageHost(container: AppContainer, rootVm: AppRootViewModel, p
 
 /** The .dev and .demo apps install beside the real one with their own data, so made-up days can't reach a real history. */
 private val isTestApp = BuildConfig.APPLICATION_ID.endsWith(".dev") || BuildConfig.APPLICATION_ID.endsWith(".demo")
+
+/** A shortcut's row on the App icon shortcuts page: a sport's name, icon and colour on [sides], or Sync now's. */
+private fun shortcutLook(id: String, sides: Map<Int, Boolean>): ShortcutLook {
+    val sport = AppShortcuts.sportOf(id)?.let { StartSport.of(it, sides) }
+        ?: return ShortcutLook(Strings.app.get(R.string.you_strap_sync_now), AppIcons.Refresh04, null)
+    return ShortcutLook(sport.name, SportIcons.of(sport.shownType), sportFamilyColor(sport.shownType))
+}
+
+/** The pages that read the strap's alarms and settings. */
+private val ALARM_PAGES = setOf(Page.Strap, Page.Alarms, Page.HealthAlerts, Page.MoveReminder)

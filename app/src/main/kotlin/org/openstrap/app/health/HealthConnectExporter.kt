@@ -3,6 +3,7 @@ package org.openstrap.app.health
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import android.content.Context
+import android.util.Log
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.HealthConnectFeatures
 import androidx.health.connect.client.records.metadata.DataOrigin
@@ -10,6 +11,7 @@ import androidx.health.connect.client.request.ReadRecordsRequest
 import org.openstrap.app.data.DayKey
 import org.openstrap.app.data.Days
 import org.openstrap.app.data.HeartRate
+import org.openstrap.app.data.SleepEdits
 import org.openstrap.app.data.Summaries
 import org.openstrap.app.data.db.ActivityMinute
 import org.openstrap.app.data.db.HeartRateSample
@@ -17,6 +19,7 @@ import org.openstrap.app.data.db.HrvSample
 import org.openstrap.app.data.db.RestingHeartRate
 import org.openstrap.app.data.db.SleepSession
 import org.openstrap.app.data.db.Spo2Sample
+import org.openstrap.app.data.db.WeighIn
 import java.time.Duration
 import kotlin.reflect.KClass
 import androidx.health.connect.client.permission.HealthPermission
@@ -33,6 +36,7 @@ import androidx.health.connect.client.records.SkinTemperatureRecord
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.Vo2MaxRecord
+import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.records.metadata.Device
 import androidx.health.connect.client.records.metadata.Metadata
 import androidx.health.connect.client.time.TimeRangeFilter
@@ -75,6 +79,8 @@ class HealthConnectExporter(
 
         override suspend fun deleteIds(type: KClass<out Record>, ids: List<String>) = client.deleteRecords(type, ids, emptyList())
 
+        override suspend fun deleteClientIds(type: KClass<out Record>, ids: List<String>) = client.deleteRecords(type, emptyList(), ids)
+
         override suspend fun deleteRange(type: KClass<out Record>, range: TimeRangeFilter) = client.deleteRecords(type, range)
     }
 
@@ -85,12 +91,14 @@ class HealthConnectExporter(
      */
     private val writeLock = Mutex()
 
-    /** Every record of [type] in [range] that OpenStrap wrote, a page at a time. */
-    private suspend fun <T : Record> readAll(type: KClass<T>, range: TimeRangeFilter): List<T> {
+    /** Every record of [type] in [range] that OpenStrap wrote, or that any app did with no [origins], a page at a time. */
+    private suspend fun <T : Record> readAll(
+        type: KClass<T>, range: TimeRangeFilter, origins: Set<DataOrigin> = setOf(DataOrigin(context.packageName)),
+    ): List<T> {
         val out = mutableListOf<T>()
         var page: String? = null
         do {
-            val request = ReadRecordsRequest(type, range, setOf(DataOrigin(context.packageName)), pageSize = 1000, pageToken = page)
+            val request = ReadRecordsRequest(type, range, origins, pageSize = 1000, pageToken = page)
             val response = client.readRecords(request)
             out += response.records
             page = response.pageToken
@@ -111,7 +119,7 @@ class HealthConnectExporter(
 
     /**
      * Asked for with [permissions], but not needed: without them everything else is still written and those records
-     * (calories, breathing rate, VO2 max, skin temperature) are left out, so a grant from before them, or one turned
+     * (calories, breathing rate, VO2 max, weight, skin temperature) are left out, so a grant from before them, or one turned
      * off, keeps working. Skin temperature is only asked for where this phone's Health Connect has it.
      */
     val optionalPermissions: Set<String>
@@ -120,6 +128,7 @@ class HealthConnectExporter(
             HealthPermission.getWritePermission(TotalCaloriesBurnedRecord::class),
             HealthPermission.getWritePermission(RespiratoryRateRecord::class),
             HealthPermission.getWritePermission(Vo2MaxRecord::class),
+            HealthPermission.getWritePermission(WeightRecord::class),
         ) + listOfNotNull(SKIN_TEMPERATURE_PERMISSION.takeIf { skinTemperatureAvailable() })
 
     /** What a write asks Health Connect for: the needed ones with the optional ones, so they are offered in the same screen. */
@@ -135,6 +144,12 @@ class HealthConnectExporter(
             HealthPermission.getReadPermission(HeartRateVariabilityRmssdRecord::class),
             HealthPermission.getReadPermission(RestingHeartRateRecord::class),
         ) + listOfNotNull(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY.takeIf { historyAvailable() })
+
+    /**
+     * For "Use weight from Health Connect" alone. Not one of [readPermissions]: any of those counts as leave to restore,
+     * and this one reads what other apps wrote.
+     */
+    val weightReadPermission: String = HealthPermission.getReadPermission(WeightRecord::class)
 
     private fun historyAvailable() = has(HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_HISTORY)
 
@@ -159,6 +174,21 @@ class HealthConnectExporter(
     /** The record reads the user has granted (any of them is enough to import that kind). */
     suspend fun hasReadPermissions(): Boolean =
         client.permissionController.getGrantedPermissions().any { it in readPermissions }
+
+    /** Weight as every app wrote it, for [HealthConnectWeight]. */
+    val weightSource = object : HealthConnectWeight.Source {
+        override fun isAvailable(): Boolean = this@HealthConnectExporter.isAvailable()
+
+        override suspend fun canRead(): Boolean = weightReadPermission in client.permissionController.getGrantedPermissions()
+
+        override suspend fun weights(from: Long, to: Long): List<FoundWeight> =
+            readAll(WeightRecord::class, TimeRangeFilter.between(Instant.ofEpochSecond(from), Instant.ofEpochSecond(to)), emptySet()).map {
+                FoundWeight(
+                    it.metadata.id, it.time.epochSecond, it.weight.inKilograms.toFloat(), it.metadata.dataOrigin.packageName,
+                    it.metadata.clientRecordId, it.metadata.clientRecordVersion,
+                )
+            }
+    }
 
     private val device = Device(type = Device.TYPE_FITNESS_BAND, manufacturer = "Amazfit", model = "Helio Strap")
 
@@ -191,6 +221,16 @@ class HealthConnectExporter(
     /** Exports everything in [from, to] (epoch seconds). Returns the number of records written. */
     suspend fun export(from: Long, to: Long): Int = withContext(work) {
         store.writeSerially(writeLock) { batch(from, to, nowSeconds()) }
+    }
+
+    /**
+     * Writes the typed weigh-ins changed since [after] (epoch milliseconds, [WeighIn.updatedAt]) and takes out the ones
+     * removed since, or all of them after 0. One read from Health Connect is never written: its own app has it there.
+     * Nothing without the weight permission.
+     */
+    suspend fun exportWeights(after: Long): WeightsWritten? {
+        if (HealthPermission.getWritePermission(WeightRecord::class) !in client.permissionController.getGrantedPermissions()) return null
+        return writeLock.withLock { store.writeWeights(dao.weighInsAll(), after, ::offset) }
     }
 
     /** The time now, read once a write has the lock: sleep carries it as its version, and the lower of two is ignored. */
@@ -284,7 +324,7 @@ class HealthConnectExporter(
      * The sleep sessions [sleepRange] reaches, as shown. Each carries [now] as its version, so it replaces the record
      * with its id that an earlier export wrote.
      */
-    private suspend fun sleep(from: Long, to: Long, now: Long): List<Record> {
+    internal suspend fun sleep(from: Long, to: Long, now: Long): List<Record> {
         val records = mutableListOf<Record>()
         // Every night [sleepRange] reaches (from a day before [from]) is written again, so a night ending
         // just before the range isn't taken out of Health Connect and left out.
@@ -294,14 +334,9 @@ class HealthConnectExporter(
             // A deleted one isn't written, so the delete below takes it out of Health Connect.
             val strapSession = r.strap
             val s = r.shown ?: continue
-            // Rows synced before stage ends were made exclusive can be zero length; Health Connect rejects those,
-            // and stages must stay inside the session.
-            val stages = sleep.stagesOnce(r).mapNotNull {
-                val start = it.start.coerceAtLeast(s.start)
-                val end = maxOf(it.end, it.start + 60).coerceAtMost(s.end)
-                if (end <= start) return@mapNotNull null
+            val stages = exportStages(sleep.stagesOnce(r), s.start, s.end).map {
                 SleepSessionRecord.Stage(
-                    Instant.ofEpochSecond(start), Instant.ofEpochSecond(end),
+                    Instant.ofEpochSecond(it.start), Instant.ofEpochSecond(it.end),
                     when (it.stage) {
                         SleepStage.AWAKE -> SleepSessionRecord.STAGE_TYPE_AWAKE
                         SleepStage.LIGHT -> SleepSessionRecord.STAGE_TYPE_LIGHT
@@ -311,12 +346,17 @@ class HealthConnectExporter(
                     },
                 )
             }
-            records += SleepSessionRecord(
-                startTime = Instant.ofEpochSecond(s.start), startZoneOffset = offset(s.start),
-                endTime = Instant.ofEpochSecond(s.end), endZoneOffset = offset(s.end),
-                stages = stages,
-                metadata = meta("sleep:${strapSession.start}", now),
-            )
+            try {
+                records += SleepSessionRecord(
+                    startTime = Instant.ofEpochSecond(s.start), startZoneOffset = offset(s.start),
+                    endTime = Instant.ofEpochSecond(s.end), endZoneOffset = offset(s.end),
+                    stages = stages,
+                    metadata = meta("sleep:${strapSession.start}", now),
+                )
+            } catch (_: IllegalArgumentException) {
+                // One night it won't take must not stop the rest of the copy. Nothing of the night goes in the log.
+                Log.w("unstrap", "Health Connect refused a night, left out of the copy")
+            }
         }
 
         return records
@@ -391,14 +431,16 @@ class HealthConnectExporter(
     /**
      * Heart rate: one record per hour with all samples in it. Its id is the hour, so it replaces the hour's record
      * written before, and [from] and [to] reach out to whole hours: a range starting mid hour would write that hour's
-     * later part over the whole of it.
+     * later part over the whole of it. A workout's own readings, one a second, take the place of the minutes they cover
+     * ([workoutReadings], [withWorkoutReadings]).
      */
     internal suspend fun heartRate(from: Long, to: Long): List<Record> {
         val first = Math.floorDiv(from, 3600L) * 3600
         val last = (Math.floorDiv(to, 3600L) + 1) * 3600 - 1
         val hr = dao.heartRateOnce(first, last) + dao.activityOnce(first, last)
             .mapNotNull { m -> m.heartRate?.takeIf { it in HeartRate.VALID }?.let { HeartRateSample(m.timestamp, it) } }
-        return hr.distinctBy { it.timestamp }.sortedBy { it.timestamp }.groupBy { it.timestamp / 3600 }.map { (hour, samples) ->
+        val readings = withWorkoutReadings(hr, workoutReadings(first, last).filter { it.bpm in HeartRate.VALID })
+        return readings.groupBy { it.timestamp / 3600 }.map { (hour, samples) ->
             val start = hour * 3600
             val end = samples.last().timestamp + 1 // not the end of the hour, which can be in the future
             HeartRateRecord(
@@ -408,6 +450,24 @@ class HealthConnectExporter(
                 metadata = meta("hr:$start"),
             )
         }
+    }
+
+    /**
+     * The readings the workouts in [first, last] took, each inside its workout's shown times: not what a trim cut off,
+     * nor the three minutes the strap records past its end. The strap runs a session of its own beside a phone workout,
+     * so what a trim cut from the phone's is left out of the strap's too. The phone's come first, for a second both have.
+     */
+    private suspend fun workoutReadings(first: Long, last: Long): List<HeartRateSample> {
+        // A day back, as a trimmed workout can end before a cut that reaches into this range.
+        val phone = dao.appWorkoutsOnce(first - 86_400, last).mapNotNull { w -> w.end?.let { w to w.from..it } }
+        val phoneTimes = phone.associate { (w, shown) -> w.start to shown }
+        val strapTimes = dao.workoutsOnce(first, last).associate { it.start to it.start..it.end }
+        fun cut(at: Long) = phone.any { (w, shown) -> at !in shown && at in w.start..(w.recordedEnd ?: shown.last) }
+        return dao.appWorkoutHeartRateIn(first, last)
+            .filter { r -> phoneTimes[r.workoutStart]?.let { r.timestamp in it } == true }.map { HeartRateSample(it.timestamp, it.bpm) } +
+            dao.workoutHeartRateIn(first, last)
+                .filter { r -> strapTimes[r.workoutStart]?.let { r.timestamp in it } == true && !cut(r.timestamp) }
+                .map { HeartRateSample(it.timestamp, it.bpm) }
     }
 
     private suspend fun steps(from: Long, to: Long): List<Record> = dao.activityOnce(from, to).filter { Summaries.steps(it) > 0 }.map { m ->
@@ -533,7 +593,7 @@ class HealthConnectExporter(
                 startTime = Instant.ofEpochSecond(w.from), startZoneOffset = offset(w.from),
                 endTime = Instant.ofEpochSecond(end), endZoneOffset = offset(end),
                 exerciseType = exerciseType(w.sportType),
-                title = org.openstrap.app.data.Workouts.exactName(w.sportType),
+                title = w.name ?: org.openstrap.app.data.Workouts.exactName(w.sportType),
                 metadata = meta("workout:${w.start}"),
             )
             val meters = w.distanceMeters?.takeIf { !w.distanceFromSteps && it > 0 } ?: continue
@@ -593,7 +653,8 @@ class HealthConnectExporter(
 
         val hr = of(HeartRateRecord::class)
             .flatMap { r -> r.samples.map { HeartRateSample(it.time.epochSecond, it.beatsPerMinute.toInt()) } }
-        dao.insertHeartRateIfMissing(hr); n += hr.size
+        val rows = withoutWorkoutReadings(hr)
+        dao.insertHeartRateIfMissing(rows); n += rows.size
 
         // Steps were exported a minute at a time; a longer record (another export, an edit) is spread over its minutes.
         val steps = of(StepsRecord::class).flatMap { r ->
@@ -673,6 +734,9 @@ internal interface RecordStore {
 
     suspend fun deleteIds(type: KClass<out Record>, ids: List<String>)
 
+    /** As [deleteIds], by clientRecordId; an id Health Connect doesn't have is passed over. */
+    suspend fun deleteClientIds(type: KClass<out Record>, ids: List<String>)
+
     suspend fun deleteRange(type: KClass<out Record>, range: TimeRangeFilter)
 }
 
@@ -686,7 +750,7 @@ internal suspend fun RecordStore.write(records: List<Record>, replaced: List<Pai
     val old = replaced.map { (type, range) -> Triple(type, range, ownRecords(type, range)) }
     for ((type, range, own) in old) if (own == null) deleteRange(type, range)
     // Health Connect caps the batch size per call.
-    records.chunked(HC_BATCH).forEach { insert(it) }
+    batches(records).forEach { insert(it) }
     val written = records.mapTo(HashSet()) { it.metadata.clientRecordId }
     for ((type, _, own) in old) {
         val stale = own.orEmpty().filter { it.metadata.clientRecordId !in written }.map { it.metadata.id }
@@ -714,6 +778,49 @@ internal suspend fun RecordStore.writeSerially(lock: Mutex, build: suspend () ->
 
 /** The most records one Health Connect call takes. */
 internal const val HC_BATCH = 500
+
+/** The heart rate readings one call may carry: as many as [HC_BATCH] hours of one a minute, now that a workout has 3,600. */
+internal const val HC_BATCH_READINGS = 30_000
+
+/** [records] in the calls they are written in, none over [HC_BATCH] records or, past its first, [HC_BATCH_READINGS]. */
+internal fun batches(records: List<Record>): List<List<Record>> {
+    val out = mutableListOf(mutableListOf<Record>())
+    var readings = 0
+    for (r in records) {
+        val n = (r as? HeartRateRecord)?.samples?.size ?: 0
+        if (out.last().isNotEmpty() && (out.last().size == HC_BATCH || readings + n > HC_BATCH_READINGS)) {
+            out += mutableListOf<Record>()
+            readings = 0
+        }
+        out.last() += r
+        readings += n
+    }
+    return out.filter { it.isNotEmpty() }
+}
+
+private const val MINUTE_S = 60L
+
+/** How many workout readings a minute needs before they stand for all of it: with fewer the strap's own minute stays too. */
+private const val FULL_MINUTE_READINGS = 10
+
+/** The most readings a minute has without a workout: the strap's minute record and a heart rate sample. */
+private const val PLAIN_MINUTE_READINGS = 2
+
+/** [minutes], the strap's day, with [workout]'s readings in place of the minutes they cover, in time order. */
+internal fun withWorkoutReadings(minutes: List<HeartRateSample>, workout: List<HeartRateSample>): List<HeartRateSample> {
+    val covered = workout.groupingBy { it.timestamp / MINUTE_S }.eachCount().filterValues { it >= FULL_MINUTE_READINGS }.keys
+    return (workout + minutes.filter { it.timestamp / MINUTE_S !in covered }).distinctBy { it.timestamp }.sortedBy { it.timestamp }
+}
+
+/**
+ * [readings] read back from Health Connect as the day's heart rate keeps them: a minute with a workout's readings is one
+ * row again, their average, so an import doesn't fill the day with a row a second.
+ */
+internal fun withoutWorkoutReadings(readings: List<HeartRateSample>): List<HeartRateSample> =
+    readings.groupBy { it.timestamp / MINUTE_S }.flatMap { (minute, all) ->
+        if (all.size <= PLAIN_MINUTE_READINGS) all
+        else listOf(HeartRateSample(minute * MINUTE_S, Math.round(all.map { it.bpm }.average()).toInt()))
+    }
 
 /** How far a zone's offset reaches from UTC, either way: a day's local midnight lies within it of its UTC midnight. */
 private val OFFSET_REACH = Duration.ofHours(14)
@@ -771,6 +878,20 @@ internal suspend fun RecordStore.dropPhoneWorkout(start: Long, from: Long, to: L
         val stale = ownRecords(type, range).orEmpty().filter { it.metadata.clientRecordId == id }.map { it.metadata.id }
         stale.chunked(HC_BATCH).forEach { deleteIds(type, it) }
     }
+}
+
+/**
+ * [stages] as Health Connect takes them: inside [start] to [end], in time order, each longer than nothing and none over
+ * the next, or it refuses the whole night. Rows synced before stage ends were made exclusive can be zero length: a stage
+ * under a minute is stretched to one, but only as far as the next one's start.
+ */
+private fun exportStages(stages: List<SleepStage>, start: Long, end: Long): List<SleepStage> {
+    val inOrder = stages.sortedBy { it.start }
+    val stretched = inOrder.mapIndexed { i, st ->
+        val next = inOrder.getOrNull(i + 1)?.start ?: end
+        st.copy(end = maxOf(st.end, minOf(st.start + MINUTE_S, next)))
+    }
+    return SleepEdits.clean(stretched, start, end)
 }
 
 /** The blood oxygen percents that are kept, and so exported: Zepp's range. */

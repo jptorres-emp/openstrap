@@ -17,7 +17,9 @@ class ProgressCopyTest {
 
     @Test fun `the card reads the verdict, then the heart's changes`() {
         val p = progress(
-            ForkProgress.Verdict.Improving, ForkProgress.Change(52.6f, 54f, Direction.Better), ForkProgress.Change(53.5f, 50f, Direction.Better),
+            ForkProgress.Verdict.Improving,
+            ForkProgress.Change(52.6f, 54f, Direction.Better),
+            ForkProgress.Change(53.5f, 50f, Direction.Better),
         )
         assertEquals("47" to "Improving. Resting HR \u22121.4 bpm, HRV +7%", ProgressCopy.card(p))
         val steady = progress(ForkProgress.Verdict.Steady, ForkProgress.Change(54.2f, 54f, Direction.Steady), null)

@@ -98,6 +98,8 @@ enum class PictureKind {
     Curve,
     /** Weight: the last 30 days' weigh-ins as a line with a dot each. */
     WeightLine,
+    /** The fork's physical progress: a point a week over the last 12. */
+    TrendLine,
     /** Words alone. */
     None,
 }

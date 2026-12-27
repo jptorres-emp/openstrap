@@ -39,16 +39,21 @@ import kotlin.math.roundToInt
  * the stretch against the one before row by row, your mornings, the days of the week and the sports (the month), and
  * what moves your Recovery, with yesterday's journal. The third segment is the old fork's Training tab: today's Load
  * target in your sports, the Recovery behind it and tonight's bedtime, your sports, the last week's Load against your
- * usual and the calories burned a day. [report] is null while it's worked out. [onJournal] opens yesterday's journal.
+ * usual and the calories burned a day. The fourth is the physical progress ([progressItems]), where [atProgress]
+ * opens it. [report] is null while it's worked out. [onJournal] opens yesterday's journal.
  */
 @Composable
-internal fun ReportsPage(report: ForkReports.Report?, contentPadding: PaddingValues, onJournal: () -> Unit, onBack: () -> Unit) {
+internal fun ReportsPage(
+    report: ForkReports.Report?, contentPadding: PaddingValues, onJournal: () -> Unit, onBack: () -> Unit, atProgress: Boolean = false,
+) {
     BackHandler(onBack = onBack)
-    var view by rememberSaveable { mutableIntStateOf(WEEK) }
+    var view by rememberSaveable { mutableIntStateOf(if (atProgress) PROGRESS else WEEK) }
+    var range by rememberSaveable { mutableIntStateOf(RANGE_3M) }
     var about by rememberSaveable { mutableStateOf(false) }
     val title = stringResource(R.string.fork_reports_title)
     val views = listOf(
         stringResource(R.string.fork_rep_week), stringResource(R.string.fork_rep_month), stringResource(R.string.fork_rep_training),
+        stringResource(R.string.fork_progress_tab),
     )
     HaloPageList(contentPadding, variant = PageVariant.Detail) {
         item {
@@ -60,7 +65,11 @@ internal fun ReportsPage(report: ForkReports.Report?, contentPadding: PaddingVal
             item { DetailEmpty(stringResource(R.string.fork_reports_loading)) }
         } else {
             item { GlowSegments(views, view, { view = it }, role = Role.Tab, size = SegmentSize.Compact) }
-            if (view == TRAINING) trainingItems(report) else reportItems(report, view == MONTH, onJournal)
+            when (view) {
+                TRAINING -> trainingItems(report)
+                PROGRESS -> progressItems(report.progress, range) { range = it }
+                else -> reportItems(report, view == MONTH, onJournal)
+            }
         }
     }
     if (about) ReportsAbout { about = false }
@@ -170,13 +179,19 @@ private fun ReportsAbout(onDismiss: () -> Unit) {
         SheetSection(stringResource(R.string.fork_rep_kcal_title), remember { TrainingWords.withPercent(R.string.fork_rep_info_kcal) })
         SheetSection(stringResource(R.string.fork_rep_bedtime), stringResource(R.string.fork_rep_info_bedtime))
         SheetSection(stringResource(R.string.fork_rep_effects), stringResource(R.string.fork_rep_info_habits))
+        SheetSection(stringResource(R.string.fork_progress_title), stringResource(R.string.fork_progress_info))
+        SheetSection(stringResource(R.string.fork_progress_rhr), stringResource(R.string.fork_progress_info_rhr))
+        SheetSection(stringResource(R.string.fork_progress_hrv), stringResource(R.string.fork_progress_info_hrv))
+        SheetSection(stringResource(R.string.fork_progress_vo2_title), stringResource(R.string.fork_progress_info_vo2))
+        SheetSection(stringResource(R.string.fork_progress_info_caveats_title), stringResource(R.string.fork_progress_info_caveats))
     }
 }
 
-/** The segments: the week, the month and the Training view. */
+/** The segments: the week, the month, the Training view and the physical progress. */
 private const val WEEK = 0
 private const val MONTH = 1
 private const val TRAINING = 2
+private const val PROGRESS = 3
 
 /** Where the month's chart names its days: the first, two between and the last. */
 private val MONTH_LABEL_AT = listOf(0f, 1 / 3f, 2 / 3f, 1f)

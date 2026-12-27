@@ -53,6 +53,8 @@ enum class Page(
     GoalsAndBests(PageRowKeys.GOALS_AND_BESTS),
     /** The fork's reports and the journal's effects (jptorres-emp/openstrap). */
     Reports(PageRowKeys.REPORTS),
+    /** The same page open at the fork's physical progress, from its Today card. */
+    Progress(PageRowKeys.REPORTS),
     WorkoutSettings(PageRowKeys.WORKOUTS),
     Appearance(PageRowKeys.APPEARANCE),
     AppShortcuts(PageRowKeys.APP_SHORTCUTS),

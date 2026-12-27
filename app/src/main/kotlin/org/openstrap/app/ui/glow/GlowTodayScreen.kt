@@ -204,6 +204,10 @@ fun GlowTodayScreen(
     weekReport: org.openstrap.app.data.ForkReports.Stretch? = null,
     /** Opens the fork's Reports page, from the weekly report card. */
     onOpenReports: () -> Unit = {},
+    /** The fork's physical progress for its card; null leaves the card out. */
+    progress: org.openstrap.app.data.ForkProgress.Progress? = null,
+    /** Opens the Reports page at the progress, from its card. */
+    onOpenProgress: () -> Unit = {},
 ) {
     val list = rememberLazyListState()
     var editing by rememberSaveable { mutableStateOf(false) }
@@ -248,6 +252,7 @@ fun GlowTodayScreen(
             habitAgeNew(asOf, habitAgeSeenAsOf == asOf, state.date, now.atZone(zone).toLocalDate())
         } == true,
         report = weekReport != null && isToday, reportFirst = state.date.dayOfWeek == java.time.DayOfWeek.MONDAY,
+        progress = progress != null && progress.weeks.isNotEmpty() && isToday,
     )
     // Before the first estimate Habit Age never shows on Today, pinned or not.
     val unavailable = if (healthspan?.result == null) setOf(TodayCard.HabitAge) else emptySet()
@@ -333,6 +338,7 @@ fun GlowTodayScreen(
                                         }
                                         TodayCard.Weight -> weight?.let { WeightCard(it, state.date, onOpenWeight) }
                                         TodayCard.Report -> weekReport?.let { ForkReportCard(it, onOpenReports) }
+                                        TodayCard.Progress -> progress?.let { ForkProgressCard(it, onOpenProgress) }
                                         else -> TodayRow(slot, ctx, healthspan, history, checkIn, onCheckIn, onOpenMetric,
                                             onOpenWorkout, onOpenHealthspan, onOpenProfile, suggestion,
                                             onSaveSuggestion, onDismissSuggestion, onOpen, usualSteps, onRetryRecovery,
@@ -995,8 +1001,8 @@ private fun TodayRow(
         TodayCard.StartWorkout -> if (ctx.moment != Moment.Night) StartWorkoutStrip(ctx.usualSport, onStartSport)
         // Right now is in no moment any more, and a pin of it saved before drops out.
         TodayCard.Hero, TodayCard.Weight, TodayCard.EditToday -> Unit
-        // The fork's weekly report is drawn by the screen, which has the report.
-        TodayCard.Report -> Unit
+        // The fork's weekly report and progress are drawn by the screen, which has them.
+        TodayCard.Report, TodayCard.Progress -> Unit
     }
 }
 

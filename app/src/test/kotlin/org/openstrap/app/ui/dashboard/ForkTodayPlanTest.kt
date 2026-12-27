@@ -5,7 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Test
 import org.openstrap.app.data.Moment
 
-/** The fork's weekly report card on Today: where it goes, and that Today stays varied with it. */
+/** The fork's weekly report and progress cards on Today: where they go, and that Today stays varied with them. */
 class ForkTodayPlanTest {
     private val layouts = listOf(false to false, true to false, true to true)
 
@@ -33,14 +33,26 @@ class ForkTodayPlanTest {
         assertEquals(monday.indexOf(TodayCard.Weight) + 1, monday.indexOf(TodayCard.Week))
     }
 
+    @Test fun `the progress card follows the report, before Habit Age, and never on a bare Today`() {
+        val cards = todayCards(Moment.Midday, TodayFacts(report = true, progress = true, healthspan = true)).map { it.card }
+        assertEquals(cards.indexOf(TodayCard.Report) + 1, cards.indexOf(TodayCard.Progress))
+        assertEquals(cards.indexOf(TodayCard.Progress) + 1, cards.indexOf(TodayCard.HabitAge))
+        val monday = todayCards(Moment.Midday, TodayFacts(report = true, reportFirst = true, progress = true)).map { it.card }
+        assertEquals(monday.indexOf(TodayCard.Week) + 1, monday.indexOf(TodayCard.Progress))
+        assertFalse(TodayCard.Progress in todayCards(Moment.Midday, TodayFacts(progress = true, bare = true)).map { it.card })
+        assertFalse(TodayCard.Progress in todayCards(Moment.Midday, TodayFacts()).map { it.card })
+    }
+
     @Test fun `with the weekly report every moment stays varied, on Mondays too, with the week or Habit Age hidden`() {
         val hides = listOf(emptySet(), setOf(TodayCard.Week), setOf(TodayCard.HabitAge, TodayCard.StartWorkout))
         for (m in Moment.entries) for (first in listOf(false, true)) for (weight in listOf(false, true)) for (hidden in hides) {
-            for ((wide, across) in layouts) {
+            for ((wide, across) in layouts) for (progress in listOf(false, true)) {
                 // With the original's Weight card on too, whose look sits beside the report's.
-                val facts = TodayFacts(workout = true, healthspan = true, report = true, reportFirst = first, weight = weight)
+                val facts = TodayFacts(
+                    workout = true, healthspan = true, report = true, reportFirst = first, weight = weight, progress = progress,
+                )
                 val out = varyLooks(applyEdits(todayCards(m, facts), TodayEdits(hidden = hidden), m), m, false, wide, across)
-                val what = "$m monday=$first weight=$weight hidden=$hidden wide=$wide across=$across"
+                val what = "$m monday=$first weight=$weight progress=$progress hidden=$hidden wide=$wide across=$across"
                 assertEquals(what, emptyList<Pair<Int, Int>>(), lookClashes(out, wide, m, smallsAcross = across))
                 assertEquals(what, emptyList<Pair<Int, Int>>(), litClashes(out, wide, m, across))
                 assertEquals(what, TodayCard.Report !in hidden, out.any { it.card == TodayCard.Report })

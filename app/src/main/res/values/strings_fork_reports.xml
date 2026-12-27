@@ -218,4 +218,53 @@
     <string name="fork_habit_stretching_hint">Or mobility, 10 min or more</string>
     <string name="fork_journal_title">Yesterday\'s journal</string>
     <string name="fork_journal_note">Tick what you did yesterday. Over the weeks the reports show what each does to your Recovery the morning after. Save even with nothing ticked: the day then counts as one without them.</string>
+    <string name="fork_progress_title">Fitness trend</string>
+    <string name="fork_progress_note">Last 4 weeks vs the 4 before</string>
+    <string name="fork_progress_tab">Progress</string>
+    <string name="fork_progress_improving">Improving</string>
+    <string name="fork_progress_steady">Steady</string>
+    <string name="fork_progress_declining">Declining</string>
+    <string name="fork_progress_mixed">Mixed signals</string>
+    <string name="fork_progress_fatigue">Possible accumulated fatigue</string>
+    <string name="fork_progress_dip">Recent dip</string>
+    <string name="fork_progress_learning">Still learning</string>
+    <string name="fork_progress_no_recent">No recent data</string>
+    <string name="fork_progress_improving_text">The last 4 weeks are better than the 4 before.</string>
+    <string name="fork_progress_high_load_hint">With your Load high, keep an eye on fatigue too.</string>
+    <string name="fork_progress_steady_text">No clear change from the 4 weeks before.</string>
+    <string name="fork_progress_declining_text">The last 4 weeks are below the 4 before.</string>
+    <string name="fork_progress_mixed_text">Resting HR and HRV point different ways.</string>
+    <string name="fork_progress_fatigue_text">Lower resting HR but also lower HRV, with high Load. Consider a few easier days.</string>
+    <string name="fork_progress_dip_text">The last few days are below your usual. It may be fatigue, illness, alcohol or poor sleep. Check Recovery.</string>
+    <string name="fork_progress_learning_text"><xliff:g id="nights" example="5">%1$d</xliff:g> more nights with the strap are needed to compare.</string>
+    <string name="fork_progress_no_recent_text">Wear the strap at night to update.</string>
+    <string name="fork_progress_card_learning">Nights still needed: <xliff:g id="nights" example="5">%1$d</xliff:g></string>
+    <string name="fork_progress_card_rhr">Resting HR <xliff:g id="change" example="−1.4 bpm">%1$s</xliff:g></string>
+    <string name="fork_progress_card_hrv">HRV <xliff:g id="change" example="+7%">%1$s</xliff:g></string>
+    <string name="fork_progress_bpm"><xliff:g id="change" example="−1.4">%1$s</xliff:g> bpm</string>
+    <string name="fork_progress_percent"><xliff:g id="change" example="+7">%1$s</xliff:g>%%</string>
+    <string name="fork_progress_signal"><xliff:g id="now" example="52">%1$s</xliff:g> <xliff:g id="unit" example="bpm">%2$s</xliff:g> now, <xliff:g id="before" example="54">%3$s</xliff:g> before · <xliff:g id="direction" example="better">%4$s</xliff:g></string>
+    <string name="fork_progress_signal_none">Not enough nights yet</string>
+    <string name="fork_progress_better">better</string>
+    <string name="fork_progress_same">about the same</string>
+    <string name="fork_progress_worse">worse</string>
+    <string name="fork_progress_vo2_title">VO2 max (estimated)</string>
+    <string name="fork_progress_vo2_same">About the same as 4 weeks ago</string>
+    <string name="fork_progress_vo2_change"><xliff:g id="change" example="+1.2">%1$s</xliff:g> on 4 weeks ago · <xliff:g id="source" example="mostly from your weight">%2$s</xliff:g></string>
+    <string name="fork_progress_vo2_weight">mostly from your weight</string>
+    <string name="fork_progress_vo2_heart">mostly from your resting HR</string>
+    <string name="fork_progress_weight">Weight</string>
+    <string name="fork_progress_empty">Your trend shows once you have a few weeks of nights with the strap.</string>
+    <string name="fork_progress_range_3m">3 months</string>
+    <string name="fork_progress_range_1y">1 year</string>
+    <string name="fork_progress_range_all">All</string>
+    <string name="fork_progress_rhr">Resting heart rate</string>
+    <string name="fork_progress_hrv">HRV</string>
+    <string name="fork_progress_hero_note">Last 4 weeks (<xliff:g id="now" example="25">%1$d</xliff:g> nights) vs the 4 before (<xliff:g id="before" example="24">%2$d</xliff:g> nights)</string>
+    <string name="fork_progress_info">Compares your last 4 weeks with the 4 before, from valid nights only: at least 14 in each, spread over its 4 weeks. Each is a trimmed mean, so a few odd nights don\'t swing it. A change counts only past your own normal swing (at least 1 bpm, and for HRV 4%), allowing for how alike nights in a row are. Only resting HR and HRV count in the verdict. A drop that comes only from the last 7 nights is a recent dip, not a trend.</string>
+    <string name="fork_progress_info_rhr">Your lowest heart rate during sleep. As aerobic fitness improves it tends to fall slowly, over weeks. It rises with fatigue, illness, alcohol, heat or late meals.</string>
+    <string name="fork_progress_info_hrv">The variation between heartbeats during sleep, a sign of how your body is recovering. It varies a lot from night to night, so we compare 4-week averages. It tends to rise with good fitness and rest, and fall with accumulated fatigue, stress or poor sleep.</string>
+    <string name="fork_progress_info_vo2">An estimate without an exercise test, from age, BMI, resting HR and your activity level. Margin of about ±5. It changes mostly with weight: losing fat raises it even without a change in fitness. That\'s why it doesn\'t count in the verdict.</string>
+    <string name="fork_progress_info_caveats_title">Caveats</string>
+    <string name="fork_progress_info_caveats">This compares trends, it isn\'t a diagnosis. Illness, alcohol, travel, heat and poor sleep shift the values for days. The strap doesn\'t measure strength. For true aerobic fitness, an exercise test is more reliable than the VO2 max estimate. The weeks are kept in the app, so the history grows with time.</string>
 </resources>

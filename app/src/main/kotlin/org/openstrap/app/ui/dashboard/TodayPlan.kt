@@ -46,6 +46,8 @@ enum class TodayCard(
     Week(R.string.day_card_week, pinnable = true),
     /** The fork's weekly report (jptorres-emp/openstrap): the last 7 days, opening the Reports page. */
     Report(R.string.fork_today_report),
+    /** The fork's physical progress: VO2 max, resting heart rate and HRV, 4 weeks against the 4 before. */
+    Progress(R.string.fork_progress_title, pinnable = true),
     HabitAge(R.string.day_card_habit_age, pinnable = true),
     /** Start a workout (spec 4.2): a strip above Edit Today, opening Ready with your usual sport. */
     StartWorkout(R.string.day_card_start_workout),
@@ -92,6 +94,8 @@ data class TodayFacts(
     val report: Boolean = false,
     /** Monday: the weekly report is fresh, so it comes right under the hero instead of after the week. */
     val reportFirst: Boolean = false,
+    /** The fork's physical progress has weeks to show ([org.openstrap.app.data.ForkProgress]). */
+    val progress: Boolean = false,
 )
 
 /**
@@ -136,7 +140,7 @@ fun todayCards(moment: Moment?, facts: TodayFacts, morning: Boolean = true): Lis
     }
     // Things that need an answer come straight under the hero; weight, the week and Habit Age close the list, then Start a
     // workout, except where the hero is the workout or has Start of its own, and at night (spec 4.2). The fork's weekly
-    // report follows the week, and on Mondays comes right under the hero.
+    // report follows the week, and on Mondays comes right under the hero; its physical progress follows the report.
     val report = wide(TodayCard.Report).takeIf { facts.report && !facts.bare }
     return fitRows(
         listOfNotNull(
@@ -148,6 +152,7 @@ fun todayCards(moment: Moment?, facts: TodayFacts, morning: Boolean = true): Lis
             wide(TodayCard.Weight).takeIf { facts.weight && !facts.bare },
             wide(TodayCard.Week).takeIf { !facts.bare },
             report?.takeIf { !facts.reportFirst },
+            wide(TodayCard.Progress).takeIf { facts.progress && !facts.bare },
             wide(TodayCard.HabitAge).takeIf { facts.healthspan && !facts.bare },
             strip(TodayCard.StartWorkout).takeIf {
                 !facts.bare && facts.isToday && m != Moment.During && m != Moment.WorkoutWindow && m != Moment.Night

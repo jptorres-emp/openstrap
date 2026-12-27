@@ -5,19 +5,27 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import org.openstrap.app.data.db.HealthDao
+import org.openstrap.app.data.db.WeighIn
 import org.openstrap.app.data.settings.UserProfile
+import java.io.File
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import kotlin.math.exp
 import kotlin.math.roundToInt
 
 /**
  * Reads the fork's reports (jptorres-emp/openstrap) for today: every morning of the last [ForkReports.DAYS] from one
  * read of the engine ([RecoveryEngine.mornings]), each day's steps, workouts and journal, and works out the week, the
  * month, today's plan, the days of the week and the habits' effects from them ([ForkReports], [ForkTarget],
- * [ForkPlan], [ForkTally], [ForkHabits]).
+ * [ForkPlan], [ForkTally], [ForkHabits]), and the physical progress ([ForkProgress]), whose weeks go into [history].
  */
-class ForkReportsSource(private val dao: HealthDao, private val workouts: WorkoutRepository) {
+class ForkReportsSource(
+    private val dao: HealthDao,
+    private val workouts: WorkoutRepository,
+    /** The progress history's file ([ForkProgressHistory]); null keeps none. */
+    private val history: File? = null,
+) {
     suspend fun load(
         profile: UserProfile,
         clock: () -> LocalDate = { LocalDate.now() },
@@ -52,7 +60,57 @@ class ForkReportsSource(private val dao: HealthDao, private val workouts: Workou
             ForkReports.normal(marked), ForkTally.weekdays(marked), ForkPlan.plan(marked, read.sleepNeed, target, read.todayLoad),
             ForkHabits.effects(marked, read.usualLoad), marked.firstOrNull { it.date == today.minusDays(1) }?.journal,
             ForkTraining.training(marked, today.minusDays(1), read.fatigue, read.usualLoad),
+            progress(read, today, profile, zone),
         )
+    }
+
+    /**
+     * The progress on [today] ([ForkProgress]): the valid nights of the engine's [mornings] over the older ones the
+     * nightly log kept (night_metrics, its validity rule), their weeks merged into the history kept, and the app's own
+     * VO2 max estimate ([Vo2max]) at the end of each window and week, with the weight in force then and your age and
+     * activity answer as they are now.
+     */
+    private suspend fun progress(read: ForkReports.Mornings, today: LocalDate, profile: UserProfile, zone: ZoneId): ForkProgress.Progress {
+        val mornings = read.mornings
+        val logged = dao.nightMetricsAll().filter { it.hrvSamples >= Recovery.MIN_HRV_SAMPLES && it.hrMinutes >= Recovery.MIN_HR_MINUTES }
+            .map { ForkProgress.Night(it.day, it.rhrLowest30, it.hrvLn?.let(::exp)) }
+        val fresh = mornings.filter { it.valid }.map { ForkProgress.Night(it.date, it.restingHr, it.hrv) }
+        // The engine's word on a night it read stands, valid or not; the log fills in the nights before.
+        val engine = mornings.mapTo(HashSet()) { it.date }
+        val nights = (logged.filter { it.date !in engine } + fresh).sortedBy { it.date }
+        val weighIns = dao.weighInsOnce()
+        val rhr = nights.mapNotNull { n -> n.restingHr?.let { DayWindow.of(n.date, zone).from to it } }.toMap()
+        // Your age as it is now throughout, so a birthday never reads as a change.
+        val age = profile.age(today)
+        val vo2 = { at: LocalDate -> vo2max(profile, age, weighIns, rhr, at, zone) }
+        val weeks = ForkProgress.weeks(nights, ForkProgress.FIRST_DAY, { vo2(it)?.value }) { day -> Weights.on(weighIns, day, zone)?.kg }
+        val kept = history?.let { f -> catching { ForkProgressHistory.update(f, weeks) }.getOrNull() } ?: weeks
+        val recentFrom = today.minusDays(ForkProgress.WINDOW_DAYS - 1L)
+        return ForkProgress.progress(nights, today, vo2(today.plusDays(1)), vo2(recentFrom), highLoad(read, today), kept)
+    }
+
+    /** Whether the Load is high: the last week's over your usual by a tenth, or your usual up a tenth on 4 weeks ago. */
+    private fun highLoad(read: ForkReports.Mornings, today: LocalDate): Boolean {
+        val usual = read.usualLoad?.takeIf { it > 0 } ?: return false
+        val then = read.usual[today.minusDays(ForkProgress.WINDOW_DAYS.toLong())]?.takeIf { it > 0 }
+        return (read.fatigue ?: 0f) >= ForkProgress.HIGH_LOAD * usual || (then != null && usual >= ForkProgress.HIGH_LOAD * then)
+    }
+
+    /**
+     * The app's VO2 max estimate at midnight on [at] by its own rules ([Vo2max.estimate]), unrounded so a change shows
+     * before the whole number moves, with the weight in force the day before; null where the app withholds it.
+     */
+    private fun vo2max(
+        profile: UserProfile, age: Int?, weighIns: List<WeighIn>, rhr: Map<Long, Float>, at: LocalDate, zone: ZoneId,
+    ): ForkProgress.Vo2? {
+        val then = Weights.on(weighIns, at.minusDays(1), zone)?.let { profile.copy(weightKg = it.kg) } ?: profile
+        val estimate = Vo2max.estimate(then, age, rhr, DayWindow.of(at, zone).from).first
+        val kg = then.weightKg
+        val m = then.heightCm?.let { it / CM_PER_M }
+        val level = then.activityLevel
+        if (estimate == null || age == null || kg == null || m == null || level == null) return null
+        val mets = Vo2max.jurcaMets(then.sex == UserProfile.Sex.Male, age, kg / (m * m), estimate.restingHr, level)
+        return ForkProgress.Vo2(mets * Vo2max.ML_PER_MET, estimate.restingHr)
     }
 
     /** [date]'s morning as a report's day: its scores and its night, the bedtime read from the noon before. */
@@ -75,5 +133,6 @@ class ForkReportsSource(private val dao: HealthDao, private val workouts: Workou
         const val SECONDS_PER_MINUTE = 60
         const val NOON = 12 * 60
         const val DAY_MINUTES = 24 * 60
+        const val CM_PER_M = 100f
     }
 }

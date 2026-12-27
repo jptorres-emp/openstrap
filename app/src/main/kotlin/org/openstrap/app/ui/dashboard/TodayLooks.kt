@@ -62,6 +62,8 @@ private fun ownLook(slot: TodaySlot, moment: Moment?): CardLook = when (slot.car
     TodayCard.Week -> picture(Hue.Steps, PictureKind.WeekRings)
     // The fork's weekly report: the week's Recovery in columns of dots, a picture no other Today card draws.
     TodayCard.Report -> picture(Hue.Recovery, PictureKind.DayBars)
+    // The fork's progress: VO2 max (the heart's colour, as on the Activity tab), a point a week over the last 12.
+    TodayCard.Progress -> picture(Hue.Heart, PictureKind.TrendLine)
     TodayCard.HabitAge -> picture(Hue.HabitAge, PictureKind.AgeScale)
     TodayCard.Weight -> picture(Hue.Weight, PictureKind.WeightLine)
     TodayCard.EditToday -> CardLook(Tier.Plain, Hue.Neutral)

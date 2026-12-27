@@ -207,7 +207,7 @@ class RecoveryEngine(private val dao: HealthDao) {
             val strap = n.strapDay?.let(reads.strapNights::get)?.score
             val deepRem = n.deepMinutes?.let { deep -> n.remMinutes?.let { deep + it } }
             ForkReports.Morning(
-                span.dayOf(day), r.score, r.strainAlert, strap, n.hrv, n.restingHr, n.asleepMinutes, n.start, n.end, deepRem,
+                span.dayOf(day), r.score, r.strainAlert, strap, n.hrv, n.restingHr, n.asleepMinutes, n.start, n.end, deepRem, n.valid,
             )
         }.sortedBy { it.date }
         val trend = Recovery.fitnessFatigue(base.loads)

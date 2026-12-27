@@ -40,6 +40,8 @@ object ForkReports {
         val bed: Long? = null,
         val wake: Long? = null,
         val deepRem: Int? = null,
+        /** Whether the night's HRV and resting heart rate count ([Recovery.Night.valid]), as baselines take them. */
+        val valid: Boolean = true,
     )
 
     /**
@@ -139,8 +141,8 @@ object ForkReports {
 
     /**
      * Everything the Reports page shows, worked out for [today]: the week and the month, your [normal] Recovery, the
-     * days of the week ([ForkTally.weekdays]), today's [plan], the habits' [effects], yesterday's journal and the
-     * Training view ([training]).
+     * days of the week ([ForkTally.weekdays]), today's [plan], the habits' [effects], yesterday's journal, the
+     * Training view ([training]) and the physical [progress].
      */
     data class Report(
         val today: LocalDate,
@@ -152,6 +154,8 @@ object ForkReports {
         val effects: List<ForkHabits.Effect>,
         val yesterday: Set<JournalHabit>?,
         val training: ForkTraining.Training = ForkTraining.Training(),
+        /** The physical progress: VO2 max, resting heart rate and HRV over 4 weeks against the 4 before ([ForkProgress]). */
+        val progress: ForkProgress.Progress? = null,
     )
 
     /** [days] in figures, the counts divided by [per] (3 for the three weeks a week is compared with). */

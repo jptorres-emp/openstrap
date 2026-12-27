@@ -274,8 +274,8 @@ private fun TabRoot(
             val edits by rootVm.todayEdits.collectAsStateWithLifecycle()
             val habitAgeSeen by rootVm.habitAgeSeenAsOf.collectAsStateWithLifecycle()
             val weight by rootVm.weighIns.collectAsStateWithLifecycle()
-            // The fork's weekly report card, worked out again after each sync.
-            val weekReport = rememberForkWeek(container, today.strap.record.lastSuccess)
+            // The fork's weekly report and progress cards, worked out again after each sync.
+            val forkReport = rememberForkReport(container, today.strap.record.lastSuccess)
             GlowTodayScreen(
                 day, live.bpm, header = { TabHeader(Tab.Today, header) }, contentPadding = padding, moment = today.moment,
                 onOpenMetric = { openStack(Tab.Today, Detail.OfMetric(it)) },
@@ -312,7 +312,8 @@ private fun TabRoot(
                 usualBedtime = today.usualBedtime,
                 wear = shown.wear, firstScore = shown.firstScore,
                 weight = weight, onOpenWeight = { onOpenPage(Page.Weight) },
-                weekReport = weekReport, onOpenReports = { onOpenPage(Page.Reports) },
+                weekReport = forkReport?.week, onOpenReports = { onOpenPage(Page.Reports) },
+                progress = forkReport?.progress, onOpenProgress = { onOpenPage(Page.Progress) },
             )
         }
         Tab.Recovery -> GlowRecoveryScreen(

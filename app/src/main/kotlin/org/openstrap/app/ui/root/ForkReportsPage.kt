@@ -12,7 +12,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.launch
 import org.openstrap.app.data.ForkReports
-import org.openstrap.app.data.ForkReportsSource
 import org.openstrap.app.data.Journal
 import org.openstrap.app.data.settings.UserProfile
 import org.openstrap.app.ui.device.JournalSheet
@@ -21,18 +20,23 @@ import org.openstrap.app.ui.glow.ReportsPage
 
 /**
  * The fork's Reports page (jptorres-emp/openstrap), worked out as it opens and again after the journal is saved there
- * ([ForkReportsSource]). It lives apart from [PagesOverTab], which opens it, so the original's file keeps its own size.
+ * ([org.openstrap.app.data.ForkReportsSource]). It lives apart from [PagesOverTab], which opens it, so the original's file
+ * keeps its own size.
  */
 @Composable
-internal fun ReportsPageHost(hooks: PageHooks, profile: UserProfile, padding: PaddingValues, close: () -> Unit) {
+internal fun ReportsPageHost(
+    hooks: PageHooks, profile: UserProfile, padding: PaddingValues, close: () -> Unit,
+    /** Opens at the physical progress, as its Today card does. */
+    atProgress: Boolean = false,
+) {
     val container = hooks.container
     val dao = container.database.healthDao()
-    val source = remember { ForkReportsSource(dao, container.workouts) }
+    val source = remember { forkReportsSource(container) }
     var version by remember { mutableIntStateOf(0) }
     val report by produceState<ForkReports.Report?>(null, version, profile) { value = source.load(profile) }
     var journaling by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    ReportsPage(report, padding, onJournal = { journaling = true }, onBack = close)
+    ReportsPage(report, padding, onJournal = { journaling = true }, onBack = close, atProgress = atProgress)
     val shown = report
     if (journaling && shown != null) {
         JournalSheet(

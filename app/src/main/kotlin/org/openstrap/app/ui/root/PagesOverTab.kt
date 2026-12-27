@@ -283,6 +283,7 @@ private fun DataPage(
             )
         }
         Page.Reports -> ReportsPageHost(hooks, profile, padding, close)
+        Page.Progress -> ReportsPageHost(hooks, profile, padding, close, atProgress = true)
         Page.HeartZones -> HeartZonesPage(container, padding, hooks.rootVm::setMaxHeartRate, hooks.rootVm::setHeartZones, close)
         Page.WorkoutSettings -> {
             val askToEnd by hooks.rootVm.askToEnd.collectAsStateWithLifecycle()

@@ -185,21 +185,21 @@
     <string name="fork_progress_mixed_text">A FC em repouso e a VFC apontam em sentidos diferentes.</string>
     <string name="fork_progress_fatigue_text">FC em repouso mais baixa mas VFC também mais baixa, com Carga alta. Considera uns dias mais leves.</string>
     <string name="fork_progress_dip_text">Os últimos dias estão abaixo do habitual. Pode ser cansaço, doença, álcool ou mau sono. Vê a Recuperação.</string>
-    <string name="fork_progress_learning_text">Faltam <xliff:g id="nights" example="5">%1$d</xliff:g> noites com a pulseira para comparar.</string>
+    <string name="fork_progress_learning_text">Faltam %1$d noites com a pulseira para comparar.</string>
     <string name="fork_progress_no_recent_text">Usa a pulseira à noite para atualizar.</string>
-    <string name="fork_progress_card_learning">Noites em falta: <xliff:g id="nights" example="5">%1$d</xliff:g></string>
-    <string name="fork_progress_card_rhr">FC em repouso <xliff:g id="change" example="−1,4 bpm">%1$s</xliff:g></string>
-    <string name="fork_progress_card_hrv">VFC <xliff:g id="change" example="+7%">%1$s</xliff:g></string>
-    <string name="fork_progress_bpm"><xliff:g id="change" example="−1,4">%1$s</xliff:g> bpm</string>
-    <string name="fork_progress_percent"><xliff:g id="change" example="+7">%1$s</xliff:g>%%</string>
-    <string name="fork_progress_signal"><xliff:g id="now" example="52">%1$s</xliff:g> <xliff:g id="unit" example="bpm">%2$s</xliff:g> agora, <xliff:g id="before" example="54">%3$s</xliff:g> antes · <xliff:g id="direction" example="melhor">%4$s</xliff:g></string>
+    <string name="fork_progress_card_learning">Noites em falta: %1$d</string>
+    <string name="fork_progress_card_rhr">FC em repouso %1$s</string>
+    <string name="fork_progress_card_hrv">VFC %1$s</string>
+    <string name="fork_progress_bpm">%1$s bpm</string>
+    <string name="fork_progress_percent">%1$s%%</string>
+    <string name="fork_progress_signal">%1$s %2$s agora, %3$s antes · %4$s</string>
     <string name="fork_progress_signal_none">Ainda sem noites suficientes</string>
     <string name="fork_progress_better">melhor</string>
     <string name="fork_progress_same">igual</string>
     <string name="fork_progress_worse">pior</string>
     <string name="fork_progress_vo2_title">VO2 máx (estimado)</string>
     <string name="fork_progress_vo2_same">Igual ao de há 4 semanas</string>
-    <string name="fork_progress_vo2_change"><xliff:g id="change" example="+1,2">%1$s</xliff:g> face a há 4 semanas · <xliff:g id="source" example="sobretudo pelo peso">%2$s</xliff:g></string>
+    <string name="fork_progress_vo2_change">%1$s face a há 4 semanas · %2$s</string>
     <string name="fork_progress_vo2_weight">sobretudo pelo peso</string>
     <string name="fork_progress_vo2_heart">sobretudo pela FC em repouso</string>
     <string name="fork_progress_weight">Peso</string>
@@ -209,7 +209,7 @@
     <string name="fork_progress_range_all">Tudo</string>
     <string name="fork_progress_rhr">FC em repouso</string>
     <string name="fork_progress_hrv">VFC</string>
-    <string name="fork_progress_hero_note">Últimas 4 semanas (<xliff:g id="now" example="25">%1$d</xliff:g> noites) vs as 4 anteriores (<xliff:g id="before" example="24">%2$d</xliff:g> noites)</string>
+    <string name="fork_progress_hero_note">Últimas 4 semanas (%1$d noites) vs as 4 anteriores (%2$d noites)</string>
     <string name="fork_progress_info">Compara as tuas últimas 4 semanas com as 4 anteriores, só com noites válidas: pelo menos 14 em cada, espalhadas pelas suas 4 semanas. Cada uma é uma média aparada, para que umas noites fora do normal não a desviem. Uma mudança só conta se passar a tua própria variação normal (no mínimo 1 bpm, e na VFC 4%), tendo em conta que noites seguidas se parecem. Só a FC em repouso e a VFC contam para o veredicto. Uma descida que vem só das últimas 7 noites é uma quebra recente, não uma tendência.</string>
     <string name="fork_progress_info_rhr">A frequência cardíaca mais baixa durante o sono. Com melhor forma aeróbia tende a descer devagar, ao longo de semanas. Sobe com cansaço, doença, álcool, calor ou refeições tardias.</string>
     <string name="fork_progress_info_hrv">A variação entre batimentos durante o sono, um sinal da recuperação do corpo. Varia muito de noite para noite, por isso comparamos médias de 4 semanas. Tende a subir com boa forma e descanso, e a descer com cansaço acumulado, stress ou mau sono.</string>

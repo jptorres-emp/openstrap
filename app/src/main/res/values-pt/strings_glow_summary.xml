@@ -100,4 +100,5 @@
     <string name="glow_route_map_note_offline">Não foi possível carregar as estradas, por isso é desenhado como foi gravado.</string>
     <string name="glow_route_map_note_matching">A ajustar o percurso às estradas</string>
     <string name="glow_route_map_note_gps">Desenhado como o GPS o gravou.</string>
+    <string name="glow_summary_times_paused">%1$s, em pausa %2$s</string>
 </resources>

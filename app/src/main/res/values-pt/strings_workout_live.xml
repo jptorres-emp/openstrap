@@ -197,4 +197,15 @@
     <string name="workout_live_not_saved_note">Não foi possível guardar o treino, por isso continua a gravar.</string>
     <string name="workout_live_try_again">Tentar de novo</string>
     <string name="workout_live_total_paused">%1$s, em pausa</string>
+    <string name="workout_live_strap_lost">Strap perdida</string>
+    <string name="workout_live_in_zone">%1$s na zona %2$d</string>
+    <string name="workout_live_whole_workout">Treino inteiro</string>
+    <string name="workout_live_chart_description">Frequência cardíaca desde o início</string>
+    <string name="workout_live_chart_start">Início</string>
+    <string name="workout_live_wear_tighter">Aperta um pouco mais a strap</string>
+    <string name="workout_live_last_2_min_work">Últimos 2 min, esforço sombreado</string>
+    <string name="workout_live_target_zone_buzz">Zona alvo %1$d. A strap vibra se saíres dela</string>
+    <string name="workout_live_target_zones_buzz">Zonas alvo %1$d a %2$d. A strap vibra se saíres delas</string>
+    <string name="workout_live_target_zone_no_buzz">Zona alvo %1$d. Sem vibração até voltar a ler</string>
+    <string name="workout_live_target_zones_no_buzz">Zonas alvo %1$d a %2$d. Sem vibração até voltar a ler</string>
 </resources>

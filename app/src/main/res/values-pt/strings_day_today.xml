@@ -123,4 +123,5 @@
         <item quantity="other">%1$d dias</item>
     </plurals>
     <string name="day_stress_counts_until">Por agora, o stress conta a partir de %1$d, até haver leituras calmas suficientes para encontrar o teu próprio nível.</string>
+    <string name="day_card_weight">Peso</string>
 </resources>

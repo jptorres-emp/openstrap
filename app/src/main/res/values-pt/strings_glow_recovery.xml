@@ -41,4 +41,5 @@
     <string name="glow_recovery_no_sleep">Sem sono registado</string>
     <string name="glow_recovery_asleep">A dormir</string>
     <string name="glow_recovery_temp_change">%1$s face ao teu normal</string>
+    <string name="glow_recovery_needs_night">Precisa de uma noite inteira</string>
 </resources>

@@ -33,4 +33,18 @@
     <string name="glow_sleep_use_strap_times">Usar as horas da strap</string>
     <string name="glow_sleep_naps_none">Nenhuma nesse dia</string>
     <string name="glow_sleep_after_a_night">Depois de uma noite</string>
+    <string name="glow_sleep_hours_asleep">Horas a dormir</string>
+    <string name="glow_sleep_goal_line">A linha é o teu objetivo, %1$s</string>
+    <string name="glow_sleep_a_night">por noite</string>
+    <plurals name="glow_sleep_week_nights_so_far">
+        <item quantity="one">%d noite até agora</item>
+        <item quantity="many">%d noites até agora</item>
+        <item quantity="other">%d noites até agora</item>
+    </plurals>
+    <string name="glow_sleep_week_night_asleep">%1$s, %2$s a dormir</string>
+    <string name="glow_sleep_week_night_none">%1$s, sem sono</string>
+    <string name="glow_sleep_week_spoken">%1$d h %2$d min</string>
+    <string name="glow_sleep_week_before">Semana anterior</string>
+    <string name="glow_sleep_average_score">Pontuação média</string>
+    <string name="glow_sleep_longest">Mais longa</string>
 </resources>

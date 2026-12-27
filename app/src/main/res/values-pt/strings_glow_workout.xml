@@ -7,7 +7,7 @@
     <string name="glow_workout_zone_under">abaixo de %1$d bpm</string>
     <string name="glow_workout_zone_range">%1$s bpm</string>
     <string name="glow_workout_suggestion_title">Parece um treino</string>
-    <string name="glow_workout_suggestion_text">%1$s, %2$s, sobretudo na zona %3$d, %4$d bpm em média</string>
+    <string name="glow_workout_suggestion_text">%1$s, sobretudo na zona %2$d</string>
     <string name="glow_workout_suggestion_dismiss">Não é treino</string>
     <string name="glow_workout_add_title">Juntar um treino</string>
     <string name="glow_workout_add_no_heart">A strap ainda não enviou a frequência cardíaca deste dia. Sincroniza e tenta de novo.</string>
@@ -17,7 +17,7 @@
     <string name="glow_workout_add_range_note">%1$d min, média %2$d bpm</string>
     <string name="glow_workout_add_when">Quando foi?</string>
     <string name="glow_workout_add_hint">Arrasta as pegas para onde o treino começou e acabou. A frequência cardíaca vem dos registos por minuto da strap.</string>
-    <string name="glow_workout_delete">Apagar este treino</string>
+    <string name="glow_workout_delete">Apagar treino</string>
     <string name="glow_workout_delete_confirm">Apagar este treino?</string>
     <string name="glow_workout_delete_phone">A frequência cardíaca e as horas são removidas do unstrap. O histórico da própria strap mantém-se.</string>
     <string name="glow_workout_delete_strap">A frequência cardíaca e as horas são removidas do unstrap, e a próxima sincronização não o traz de volta. O histórico da própria strap mantém-se.</string>
@@ -50,4 +50,19 @@
     <string name="glow_workout_capsule_pause">Pausa</string>
     <string name="glow_workout_capsule_next">A seguir</string>
     <string name="glow_workout_capsule_lines">%1$s, %2$s</string>
+    <string name="glow_workout_suggestion_text_day">%1$s, %2$s, sobretudo na zona %3$d</string>
+    <string name="glow_workout_suggestion_see">Ver</string>
+    <string name="glow_workout_suggestion_figures">%1$d min, média %2$d, máxima %3$d bpm</string>
+    <string name="glow_workout_suggestion_hint">Arrasta as pegas para onde começou e acabou.</string>
+    <string name="glow_workout_handle_start">Início do período</string>
+    <string name="glow_workout_handle_end">Fim do período</string>
+    <string name="glow_workout_handle_earlier">Mover um minuto mais cedo</string>
+    <string name="glow_workout_handle_later">Mover um minuto mais tarde</string>
+    <string name="glow_workout_suggestion_zone">Zona %1$d, %2$s</string>
+    <string name="glow_workout_suggestion_choose">Escolher</string>
+    <string name="glow_workout_add_taken">Já tens um treino neste período. Afasta as pegas dele para guardar.</string>
+    <string name="glow_name_title">Dar nome a este treino</string>
+    <string name="glow_name_used">Nomes que já usaste</string>
+    <string name="glow_name_empty">Deixa vazio para voltar a mostrar %1$s.</string>
+    <string name="glow_name_subtitle">%1$s, %2$s</string>
 </resources>

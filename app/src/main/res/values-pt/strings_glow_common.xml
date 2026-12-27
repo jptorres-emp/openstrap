@@ -29,4 +29,5 @@
     <string name="glow_tabletop_resting">Repouso %1$d</string>
     <string name="glow_tabletop_bpm">%1$d bpm</string>
     <string name="glow_unit_h">h</string>
+    <string name="glow_more_options">Mais opções</string>
 </resources>

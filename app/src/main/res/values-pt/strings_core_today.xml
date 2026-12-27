@@ -187,4 +187,6 @@
     <string name="core_today_window_usually_energy_plenty">Costumas %1$s por esta hora. A Energia está em %2$d, sobra muita.</string>
     <string name="core_today_window_usually_energy_enough">Costumas %1$s por esta hora. A Energia está em %2$d, chega para algo leve.</string>
     <string name="core_today_window_usually_energy_low">Costumas %1$s por esta hora. A Energia está em %2$d, a acabar.</string>
+    <string name="core_today_energy_none">A strap esteve fora do pulso demasiado tempo para mostrar a Energia. Volta depois de uma noite inteira com ela posta.</string>
+    <string name="core_today_window_none">Ainda sem Recuperação nem Energia hoje. Ambas precisam de uma noite inteira com a strap posta.</string>
 </resources>

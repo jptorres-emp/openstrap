@@ -174,4 +174,14 @@
     <string name="you_updates_footnote_ahead">%1$s. Tens o unstrap %2$s, mais recente do que a última versão, %3$s.</string>
     <string name="you_stamp_yesterday">Ontem às %1$s</string>
     <string name="you_stamp_dated">%1$s, %2$s</string>
+    <string name="you_profile_weight_whole">Parte inteira</string>
+    <string name="you_profile_weight_tenths">Décimas</string>
+    <string name="you_unit_s">s</string>
+    <string name="app_shortcuts_title">Atalhos do ícone da app</string>
+    <string name="app_shortcuts_count">%1$d de %2$d</string>
+    <string name="app_shortcuts_note">Mantém premido o ícone do unstrap no ecrã principal para os veres. Alguns telemóveis mostram menos.</string>
+    <string name="app_shortcuts_empty">Sem atalhos. Junta um para o veres quando manténs premido o ícone do unstrap.</string>
+    <string name="app_shortcuts_add">Juntar um atalho</string>
+    <string name="app_shortcuts_full">Quatro é o máximo. Remove um para juntar outro.</string>
+    <string name="app_shortcuts_remove">Remover %1$s</string>
 </resources>

@@ -24,4 +24,6 @@
     <string name="day_pull_syncing">A sincronizar a strap</string>
     <string name="day_pull_release">Solta para sincronizar a strap</string>
     <string name="day_pull_pull">Puxa para sincronizar a strap</string>
+    <string name="day_pull_up_to_date">Já está tudo atualizado.</string>
+    <string name="day_pull_just_tried">Acabou de tentar. Tenta de novo daqui a um minuto.</string>
 </resources>

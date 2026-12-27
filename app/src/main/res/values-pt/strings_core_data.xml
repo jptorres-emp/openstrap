@@ -19,7 +19,7 @@
     <string name="core_data_edit_runs_into_sleep">Isso sobrepõe-se ao teu sono das %1$s.</string>
     <string name="core_data_vo2_needs_age">Precisa de uma idade entre 20 e 79 anos.</string>
     <string name="core_data_vo2_needs_sex">Precisa do teu sexo, porque a equação é diferente para mulheres e homens.</string>
-    <string name="core_data_vo2_needs_body">Precisa de peso e altura registados nos últimos 90 dias.</string>
+    <string name="core_data_vo2_needs_body">Precisa de uma pesagem dos últimos 90 dias e da tua altura.</string>
     <string name="core_data_vo2_needs_activity">Responde à pergunta sobre atividade, feita a cada 6 meses.</string>
     <string name="core_data_vo2_medication">Não aparece enquanto tomas betabloqueadores ou durante a gravidez, porque aí a frequência cardíaca em repouso não reflete a forma física.</string>
     <string name="core_data_vo2_needs_resting_hr">Precisa de pelo menos 5 noites de frequência cardíaca em repouso nas últimas 2 semanas.</string>
@@ -31,4 +31,6 @@
     <string name="core_data_vo2_estimate_rest">a %1$s ml/kg/min</string>
     <string name="core_data_goal_summary">%1$s passos, %2$s kcal ativas, %3$s de sono, %4$s horas ativas</string>
     <string name="core_data_goal_out_of_range">Escolhe um número de %1$s a %2$s</string>
+    <string name="core_data_recovery_no_shortfall">Tanto quanto precisas</string>
+    <string name="core_data_recovery_shortfall">%1$s a menos por noite, em média</string>
 </resources>

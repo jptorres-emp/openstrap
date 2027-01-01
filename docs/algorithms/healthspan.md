@@ -252,6 +252,14 @@ Pace     = 1                                       if |Δ| < max(2σ, 0.25 y)
   * "Pace of aging": one row saying what the pace means, over a −1x to 3x scale
   * "What moves it" (over 6 months): one row per habit with its metric icon, "Takes off about 1 year" or "Adds about ½ year", and the numbers behind it (yours, the typical value, and an aim for steps below 8,000 and strength below 90 min/week. Time asleep says it only counts below 7 h). Each row has an effect bar on one shared scale (−1½ y to +1½ y, a bar at either end meaning that or more). The bars are in Habit Age's own ink, never green or amber: the side of the middle says better or worse. When the fitness limit binds, a line says so.
 
+## The fork's inputs
+
+jptorres-emp/openstrap reads more of your training than §2 and §3 say (`data/ForkHabitAge.kt`). The formula is the same.
+
+* **The app's own workouts count**, over the strap's record of the same minutes, which may file them as a generic activity.
+* **Cross-training, Hyrox and hybrid sessions count half as strength** (design choice: they mix lifting and conditioning).
+* **Hard minutes the step count misses count as steps of an equal effort:** 100 a minute from 40 % of heart rate reserve, 130 from 60 % (the cadences of 3 and 6 METs, Tudor-Locke 2019), over the steps the minute had and less its strength share. Sports on foot add nothing. Paluch 2022 scored plain steps, so this leans slightly young for people who train a lot.
+
 ## 6. Withholding rules
 
 Checked in this order (design choices, mirroring `Vo2max.Withheld`):

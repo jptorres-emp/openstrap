@@ -5,10 +5,12 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.openstrap.app.data.db.ActivityMinute
+import org.openstrap.app.data.db.AppWorkout
 import org.openstrap.app.data.db.NightMetricsRow
 import org.openstrap.app.data.db.SleepSession
 import org.openstrap.app.data.db.SleepStage
@@ -92,6 +94,18 @@ class HealthspanEngineComputeTest {
         assertNotEquals(before, after)
         // A fresh engine, with no cache, agrees with the refreshed one.
         assertEquals(after, requireNotNull(HealthspanEngine(dao).compute(sunday, profile(birthYear = 1986), zone).result).restingHr())
+    }
+
+    @Test fun `a cross-training session recorded in the app counts, and refreshes the cached estimate`() = runTest {
+        seed()
+        val engine = HealthspanEngine(dao)
+        suspend fun strength() = requireNotNull(engine.compute(sunday, profile(birthYear = 1986), zone).result)
+            .terms.first { it.habit == Healthspan.Habit.Strength }
+        assertEquals(0f, strength().years, 0f)
+        val at = sunday.minusDays(3).atStartOfDay(zone).toEpochSecond() + 18 * 3600
+        dao.upsertAppWorkout(AppWorkout(at, at + 3600, 130))
+        assertEquals(30f / (days / 7f), strength().value!!, 0.2f)
+        assertTrue(strength().years < 0f)
     }
 
     /**

@@ -50,9 +50,9 @@
     <!-- The VO2 max habit's line: yours, your age and the typical value at that age. -->
     <string name="glow_healthspan_vo2max"><xliff:g id="vo2max" example="42">%1$d</xliff:g> ml/kg/min, typical at <xliff:g id="age" example="40">%2$d</xliff:g>: <xliff:g id="typical" example="38">%3$s</xliff:g></string>
     <!-- The steps habit's line: your steps a day, the typical, and the range to aim for. -->
-    <string name="glow_healthspan_steps_aim"><xliff:g id="steps" example="6,543">%1$s</xliff:g> a day, typical: <xliff:g id="typical" example="9,000">%2$s</xliff:g>, aim for <xliff:g id="range" example="8,000 to 10,000">%3$s</xliff:g></string>
+    <string name="glow_healthspan_steps_aim"><xliff:g id="steps" example="6,543">%1$s</xliff:g> a day with exercise, typical: <xliff:g id="typical" example="9,000">%2$s</xliff:g>, aim for <xliff:g id="range" example="8,000 to 10,000">%3$s</xliff:g></string>
     <!-- The steps habit's line: your steps a day and the typical. -->
-    <string name="glow_healthspan_steps"><xliff:g id="steps" example="10,543">%1$s</xliff:g> a day, typical: <xliff:g id="typical" example="9,000">%2$s</xliff:g></string>
+    <string name="glow_healthspan_steps"><xliff:g id="steps" example="10,543">%1$s</xliff:g> a day with exercise, typical: <xliff:g id="typical" example="9,000">%2$s</xliff:g></string>
     <!-- The sleep regularity habit's line: your score and the typical. -->
     <string name="glow_healthspan_regularity"><xliff:g id="score" example="78">%1$d</xliff:g>, typical: <xliff:g id="typical" example="72">%2$s</xliff:g></string>
     <!-- The resting heart rate habit's line: yours while asleep and the typical. -->

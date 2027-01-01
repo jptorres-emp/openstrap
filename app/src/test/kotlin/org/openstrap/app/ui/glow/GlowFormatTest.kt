@@ -132,12 +132,12 @@ class GlowFormatTest {
             assertEquals("5 h 40 a night, only counts below 7 h", line)
             assertCleanCopy(line)
             val steps = termDetail(Healthspan.Term(Healthspan.Habit.Steps, 0f, 6543f, 9000f), 40)
-            assertEquals("6,543 a day, typical: 9,000, aim for 8,000 to 10,000", steps)
+            assertEquals("6,543 a day with exercise, typical: 9,000, aim for 8,000 to 10,000", steps)
         }
         // The target's numbers in the phone's language, as the rest of the line.
         inLocale(Locale.GERMANY) {
             assertEquals(
-                "6.543 a day, typical: 9.000, aim for 8.000 to 10.000",
+                "6.543 a day with exercise, typical: 9.000, aim for 8.000 to 10.000",
                 termDetail(Healthspan.Term(Healthspan.Habit.Steps, 0f, 6543f, 9000f), 40),
             )
         }

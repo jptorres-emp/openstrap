@@ -1,5 +1,6 @@
 package org.openstrap.app.data
 
+import org.openstrap.app.data.db.AppWorkout
 import org.openstrap.app.data.db.HabitAgeWeekRow
 import org.openstrap.app.data.db.HealthDao
 import org.openstrap.app.data.settings.UserProfile
@@ -16,7 +17,8 @@ import java.time.temporal.TemporalAdjusters
 class HealthspanEngine(private val dao: HealthDao) {
     /** Sleep as shown, with the user's edits ([SleepEdits]). */
     private val sleepSource = SleepSource(dao)
-    private data class Key(val asOf: Long, val profile: UserProfile, val fingerprint: String)
+    /** [phone]: the app's own workouts, which the fork counts too ([ForkHabitAge]) and the fingerprint leaves out. */
+    private data class Key(val asOf: Long, val profile: UserProfile, val fingerprint: String, val phone: List<AppWorkout>)
     private var cached: Pair<Key, Healthspan.Outcome>? = null
 
     /**
@@ -30,10 +32,11 @@ class HealthspanEngine(private val dao: HealthDao) {
         val asOf = DayWindow.of(sunday, zone).from
         val from = DayWindow.of(sunday.minusDays(Healthspan.WINDOW_DAYS.toLong()), zone).from
         val days = DayKey.datesIn(from, asOf - 1, zone)
-        val key = Key(asOf, profile, dao.dataFingerprint(from, asOf - 1, days.start, days.endInclusive))
+        val phone = dao.appWorkoutsStartingOnce(from, asOf - 1)
+        val key = Key(asOf, profile, dao.dataFingerprint(from, asOf - 1, days.start, days.endInclusive), phone)
         cached?.let { (k, v) -> if (k == key) return v }
         val age = profile.age(sunday)
-        val d = daily(sunday, from, asOf, zone)
+        val d = daily(sunday, from, asOf, zone).let { ForkHabitAgeSource(dao).add(it, phone, profile, age, zone) }
         val (result, withheld) = Healthspan.estimate(profile, age, d)
         val missing = listOfNotNull(
             Healthspan.ProfileGap.BirthYear.takeIf { profile.birthYear == null },

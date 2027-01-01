@@ -64,6 +64,9 @@ object ForkFitnessTest {
                 results.dropLast(1).lastOrNull { it.sport == now.sport }?.let { compare(now, it) }
             }
 
+        /** A recent workout is marked but can't be read as a test: its heart rate has gaps, or came by the minute. */
+        val unread: Boolean get() = candidates.any { c -> c.start in marked && results.none { it.start == c.start } }
+
         /** The tests of the last test's sport, for the line. */
         val sameSport: List<Result>
             get() = results.lastOrNull()?.let { last -> results.filter { it.sport == last.sport } }.orEmpty()
@@ -127,7 +130,13 @@ object ForkFitnessTest {
 
         /** Marks [start] as a test, or unmarks it; the marks after. */
         fun toggle(file: File, start: Long): Set<Long> = synchronized(lock) {
-            val now = read(file).let { if (start in it) it - start else it + start }
+            write(file, read(file).let { if (start in it) it - start else it + start })
+        }
+
+        /** Marks every one of [starts] as well, as a restore does; the marks after. */
+        fun add(file: File, starts: Collection<Long>): Set<Long> = synchronized(lock) { write(file, read(file) + starts) }
+
+        private fun write(file: File, now: Set<Long>): Set<Long> {
             runCatching {
                 val tmp = File(file.path + ".tmp")
                 tmp.writeText(JSONObject().put("tests", JSONArray(now.sorted())).toString())
@@ -136,7 +145,7 @@ object ForkFitnessTest {
                     tmp.delete()
                 }
             }
-            now
+            return now
         }
     }
 }

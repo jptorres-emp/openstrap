@@ -26,13 +26,14 @@ jobs:
           fetch-depth: 0
       - uses: ./.github/actions/setup
 
-      # The original's last release in this history, and the fork's own build of it (3.1.0-fork installs as 30100). Its
-      # tags are read from the original, as a fork doesn't get the ones made after it was forked.
+      # The original's last release in this history, and the number of the fork's own build of it (3.2.1-fork.57 installs
+      # as 30201). Its tags are read from the original, as a fork doesn't get the ones made after it was forked.
       - name: Version
         run: |
           git fetch -q --tags https://github.com/sayed0am/unstrap.git
-          v=$(git describe --tags --abbrev=0 --match 'v[0-9]*' --exclude '*-fork') || { echo "No release of the original in the history: run the upstream sync, which brings its tags" >&2; exit 1; }
-          echo "FORK_VERSION=${v#v}-fork" >> "$GITHUB_ENV"
+          v=$(git describe --tags --abbrev=0 --match 'v[0-9]*' --exclude '*-fork*') || { echo "No release of the original in the history: run the upstream sync, which brings its tags" >&2; exit 1; }
+          echo "BASE_VERSION=${v#v}" >> "$GITHUB_ENV"
+          echo "FORK_VERSION=${v#v}-fork.${{ github.run_number }}" >> "$GITHUB_ENV"
 
       - name: Test and build
         id: build
@@ -59,14 +60,17 @@ jobs:
           git commit -qm "Build of ${{ github.sha }}: $OUTCOME"
           git push -fq "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" ci-results
           cd ..
-          # The first build of each of the original's releases is a release of its own too, v3.1.0-fork: the app's
-          # updater reads this fork's releases (update/Releases.kt), so a phone on an older one is offered it.
-          if [ -f out/OpenStrap.apk ] && ! gh release view "v$FORK_VERSION" > /dev/null 2>&1; then
+          # A change pushed to the fork is a release of its own, v3.2.1-fork.57, as is the first build of each of the
+          # original's releases: the app's updater reads this fork's releases (update/Releases.kt), so a phone on an
+          # older one is offered it. The daily sync starts this by dispatch, so the original's work between its releases
+          # only refreshes "latest".
+          have=$(gh api "repos/${{ github.repository }}/releases?per_page=100" --jq "[.[].tag_name | select(. == \"v$BASE_VERSION-fork\" or startswith(\"v$BASE_VERSION-fork.\"))] | length")
+          if [ -f out/OpenStrap.apk ] && { [ "${{ github.event_name }}" = push ] || [ "$have" = 0 ]; }; then
             gh release create "v$FORK_VERSION" out/OpenStrap.apk --target "${{ github.sha }}" --title "OpenStrap $FORK_VERSION" \
-              --notes "The original's ${FORK_VERSION%-fork} with the fork's changes (Portuguese, the reports with their Training view, the journal, the week's report on Today, futsal, and the whole track of workouts started in Zepp's app), signed with this fork's own key."
+              --notes "The original's $BASE_VERSION with the fork's changes (Portuguese, the reports with their Training and Progress views, the fitness trend on Today, the monthly fitness test, Habit Age that counts all your training, the journal, futsal, and the whole track of workouts started in Zepp's app), signed with this fork's own key. Last change: $(git log -1 --no-merges --format=%s)"
           fi
           if [ -f out/OpenStrap.apk ]; then
             gh release delete latest --yes --cleanup-tag 2>/dev/null || true
             gh release create latest out/OpenStrap.apk --prerelease --target "${{ github.sha }}" \
-              --title "OpenStrap $FORK_VERSION (fork build)" --notes "Release build (R8) of ${{ github.sha }}, the original's ${FORK_VERSION%-fork} with the fork's changes, signed with this fork's own key."
+              --title "OpenStrap $FORK_VERSION (fork build)" --notes "Release build (R8) of ${{ github.sha }}, the original's $BASE_VERSION with the fork's changes, signed with this fork's own key."
           fi

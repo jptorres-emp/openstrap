@@ -26,7 +26,8 @@ data class Release(
     val minSdk: Int? = null,
 ) {
     /** "2.1.0". */
-    val versionName: String get() = version.joinToString(".")
+    val versionName: String
+        get() = version.take(Releases.PARTS).joinToString(".") + version.getOrNull(Releases.PARTS)?.let { "-fork.$it" }.orEmpty()
 }
 
 /** unstrap's releases on GitHub: where they're read from, and which are newer than the one installed. */
@@ -39,14 +40,19 @@ object Releases {
 
     /**
      * "v2.1.0", "2.1", "2.2.0-rc1" as [major, minor, patch], anything after a `-` or `+` dropped, or null when it isn't
-     * a version.
+     * a version. The fork's own builds of one release, "v3.2.1-fork.57", add their number as a fourth, so a newer one is
+     * offered on a phone with an older.
      */
     fun version(s: String): List<Int>? {
         val parts = s.trim().removePrefix("v").removePrefix("V").substringBefore('-').substringBefore('+').split('.')
-        if (parts.isEmpty() || parts.size > 3) return null
+        if (parts.isEmpty() || parts.size > PARTS) return null
         val numbers = parts.map { it.toIntOrNull()?.takeIf { n -> n >= 0 } ?: return null }
-        return numbers + List(3 - numbers.size) { 0 }
+        return numbers + List(PARTS - numbers.size) { 0 } + listOfNotNull(forkBuild.find(s.trim())?.groupValues?.get(1)?.toIntOrNull())
     }
+
+    /** Major, minor and patch. */
+    internal const val PARTS = 3
+    private val forkBuild = Regex("""-fork\.(\d+)$""")
 
     fun compare(a: List<Int>, b: List<Int>): Int {
         for (i in 0 until maxOf(a.size, b.size)) {

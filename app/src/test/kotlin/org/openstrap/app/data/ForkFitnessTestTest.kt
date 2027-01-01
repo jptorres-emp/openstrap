@@ -68,6 +68,14 @@ class ForkFitnessTestTest {
         assertNull(ForkFitnessTest.Tests(listOf(a, b), emptyList(), emptySet(), null).comparison)
     }
 
+    @Test fun `a marked workout that can't be read says so`() {
+        val c = ForkFitnessTest.Candidate(5, LocalDate.of(2026, 12, 1), 23, 12)
+        assertTrue(ForkFitnessTest.Tests(emptyList(), listOf(c), setOf(5L), null).unread)
+        assertFalse(ForkFitnessTest.Tests(emptyList(), listOf(c), emptySet(), null).unread)
+        val read = ForkFitnessTest.Result(5, c.date, 23, 150, 30)
+        assertFalse(ForkFitnessTest.Tests(listOf(read), listOf(c), setOf(5L), null).unread)
+    }
+
     @Test fun `marks toggle and keep`() {
         val dir = Files.createTempDirectory("tests").toFile()
         val file = File(dir, ForkFitnessTest.Marks.FILE)

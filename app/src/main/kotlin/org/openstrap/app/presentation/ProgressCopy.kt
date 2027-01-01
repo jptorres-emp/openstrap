@@ -35,7 +35,8 @@ object ProgressCopy {
         ForkProgress.Verdict.Mixed -> strings.get(R.string.fork_progress_mixed_text)
         ForkProgress.Verdict.Fatigue -> strings.get(R.string.fork_progress_fatigue_text)
         ForkProgress.Verdict.RecentDip -> strings.get(R.string.fork_progress_dip_text)
-        ForkProgress.Verdict.Learning -> strings.format(R.string.fork_progress_learning_text, nightsShort(p))
+        ForkProgress.Verdict.Learning -> nightsShort(p)?.let { strings.plural(R.plurals.fork_progress_learning_nights, it, it) }
+            ?: strings.get(R.string.fork_progress_learning_spread)
         ForkProgress.Verdict.NoRecent -> strings.get(R.string.fork_progress_no_recent_text)
     }
 
@@ -46,7 +47,8 @@ object ProgressCopy {
     fun card(p: ForkProgress.Progress, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): Pair<String?, String> {
         val value = p.vo2maxNow?.roundToInt()?.toString()
         if (p.verdict == ForkProgress.Verdict.Learning) {
-            return value to strings.format(R.string.fork_progress_card_learning, nightsShort(p))
+            val short = nightsShort(p)
+            return value to (short?.let { strings.format(R.string.fork_progress_card_learning, it) } ?: verdict(p.verdict, strings))
         }
         val changes = listOfNotNull(
             p.restingHr?.let { strings.format(R.string.fork_progress_card_rhr, rhrChange(it, locale, strings)) },
@@ -118,9 +120,9 @@ object ProgressCopy {
         }
     }
 
-    /** The valid nights still missing from the shorter window. */
-    private fun nightsShort(p: ForkProgress.Progress): Int =
-        (ForkProgress.MIN_NIGHTS - minOf(p.nightsNow, p.nightsBefore)).coerceAtLeast(1)
+    /** The valid nights still missing from the shorter window; null when both have enough, only not spread over their weeks. */
+    private fun nightsShort(p: ForkProgress.Progress): Int? =
+        (ForkProgress.MIN_NIGHTS - minOf(p.nightsNow, p.nightsBefore)).takeIf { it > 0 }
 
     private const val SAME = "\u2248"
 }

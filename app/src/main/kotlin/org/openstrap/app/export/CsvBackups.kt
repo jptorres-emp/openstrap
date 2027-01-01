@@ -44,7 +44,7 @@ class CsvBackups(
      * change some tables in it and not others. Without room for the copy it reads the database as it goes, as before.
      */
     override suspend fun writeZip(out: OutputStream) {
-        val json = SettingsBackup.toJson(settings.backupValues(SettingsBackup::carries))
+        val json = settingsJson()
         // The same lock as the automatic backup and restore (the automatic one calls this while holding it).
         DataJobs.exclusive { withContext(io) {
             val snapshot = catching { BackupSnapshot.take(context, database) }
@@ -63,6 +63,7 @@ class CsvBackups(
                 .getOrDefault(0)
         } ?: 0
         // The backup's calories may follow an older rule, so the next sync writes every day again.
+        result.settings?.let { restoreFork(it) }
         if (result.total > 0) {
             DailyCaloriesHistory.rewriteAll(settings)
             // And its workouts may still have a wrong heart rate.
@@ -73,13 +74,14 @@ class CsvBackups(
     } }.getOrElse { BackupResult.Failed(it) }
 
     override suspend fun exportSettings(to: Uri): BackupResult = catching {
-        val json = SettingsBackup.toJson(settings.backupValues(SettingsBackup::carries))
+        val json = settingsJson()
         withContext(io) { output(to).use { it.write(json.toByteArray(Charsets.UTF_8)) } }
         BackupResult.Saved
     }.getOrElse { BackupResult.Failed(it) }
 
     override suspend fun importSettings(from: Uri): BackupResult = catching {
         val json = withContext(io) { input(from).use { it.readBytes().toString(Charsets.UTF_8) } }
+        restoreFork(json)
         withWeight {
             val restored = settings.restoreValues(SettingsBackup.fromJson(json), SettingsBackup::missing) > 0
             if (restored) scheduleBackup()
@@ -95,6 +97,18 @@ class CsvBackups(
     }
 
     private suspend fun <T> withWeight(restore: suspend () -> T): T = weightLog.restoring(restore)
+
+    /** The settings as a backup carries them, with what the fork keeps in files ([ForkBackup]). */
+    private suspend fun settingsJson(): String {
+        val json = SettingsBackup.toJson(settings.backupValues(SettingsBackup::carries))
+        return withContext(io) { ForkBackup.add(json, context.filesDir) }
+    }
+
+    /** The fork's part of a restored settings file; a damaged one costs only itself. */
+    private suspend fun restoreFork(json: String) {
+        catching { withContext(io) { ForkBackup.restore(json, context.filesDir) } }
+            .onFailure { warn("restore: fork's files not restored: $it") }
+    }
 
     private fun output(uri: Uri): OutputStream =
         context.contentResolver.openOutputStream(uri) ?: throw FileNotFoundException("no output stream for $uri")

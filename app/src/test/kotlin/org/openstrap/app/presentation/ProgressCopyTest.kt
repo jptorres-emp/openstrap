@@ -1,6 +1,7 @@
 package org.openstrap.app.presentation
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.openstrap.app.data.ForkProgress
@@ -24,7 +25,12 @@ class ProgressCopyTest {
         assertEquals("47" to "Improving, low certainty. Resting HR \u22121.4 bpm, HRV +7%", ProgressCopy.card(p))
         val steady = progress(ForkProgress.Verdict.Steady, ForkProgress.Change(54.2f, 54f, Direction.Steady), null)
         assertEquals("Steady. Resting HR \u2248", ProgressCopy.card(steady).second)
-        assertEquals("Nights still needed: 5", ProgressCopy.card(progress(ForkProgress.Verdict.Learning, null, null)).second)
+        val learning = progress(ForkProgress.Verdict.Learning, null, null)
+        assertEquals("Nights still needed: 5", ProgressCopy.card(learning).second)
+        assertEquals("1 more night with the strap is needed to compare.", ProgressCopy.meaning(learning.copy(nightsBefore = 13)))
+        // Enough nights, bunched in a few weeks: it says so rather than ask for one more.
+        assertEquals("Still learning", ProgressCopy.card(learning.copy(nightsBefore = 20)).second)
+        assertTrue(ProgressCopy.meaning(learning.copy(nightsBefore = 20)).startsWith("There are enough nights"))
     }
 
     @Test fun `a signal reads now, before and which way, and VO2 max where its change came from`() {

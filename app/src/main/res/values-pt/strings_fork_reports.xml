@@ -185,8 +185,13 @@
     <string name="fork_progress_mixed_text">A FC em repouso e a VFC apontam em sentidos diferentes.</string>
     <string name="fork_progress_fatigue_text">FC em repouso mais baixa mas VFC também mais baixa, com Carga alta. Considera uns dias mais leves.</string>
     <string name="fork_progress_dip_text">Os últimos dias estão abaixo do habitual. Pode ser cansaço, doença, álcool ou mau sono. Vê a Recuperação.</string>
-    <string name="fork_progress_learning_text">Faltam %1$d noites com a pulseira para comparar.</string>
-    <string name="fork_progress_no_recent_text">Usa a pulseira à noite para atualizar.</string>
+    <plurals name="fork_progress_learning_nights">
+        <item quantity="one">Falta %1$d noite com a strap para comparar.</item>
+        <item quantity="many">Faltam %1$d noites com a strap para comparar.</item>
+        <item quantity="other">Faltam %1$d noites com a strap para comparar.</item>
+    </plurals>
+    <string name="fork_progress_learning_spread">Já há noites suficientes, mas poucas em algumas semanas. Precisa de pelo menos 2 em cada uma das últimas 8.</string>
+    <string name="fork_progress_no_recent_text">Usa a strap à noite para atualizar.</string>
     <string name="fork_progress_card_learning">Noites em falta: %1$d</string>
     <string name="fork_progress_card_rhr">FC em repouso %1$s</string>
     <string name="fork_progress_card_hrv">VFC %1$s</string>
@@ -203,7 +208,7 @@
     <string name="fork_progress_vo2_weight">sobretudo pelo peso</string>
     <string name="fork_progress_vo2_heart">sobretudo pela FC em repouso</string>
     <string name="fork_progress_weight">Peso</string>
-    <string name="fork_progress_empty">A tua evolução aparece quando tiveres algumas semanas de noites com a pulseira.</string>
+    <string name="fork_progress_empty">A tua evolução aparece quando tiveres algumas semanas de noites com a strap.</string>
     <string name="fork_progress_range_3m">3 meses</string>
     <string name="fork_progress_range_1y">1 ano</string>
     <string name="fork_progress_range_all">Tudo</string>
@@ -215,7 +220,7 @@
     <string name="fork_progress_info_hrv">A variação entre batimentos durante o sono, um sinal da recuperação do corpo. Varia muito de noite para noite, por isso comparamos médias de 4 semanas. Tende a subir com boa forma e descanso, e a descer com cansaço acumulado, stress ou mau sono.</string>
     <string name="fork_progress_info_vo2">Uma estimativa sem teste de esforço, calculada a partir da idade, do IMC, da FC em repouso e do teu nível de atividade. Margem de cerca de ±5. Muda sobretudo com o peso: perder gordura faz subir o valor mesmo sem mudança na forma. Por isso não entra no veredicto.</string>
     <string name="fork_progress_info_caveats_title">Limitações</string>
-    <string name="fork_progress_info_caveats">Isto compara tendências, não é um diagnóstico. Doença, álcool, viagens, calor e mau sono mexem nos valores durante dias. A pulseira não mede a força. Para a forma aeróbia real, um teste de esforço é mais fiável do que a estimativa de VO2 máx. As semanas ficam guardadas na app, por isso o histórico cresce com o tempo.</string>
+    <string name="fork_progress_info_caveats">Isto compara tendências, não é um diagnóstico. Doença, álcool, viagens, calor e mau sono mexem nos valores durante dias. A strap não mede a força. Para a forma aeróbia real, um teste de esforço é mais fiável do que a estimativa de VO2 máx. As semanas ficam guardadas na app, por isso o histórico cresce com o tempo.</string>
     <string name="fork_progress_certainty_high">certeza alta</string>
     <string name="fork_progress_certainty_medium">certeza média</string>
     <string name="fork_progress_certainty_low">certeza baixa</string>
@@ -232,6 +237,7 @@
     <string name="fork_test_due">Próximo a partir de %1$s</string>
     <string name="fork_test_candidate">%1$s, %2$d min, %3$s</string>
     <string name="fork_test_how">Escolhe um esforço que consigas repetir igual (remo, bicicleta ou passadeira, sempre ao mesmo ritmo ou watts). Grava-o como treino na app: aquece uns minutos, mantém o ritmo do teste 5 minutos ou mais, depois fica parado 2 minutos e termina o treino. Faz o teste descansado, à mesma hora do dia e sem pausas. Depois marca-o aqui.</string>
+    <string name="fork_test_unread">Um treino que marcaste não pode ser lido: a FC segundo a segundo tem falhas. Mantém a app aberta e o telemóvel perto, e repete o teste.</string>
     <string name="fork_test_mark_title">Marca um treino recente como teste</string>
     <string name="fork_test_no_candidates">Sem treinos recentes de 9 a 30 minutos sem pausas.</string>
     <string name="fork_test_info">Ao contrário dos sinais da noite, isto mede a forma diretamente: com melhor forma, o mesmo esforço custa uma FC mais baixa, e a FC desce mais depressa no primeiro minuto de descanso. O esforço são os 3 minutos antes dos últimos 2 do treino, a recuperação quanto a FC desce no minuto a seguir. Cada teste compara com o último do mesmo desporto. Decide a FC no esforço (3 bpm ou mais), e a recuperação só quando essa é igual (6 bpm ou mais). Só funciona se o ritmo for mesmo igual, por isso usa uma máquina que o mostre.</string>

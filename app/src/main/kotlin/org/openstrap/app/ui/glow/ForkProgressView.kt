@@ -100,6 +100,7 @@ private fun TestCard(tests: ForkFitnessTest.Tests, today: LocalDate, onToggle: (
             if (tests.results.isEmpty()) {
                 Text(stringResource(R.string.fork_test_how), color = GlowType.noteColor, style = GlowType.secondary)
             }
+            if (tests.unread) Text(stringResource(R.string.fork_test_unread), color = Ink.Primary, style = GlowType.secondary)
             Text(stringResource(R.string.fork_test_mark_title), color = GlowType.noteColor, style = GlowType.secondary)
             if (tests.candidates.isEmpty()) {
                 Text(stringResource(R.string.fork_test_no_candidates), color = GlowType.noteColor, style = GlowType.secondary)

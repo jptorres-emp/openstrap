@@ -8,7 +8,7 @@ ones start with `OpenStrap-backup-`).
 | File | What it holds |
 | --- | --- |
 | `*.csv` | One file for each table of your data. The first line names the columns. |
-| `settings.json` | Your choices about yourself and the app. No strap key, no Zepp sign-in. |
+| `settings.json` | Your choices about yourself and the app. No strap key, no Zepp sign-in. In jptorres-emp/openstrap also `fork`: the workouts marked as fitness tests and the progress history's weeks. |
 | `manifest.json` | What the zip holds. Zips made before unstrap wrote it don't have it, and still restore. |
 
 CSV cells are separated by commas. A cell with a comma, a quote or a line break is wrapped in quotes, and a quote

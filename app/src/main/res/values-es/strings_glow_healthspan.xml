@@ -27,8 +27,8 @@
     <string name="glow_healthspan_strength_minutes_aim">%1$d min por semana, típico: ninguno, meta de %2$d min</string>
     <string name="glow_healthspan_strength_minutes">%1$d min por semana, típico: ninguno</string>
     <string name="glow_healthspan_vo2max">%1$d ml/kg/min, típico a los %2$d: %3$s</string>
-    <string name="glow_healthspan_steps_aim">%1$s al día, típico: %2$s, meta de %3$s</string>
-    <string name="glow_healthspan_steps">%1$s al día, típico: %2$s</string>
+    <string name="glow_healthspan_steps_aim">%1$s al día con el ejercicio, típico: %2$s, meta de %3$s</string>
+    <string name="glow_healthspan_steps">%1$s al día con el ejercicio, típico: %2$s</string>
     <string name="glow_healthspan_regularity">%1$d, típico: %2$s</string>
     <string name="glow_healthspan_resting_hr">%1$d lpm dormido, normalmente: sobre %2$s</string>
     <string name="glow_healthspan_time_asleep">%1$s por noche, solo se cuenta a partir de aquí abajo %2$s</string>

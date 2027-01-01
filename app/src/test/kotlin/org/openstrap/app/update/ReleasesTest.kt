@@ -2,6 +2,7 @@ package org.openstrap.app.update
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
 
@@ -27,6 +28,11 @@ class ReleasesTest {
         assertEquals(listOf(2, 2, 0), Releases.version("v2.2.0-rc1"))
         assertNull(Releases.version("latest"))
         assertNull(Releases.version("v1.2.3.4"))
+        assertEquals(listOf(3, 2, 1), Releases.version("v3.2.1-fork"))
+        assertEquals(listOf(3, 2, 1, 57), Releases.version("v3.2.1-fork.57"))
+        // The fork's builds of one release follow each other, and the original's next release is past them all.
+        fun after(a: String, b: String) = Releases.compare(Releases.version(a)!!, Releases.version(b)!!) > 0
+        assertTrue(after("3.2.1-fork.57", "3.2.1-fork") && after("3.2.1-fork.57", "3.2.1-fork.9") && after("3.2.2-fork", "3.2.1-fork.57"))
     }
 
     @Test fun `versions compare by number, not as text`() {

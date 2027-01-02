@@ -167,9 +167,9 @@
     <string name="you_profile_pregnant_note">Pausa a estimativa do VO2 máx</string>
     <string name="you_profile_activity_short_inactive">Inativo</string>
     <string name="you_profile_activity_short_light">Leve</string>
-    <string name="you_profile_activity_short_low">Aeróbico baixo</string>
-    <string name="you_profile_activity_short_mid">Aeróbico médio</string>
-    <string name="you_profile_activity_short_high">Aeróbico alto</string>
+    <string name="you_profile_activity_short_low">Aeróbio baixo</string>
+    <string name="you_profile_activity_short_mid">Aeróbio médio</string>
+    <string name="you_profile_activity_short_high">Aeróbio alto</string>
     <string name="you_updates_footnote">%1$s. Tens o unstrap %2$s.</string>
     <string name="you_updates_footnote_ahead">%1$s. Tens o unstrap %2$s, mais recente do que a última versão, %3$s.</string>
     <string name="you_stamp_yesterday">Ontem às %1$s</string>

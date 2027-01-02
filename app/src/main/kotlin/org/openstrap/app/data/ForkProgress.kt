@@ -156,7 +156,10 @@ object ForkProgress {
             }
 
         /** The weeks of the last [LINE_WEEKS], for the card's line and the default view. */
-        val recentWeeks: List<Week> get() = weeks.filter { it.start > today.minusWeeks(LINE_WEEKS.toLong()) }
+        val recentWeeks: List<Week> get() = since(LINE_WEEKS.toLong())
+
+        /** The weeks of the last [count], or all with null, one without data in the place of each missing. */
+        fun since(count: Long?): List<Week> = spaced(if (count == null) weeks else weeks.filter { it.start > today.minusWeeks(count) })
     }
 
     /**
@@ -174,6 +177,13 @@ object ForkProgress {
         val end = start.plusDays(WEEK_DAYS.toLong())
         val rhr = counted.mapNotNull { it.restingHr }.averageOrNull()
         Week(start, counted.size, rhr, logs(counted).averageOrNull()?.let(::exp), vo2(end), kg(end.minusDays(1)))
+    }
+
+    /** [weeks] with an empty one wherever some are missing between two, so a chart spaces them by time. */
+    fun spaced(weeks: List<Week>): List<Week> = weeks.flatMapIndexed { i, w ->
+        val next = weeks.getOrNull(i + 1)?.start ?: w.start
+        val gaps = generateSequence(w.start.plusWeeks(1)) { it.plusWeeks(1) }.takeWhile { it < next }
+        listOf(w) + gaps.map { Week(it, 0, null, null, null) }
     }
 
     /**

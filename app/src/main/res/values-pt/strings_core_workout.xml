@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="core_workout_zone_easy">Leve</string>
-    <string name="core_workout_zone_aerobic">Aeróbica</string>
+    <string name="core_workout_zone_aerobic">Aeróbia</string>
     <string name="core_workout_zone_tempo">Ritmo</string>
     <string name="core_workout_zone_threshold">Limiar</string>
     <string name="core_workout_zone_max">Máx</string>
     <string name="core_workout_zone_easy_in_sentence">leve</string>
-    <string name="core_workout_zone_aerobic_in_sentence">aeróbica</string>
+    <string name="core_workout_zone_aerobic_in_sentence">aeróbia</string>
     <string name="core_workout_zone_tempo_in_sentence">ritmo</string>
     <string name="core_workout_zone_threshold_in_sentence">limiar</string>
     <string name="core_workout_zone_max_in_sentence">máx</string>

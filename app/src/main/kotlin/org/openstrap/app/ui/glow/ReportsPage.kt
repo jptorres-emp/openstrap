@@ -33,7 +33,7 @@ import org.openstrap.app.ui.theme.Space
 import kotlin.math.roundToInt
 
 /**
- * The fork's Reports page (jptorres-emp/openstrap), opened from the You page, as WHOOP's weekly and monthly
+ * The fork's Reports page (jptorres-emp/openstrap), opened from the You page and its Today cards, as WHOOP's weekly and monthly
  * assessments read: the week or the month ([GlowSegments]) in its average Recovery and Load a day, Recovery day by day
  * against your normal, and the sentence on both against the stretch before; then the days' Load against their targets,
  * the stretch against the one before row by row, your mornings, the days of the week and the sports (the month), and

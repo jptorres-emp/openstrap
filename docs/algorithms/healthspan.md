@@ -179,7 +179,7 @@ c_strength = ln HR(minutesPerWeek) / G, placed at the category midpoints, joined
 
 * **Credit only:** the reference is 0 min/week, the population median, so this term can only take years off. No dose carries a penalty: every category's CI is below 1.00.
 * No opt-in is needed. An unrecorded gym session earns no credit, but it can't add years either.
-* Only `sportType` 52 (Strength training) and 50 (Core training) count. That is a deliberate subset of `SportTypes.STRENGTH`, which also holds Indoor fitness (24), Hyrox training (222) and Hybrid training (226): those mix in cardio, and only dedicated strength sessions count here.
+* Only `sportType` 52 (Strength training) and 50 (Core training) count (the fork counts more, see "The fork's inputs"). That is a deliberate subset of `SportTypes.STRENGTH`, which also holds Indoor fitness (24), Hyrox training (222) and Hybrid training (226): those mix in cardio, and only dedicated strength sessions count here.
 * Not in the fitness group: strength is a separate exposure in Zhang 2026, adjusted for aerobic activity, and none of the fitness terms measures it.
 * **The shape between points is a design choice.** The paper gives categories, not a curve. 120+ has no upper edge, so its point sits at 135, half a category past the cut. The best category, 90–119 min, gives the limit: ln 0.87 / G = −1.52 y.
 * **Target:** the coaching target is 90 min/week (`STRENGTH_TARGET_MINUTES`), where the best category starts.
@@ -254,11 +254,11 @@ Pace     = 1                                       if |Δ| < max(2σ, 0.25 y)
 
 ## The fork's inputs
 
-jptorres-emp/openstrap reads more of your training than §2 and §3 say (`data/ForkHabitAge.kt`). The formula is the same.
+jptorres-emp/openstrap reads more strength training than §2 and §3.5 say (`data/ForkHabitAge.kt`). The formula is the same.
 
-* **The app's own workouts count**, over the strap's record of the same minutes, which may file them as a generic activity.
-* **Cross-training, Hyrox and hybrid sessions count half as strength** (design choice: they mix lifting and conditioning).
-* **Hard minutes the step count misses count as steps of an equal effort:** 100 a minute from 40 % of heart rate reserve, 130 from 60 % (the cadences of 3 and 6 METs, Tudor-Locke 2019), over the steps the minute had and less its strength share. Sports on foot add nothing. Paluch 2022 scored plain steps, so this leans slightly young for people who train a lot.
+* **The app's own workouts count**, as shown after a trim, in place of the strap's record of them, which may file them as a generic activity.
+* **Cross-training, Hyrox and hybrid sessions count half** (design choice: they mix lifting and conditioning, and Zhang 2026 gives no share for them).
+* **Cardio effort isn't counted beyond its steps.** Turning hard minutes into step equivalents was tried and dropped: Paluch 2022 scored plain steps, so the credit had no source.
 
 ## 6. Withholding rules
 

@@ -48,8 +48,8 @@ object Healthspan {
     const val MIN_VO2_WORKOUTS = 3
     /**
      * The strap's sport types for strength work ([Workouts.sportName]): 52 Strength training, 50 Core training. A
-     * deliberate subset of [SportTypes.STRENGTH], as docs/algorithms/healthspan.md documents, so Habit Age counts
-     * only dedicated strength sessions.
+     * deliberate subset of [SportTypes.STRENGTH], as docs/algorithms/healthspan.md documents, so the original's
+     * Habit Age counts only dedicated strength sessions; the fork adds mixed ones ([ForkHabitAge]).
      */
     val STRENGTH_SPORTS = setOf(50, 52)
 
@@ -312,7 +312,7 @@ object Healthspan {
         val steps: Map<Long, Int> = emptyMap(),
         val weeklySri: Map<Long, Float> = emptyMap(),
         val asleepMinutes: Map<Long, Int> = emptyMap(),
-        /** Strength sessions: start → minutes. */
+        /** Strength minutes, by session start or, from [ForkHabitAge], by day. */
         val strength: Map<Long, Float> = emptyMap(),
         val vo2max: Map<Long, Float> = emptyMap(),
         /** The first day with any data, for an early estimate. */

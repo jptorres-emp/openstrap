@@ -78,7 +78,7 @@
     <string name="you_pair_key_invalid">A chave de autenticação tem 32 caracteres, só algarismos de 0 a 9 e letras de «a» até «f». Introduziste %1$d.</string>
     <string name="you_pair_address_invalid">O endereço Bluetooth deve ser parecido com C8:0F:10:AB:CD:EF. Procura para o preencher.</string>
     <string name="you_pair_no_key">A Zepp não enviou uma chave de autenticação. Confirma que a strap continua associada e inicia sessão de novo.</string>
-    <string name="you_strap_sample_loaded">Carreguei uma semana de dados de exemplo.</string>
+    <string name="you_strap_sample_loaded">Uma semana de dados de exemplo carregada.</string>
     <string name="you_strap_not_linked">A ligação em segundo plano não é permitida. Em alternativa, podes desligar a otimização da bateria para o unstrap.</string>
     <string name="you_strap_buzz_failed">Não foi possível pôr a strap a vibrar.</string>
     <string name="you_strap_stop_buzz_failed">Não foi possível parar a vibração da strap.</string>

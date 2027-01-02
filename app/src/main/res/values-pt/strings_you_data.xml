@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="you_backup_status_off">Desligada, zips numa pasta à tua escolha</string>
-    <string name="you_backup_status_waiting">Ainda sem cópia, corre enquanto carrega</string>
+    <string name="you_backup_status_waiting">Ainda sem cópia, é feita ao carregar</string>
     <string name="you_backup_last">Última cópia %1$s</string>
     <string name="you_backup_summary_failed">A última cópia falhou</string>
     <string name="you_backup_summary_waiting">Ligada, ainda sem cópia</string>
@@ -121,7 +121,7 @@
     <string name="you_backup_keep_last">Últimas %1$d</string>
     <string name="you_backup_keep_all">Tudo</string>
     <string name="you_backup_keep_note">Um ficheiro por dia. Os mais antigos são apagados depois da próxima cópia, e os outros ficheiros nunca são tocados.</string>
-    <string name="you_backup_status_waiting_sync">Ainda sem cópia, corre depois da próxima sincronização</string>
+    <string name="you_backup_status_waiting_sync">Ainda sem cópia, é feita depois da próxima sincronização</string>
     <plurals name="you_backup_keep_going">
         <item quantity="one">%1$d cópia mais antiga é apagada depois da próxima.</item>
         <item quantity="many">%1$d cópias mais antigas são apagadas depois da próxima.</item>

@@ -76,6 +76,14 @@ class ForkFitnessTestTest {
         assertFalse(ForkFitnessTest.Tests(listOf(read), listOf(c), setOf(5L), null).unread)
     }
 
+    @Test fun `a test the app ended at the last movement is read from there, when it kept recording`() {
+        val (w, hr) = test(150, 30)
+        val end = requireNotNull(w.end)
+        val auto = w.copy(end = end - ForkFitnessTest.REST_SECONDS, endReason = AppWorkout.END_AUTO, recordedEnd = end)
+        assertEquals(ForkFitnessTest.analyse(w, hr, zone), ForkFitnessTest.analyse(auto, hr, zone))
+        assertNull(ForkFitnessTest.analyse(auto.copy(recordedEnd = null), hr, zone))
+    }
+
     @Test fun `marks toggle and keep`() {
         val dir = Files.createTempDirectory("tests").toFile()
         val file = File(dir, ForkFitnessTest.Marks.FILE)

@@ -255,7 +255,11 @@ fun GlowTodayScreen(
         progress = progress != null && progress.weeks.isNotEmpty() && isToday,
     )
     // Before the first estimate Habit Age never shows on Today, pinned or not.
-    val unavailable = if (healthspan?.result == null) setOf(TodayCard.HabitAge) else emptySet()
+    // Nor do the fork's cards on a past day, or while their report is worked out.
+    val unavailable = setOfNotNull(
+        TodayCard.HabitAge.takeIf { healthspan?.result == null }, TodayCard.Report.takeIf { !facts.report },
+        TodayCard.Progress.takeIf { !facts.progress },
+    )
     val stepsGoal = LocalGoals.current.steps
     val stepsFacts = activity?.stepsFacts(state.date, state.steps, stepsGoal)
     val morning = LocalTime.now().hour < 12

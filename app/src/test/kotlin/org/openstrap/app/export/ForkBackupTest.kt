@@ -1,6 +1,7 @@
 package org.openstrap.app.export
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -30,15 +31,29 @@ class ForkBackupTest {
         val json = ForkBackup.add(settings, old)
         // The settings restore as before.
         assertEquals(SettingsBackup.fromJson(settings), SettingsBackup.fromJson(json))
-        repeat(2) { ForkBackup.restore(json, new) }
+        assertTrue(ForkBackup.restore(json, new))
+        assertFalse(ForkBackup.restore(json, new))
         assertEquals(setOf(100L, 200L), ForkFitnessTest.Marks.read(marks(new)))
         assertEquals(listOf(week), ForkProgressHistory.read(history(new)))
+    }
+
+    @Test fun `the phone's own week stays, and a damaged part only warns`() {
+        val old = folder.newFolder("old")
+        val new = folder.newFolder("new")
+        val week = ForkProgress.Week(LocalDate.of(2026, 12, 7), 7, 55f, 50f, 44f, 92f)
+        ForkProgressHistory.update(history(old), listOf(week.copy(restingHr = 60f)))
+        ForkProgressHistory.update(history(new), listOf(week))
+        ForkBackup.restore(ForkBackup.add(settings, old), new)
+        assertEquals(listOf(week), ForkProgressHistory.read(history(new)))
+        val warnings = ArrayList<String>()
+        assertFalse(ForkBackup.restored("not json", new, warnings::add))
+        assertEquals(1, warnings.size)
     }
 
     @Test fun `without the fork's files a backup is as the original makes it`() {
         val dir = folder.newFolder("empty")
         assertEquals(settings, ForkBackup.add(settings, dir))
-        ForkBackup.restore(settings, dir)
+        assertFalse(ForkBackup.restore(settings, dir))
         assertTrue(dir.listFiles().orEmpty().isEmpty())
     }
 }

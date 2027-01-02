@@ -88,7 +88,7 @@ object ProgressCopy {
         }
 
     /**
-     * The VO2 max estimate's line: "+1.2 on 4 weeks ago, mostly from your weight", "about the same", or none while it
+     * The VO2 max estimate's line: "+1.2 in 4 weeks, mostly weight", "about the same", or none while it
      * can't be worked out.
      */
     fun vo2(c: ForkProgress.Vo2Change?, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String = when {

@@ -18,7 +18,7 @@
     <string name="core_strength_plank">Prancha</string>
     <string name="core_vo2_activity_inactive">Inativo, ou pouco além das atividades do dia a dia</string>
     <string name="core_vo2_activity_light">Atividade leve, pelo menos 10 minutos de cada vez, 5 ou mais dias por semana</string>
-    <string name="core_vo2_activity_aerobic_low">Exercício aeróbico de 20 a 60 minutos por semana</string>
-    <string name="core_vo2_activity_aerobic_mid">Exercício aeróbico de 1 a 3 horas por semana</string>
-    <string name="core_vo2_activity_aerobic_high">Exercício aeróbico mais de 3 horas por semana</string>
+    <string name="core_vo2_activity_aerobic_low">Exercício aeróbio de 20 a 60 minutos por semana</string>
+    <string name="core_vo2_activity_aerobic_mid">Exercício aeróbio de 1 a 3 horas por semana</string>
+    <string name="core_vo2_activity_aerobic_high">Exercício aeróbio mais de 3 horas por semana</string>
 </resources>

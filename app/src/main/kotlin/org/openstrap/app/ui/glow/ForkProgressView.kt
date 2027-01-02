@@ -50,8 +50,8 @@ internal fun LazyListScope.progressItems(
     }
     val weeks = when (range) {
         RANGE_3M -> progress.recentWeeks
-        RANGE_1Y -> progress.weeks.filter { it.start > progress.today.minusWeeks(YEAR_WEEKS) }
-        else -> progress.weeks
+        RANGE_1Y -> progress.since(YEAR_WEEKS)
+        else -> progress.since(null)
     }
     item(key = "progressRhr") {
         SignalChart(
@@ -106,7 +106,8 @@ private fun TestCard(tests: ForkFitnessTest.Tests, today: LocalDate, onToggle: (
                 Text(stringResource(R.string.fork_test_no_candidates), color = GlowType.noteColor, style = GlowType.secondary)
             }
             tests.candidates.forEach { c ->
-                HaloChip(remember(c) { FitnessTestCopy.candidate(c) }, { onToggle(c.start) }, selected = c.start in tests.marked)
+                val text = remember(c) { FitnessTestCopy.candidate(c) }
+                HaloChip(text, { onToggle(c.start) }, variant = ChipVariant.Choice, selected = c.start in tests.marked)
             }
         }
     }
@@ -143,10 +144,20 @@ private fun SignalChart(
         if (values.all { it == null }) {
             DetailEmpty(stringResource(R.string.fork_progress_signal_none))
         } else {
-            DetailLineChart(values, color, labels, format = { Units.decimal(it, places) })
+            DetailLineChart(values, color, labels, yRange = axis(values, places), format = { Units.decimal(it, places) })
         }
     }
 }
+
+/** An axis wide enough that its labels differ at [places] decimals, around [values]. */
+private fun axis(values: List<Float?>, places: Int): ClosedFloatingPointRange<Float> {
+    val known = values.filterNotNull()
+    val short = ((if (places == 0) MIN_SPAN else MIN_SPAN / DECIMAL) - (known.max() - known.min())).coerceAtLeast(0f)
+    return known.min() - short / 2..known.max() + short / 2
+}
+
+private const val MIN_SPAN = 3f
+private const val DECIMAL = 10f
 
 /** The range segments: the last 3 months, the last year and all the history kept. */
 internal const val RANGE_3M = 0

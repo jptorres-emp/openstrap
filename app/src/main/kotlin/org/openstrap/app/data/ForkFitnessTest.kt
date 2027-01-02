@@ -64,8 +64,8 @@ object ForkFitnessTest {
                 results.dropLast(1).lastOrNull { it.sport == now.sport }?.let { compare(now, it) }
             }
 
-        /** A recent workout is marked but can't be read as a test: its heart rate has gaps, or came by the minute. */
-        val unread: Boolean get() = candidates.any { c -> c.start in marked && results.none { it.start == c.start } }
+        /** A workout marked since the last test read can't be read as one: its heart rate has gaps, or came by the minute. */
+        val unread: Boolean get() = candidates.any { c -> c.start in marked && results.none { it.start >= c.start } }
 
         /** The tests of the last test's sport, for the line. */
         val sameSport: List<Result>
@@ -74,13 +74,27 @@ object ForkFitnessTest {
 
     /** Whether [w] can be a test: ended, unpaused, 9 to 30 minutes. */
     fun fits(w: AppWorkout): Boolean {
-        val end = w.end ?: return false
+        val end = restEnd(w) ?: return false
         return w.pauseRanges.isEmpty() && w.pausedAt == null && (end - w.from) in MIN_SECONDS..MAX_SECONDS
+    }
+
+    /**
+     * When the test's rest is over: the workout's end, or, for one the app ended at your last movement, [REST_SECONDS]
+     * after that, when it went on recording through the minute of recovery. Null when it didn't.
+     */
+    private fun restEnd(w: AppWorkout): Long? {
+        val end = w.end ?: return null
+        val recorded = w.recordedEnd ?: end
+        return when {
+            w.endReason != AppWorkout.END_AUTO && w.endReason != AppWorkout.END_CAR -> end
+            recorded >= end + RECOVERY_AFTER + POINT_SECONDS / 2 -> end + REST_SECONDS
+            else -> null
+        }
     }
 
     /** [w] read as a test from its heart rate [hr]; null when it doesn't fit or its heart rate is too thin. */
     fun analyse(w: AppWorkout, hr: List<AppWorkoutHeartRate>, zone: ZoneId): Result? {
-        val end = w.end?.takeIf { fits(w) } ?: return null
+        val end = restEnd(w)?.takeIf { fits(w) } ?: return null
         val live = hr.filter { !it.fromHistory && HeartRate.isValid(it.bpm) }
         val effortEnd = end - REST_SECONDS
         val effort = mean(live, effortEnd - EFFORT_SECONDS, effortEnd)

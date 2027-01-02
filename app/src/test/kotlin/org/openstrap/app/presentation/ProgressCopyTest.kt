@@ -35,8 +35,8 @@ class ProgressCopyTest {
 
     @Test fun `a signal reads now, before and which way, and VO2 max where its change came from`() {
         assertEquals("52.6 bpm now, 54.0 before, better", ProgressCopy.signal(ForkProgress.Change(52.6f, 54f, Direction.Better), 1, "bpm"))
-        assertEquals("+1.2 on 4 weeks ago, mostly from your weight", ProgressCopy.vo2(ForkProgress.Vo2Change(45.2f, 44f, 0.1f)))
-        assertEquals("+1.2 on 4 weeks ago, mostly from your resting HR", ProgressCopy.vo2(ForkProgress.Vo2Change(45.2f, 44f, 1f)))
+        assertEquals("+1.2 in 4 weeks, mostly weight", ProgressCopy.vo2(ForkProgress.Vo2Change(45.2f, 44f, 0.1f)))
+        assertEquals("+1.2 in 4 weeks, mostly resting HR", ProgressCopy.vo2(ForkProgress.Vo2Change(45.2f, 44f, 1f)))
         assertEquals("About the same as 4 weeks ago", ProgressCopy.vo2(ForkProgress.Vo2Change(44.5f, 44f, 0.5f)))
         assertEquals("0", ProgressCopy.signed(-0.2f, 0))
     }

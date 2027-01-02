@@ -30,6 +30,7 @@ class ReleasesTest {
         assertNull(Releases.version("v1.2.3.4"))
         assertEquals(listOf(3, 2, 1), Releases.version("v3.2.1-fork"))
         assertEquals(listOf(3, 2, 1, 57), Releases.version("v3.2.1-fork.57"))
+        assertEquals("3.2.1-fork.57", Releases.name(listOf(3, 2, 1, 57)))
         // The fork's builds of one release follow each other, and the original's next release is past them all.
         fun after(a: String, b: String) = Releases.compare(Releases.version(a)!!, Releases.version(b)!!) > 0
         assertTrue(after("3.2.1-fork.57", "3.2.1-fork") && after("3.2.1-fork.57", "3.2.1-fork.9") && after("3.2.2-fork", "3.2.1-fork.57"))

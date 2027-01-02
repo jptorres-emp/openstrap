@@ -105,7 +105,7 @@ I use it every day with one strap on one Android 16 phone. Other phones and firm
 
 ## Install
 
-Download the APK from the [latest release](https://github.com/sayed0am/unstrap/releases/latest) and open it on your phone (Android 11 or newer). After that, unstrap tells you when a new version is out, shows what changed, and installs it from **You → Updates**. Updates keep your data.
+Download the APK from the [latest release](https://github.com/jptorres-emp/openstrap/releases/latest) and open it on your phone (Android 11 or newer). After that, unstrap tells you when a new version is out, shows what changed, and installs it from **You → Updates**. Updates keep your data.
 
 If Play Protect blocks the install, it is because unstrap asks for notification access, which it uses to buzz the strap. Installing it with [Obtainium](https://github.com/ImranR98/Obtainium) instead of from the browser may avoid the block.
 

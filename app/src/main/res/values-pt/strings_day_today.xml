@@ -30,7 +30,7 @@
     <string name="day_card_start_workout">Começar um treino</string>
     <string name="day_pair_ready">Põe a strap no carregador, perto deste telemóvel.</string>
     <string name="day_pair_searching">À procura da tua strap por perto.</string>
-    <string name="day_pair_found">Encontrei uma strap por perto. Escolhe-a para emparelhar.</string>
+    <string name="day_pair_found">Há uma strap por perto. Escolhe-a para emparelhar.</string>
     <string name="day_pair_connecting">A ligar à tua strap. Mantém-na perto.</string>
     <string name="day_pair_connected">Ligada. A primeira sincronização começa agora.</string>
     <string name="day_pair_failed">Não foi possível ligar. Se a app Zepp estiver aberta, pode estar a prender a strap. Fecha-a nas definições de apps do telemóvel e volta a emparelhar.</string>

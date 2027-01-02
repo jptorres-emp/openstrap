@@ -25,14 +25,24 @@ object ForkBackup {
         return JSONObject(json).put(KEY, fork).toString(2)
     }
 
-    /** Puts the fork's part of [json] back into [dir]; nothing when it has none. */
-    fun restore(json: String, dir: File) {
-        val fork = JSONObject(json).optJSONObject(KEY) ?: return
+    /** Puts the fork's part of [json] back into [dir]; whether that changed anything. */
+    fun restore(json: String, dir: File): Boolean {
+        val fork = JSONObject(json).optJSONObject(KEY) ?: return false
+        val marks = File(dir, ForkFitnessTest.Marks.FILE)
+        val history = File(dir, ForkProgressHistory.FILE)
+        val before = ForkFitnessTest.Marks.read(marks) to ForkProgressHistory.read(history)
         fork.optJSONArray(TESTS)?.let { a ->
-            ForkFitnessTest.Marks.add(File(dir, ForkFitnessTest.Marks.FILE), (0 until a.length()).map { a.optLong(it) }.filter { it > 0 })
+            ForkFitnessTest.Marks.add(marks, (0 until a.length()).map { a.optLong(it) }.filter { it > 0 })
         }
         fork.optJSONObject(PROGRESS)?.let {
-            ForkProgressHistory.update(File(dir, ForkProgressHistory.FILE), ForkProgressHistory.parse(it.toString()))
+            // The phone's own weeks go over the backup's.
+            val merged = ForkProgressHistory.merge(ForkProgressHistory.parse(it.toString()), before.second)
+            ForkProgressHistory.update(history, merged)
         }
+        return before != ForkFitnessTest.Marks.read(marks) to ForkProgressHistory.read(history)
     }
+
+    /** [restore], where a damaged file costs only the fork's part: it says so through [warn]. */
+    fun restored(json: String, dir: File, warn: (String) -> Unit): Boolean =
+        runCatching { restore(json, dir) }.onFailure { warn("restore: the fork's files not restored: $it") }.getOrDefault(false)
 }

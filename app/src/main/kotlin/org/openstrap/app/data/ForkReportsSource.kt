@@ -82,8 +82,10 @@ class ForkReportsSource(
         val results = all.filter { it.start in marks }
             .mapNotNull { w -> ForkFitnessTest.analyse(w, dao.appWorkoutHeartRateOnce(w.start), zone) }.sortedBy { it.start }
         val since = DayWindow.of(today.minusDays(ForkFitnessTest.CANDIDATE_DAYS), zone).from
-        val candidates = all.filter { it.from >= since && ForkFitnessTest.fits(it) }.sortedByDescending { it.start }
-            .take(MAX_CANDIDATES).map { w ->
+        // The marked ones stay listed however old, so any can be unmarked.
+        val recent = all.filter { it.from >= since && ForkFitnessTest.fits(it) }.sortedByDescending { it.start }.take(MAX_CANDIDATES)
+        val candidates = (recent + all.filter { it.start in marks }).distinctBy { it.start }.sortedByDescending { it.start }
+            .map { w ->
                 val minutes = ((w.end ?: w.from) - w.from) / SECONDS_A_MINUTE
                 ForkFitnessTest.Candidate(w.start, Instant.ofEpochSecond(w.from).atZone(zone).toLocalDate(), w.sportType, minutes.toInt())
             }

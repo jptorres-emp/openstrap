@@ -36,7 +36,8 @@ class HealthspanEngine(private val dao: HealthDao) {
         val key = Key(asOf, profile, dao.dataFingerprint(from, asOf - 1, days.start, days.endInclusive), phone)
         cached?.let { (k, v) -> if (k == key) return v }
         val age = profile.age(sunday)
-        val d = daily(sunday, from, asOf, zone).let { ForkHabitAgeSource(dao).add(it, phone, profile, age, zone) }
+        val d = daily(sunday, from, asOf, zone)
+            .copy(strength = ForkHabitAge.strength(dao.workoutsOnce(from, asOf - 1).filter { it.start >= from }, phone, zone))
         val (result, withheld) = Healthspan.estimate(profile, age, d)
         val missing = listOfNotNull(
             Healthspan.ProfileGap.BirthYear.takeIf { profile.birthYear == null },

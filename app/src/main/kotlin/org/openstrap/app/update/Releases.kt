@@ -27,7 +27,7 @@ data class Release(
 ) {
     /** "2.1.0". */
     val versionName: String
-        get() = version.take(Releases.PARTS).joinToString(".") + version.getOrNull(Releases.PARTS)?.let { "-fork.$it" }.orEmpty()
+        get() = Releases.name(version)
 }
 
 /** unstrap's releases on GitHub: where they're read from, and which are newer than the one installed. */
@@ -49,6 +49,10 @@ object Releases {
         val numbers = parts.map { it.toIntOrNull()?.takeIf { n -> n >= 0 } ?: return null }
         return numbers + List(PARTS - numbers.size) { 0 } + listOfNotNull(forkBuild.find(s.trim())?.groupValues?.get(1)?.toIntOrNull())
     }
+
+    /** [version] as shown: "3.2.1", or "3.2.1-fork.57" for a numbered build of the fork's. */
+    fun name(version: List<Int>): String =
+        version.take(PARTS).joinToString(".") + version.getOrNull(PARTS)?.let { "-fork.$it" }.orEmpty()
 
     /** Major, minor and patch. */
     internal const val PARTS = 3

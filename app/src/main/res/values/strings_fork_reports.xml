@@ -254,9 +254,9 @@
     <string name="fork_progress_worse">worse</string>
     <string name="fork_progress_vo2_title">VO2 max (estimated)</string>
     <string name="fork_progress_vo2_same">About the same as 4 weeks ago</string>
-    <string name="fork_progress_vo2_change"><xliff:g id="change" example="+1.2">%1$s</xliff:g> on 4 weeks ago, <xliff:g id="source" example="mostly from your weight">%2$s</xliff:g></string>
-    <string name="fork_progress_vo2_weight">mostly from your weight</string>
-    <string name="fork_progress_vo2_heart">mostly from your resting HR</string>
+    <string name="fork_progress_vo2_change"><xliff:g id="change" example="+1.2">%1$s</xliff:g> in 4 weeks, <xliff:g id="source" example="mostly weight">%2$s</xliff:g></string>
+    <string name="fork_progress_vo2_weight">mostly weight</string>
+    <string name="fork_progress_vo2_heart">mostly resting HR</string>
     <string name="fork_progress_weight">Weight</string>
     <string name="fork_progress_empty">Your trend shows once you have a few weeks of nights with the strap.</string>
     <string name="fork_progress_range_3m">3 months</string>

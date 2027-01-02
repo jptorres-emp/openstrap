@@ -111,6 +111,15 @@ class ForkProgressTest {
         assertFalse(vo2.same)
     }
 
+    @Test fun `weeks missing between two are spaced out`() {
+        val monday = LocalDate.of(2026, 11, 2)
+        val a = ForkProgress.Week(monday, 7, 55f, 50f, null)
+        val b = a.copy(start = monday.plusWeeks(3))
+        val spaced = ForkProgress.spaced(listOf(a, b))
+        assertEquals((0L..3L).map { monday.plusWeeks(it) }, spaced.map { it.start })
+        assertEquals(listOf(55f, null, null, 55f), spaced.map { it.restingHr })
+    }
+
     @Test fun `weeks need three nights and start on Monday`() {
         val weeks = ForkProgress.weeks(nights(), ForkProgress.FIRST_DAY)
         assertTrue(weeks.all { it.start.dayOfWeek == java.time.DayOfWeek.MONDAY && it.nights >= ForkProgress.MIN_WEEK_NIGHTS })

@@ -62,3 +62,8 @@ jobs:
           git add -A
           git commit -qm "Check of ${{ github.sha }}: $OUTCOME"
           git push -fq "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" ci-results-wip
+
+      # Last, so the results are published first: a lint or detekt finding fails the run, as it would the daily sync.
+      - name: Fail on lint
+        if: steps.lint.outcome == 'failure'
+        run: exit 1

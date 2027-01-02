@@ -34,7 +34,7 @@ class UpdateReceiver : BroadcastReceiver() {
                     container.settings.setUpdateInstalling(null)
                     val version = Releases.version(tag)
                     if (version != null && version == Releases.version(container.updater.installed)) {
-                        UpdateNotifier(context).installed(version.joinToString("."))
+                        UpdateNotifier(context).installed(Releases.name(version))
                     }
                 }
             }

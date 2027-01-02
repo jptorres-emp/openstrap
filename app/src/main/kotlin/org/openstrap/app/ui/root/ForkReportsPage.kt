@@ -10,16 +10,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import org.openstrap.app.data.ForkReports
 import org.openstrap.app.data.Journal
+import org.openstrap.app.data.catching
 import org.openstrap.app.data.settings.UserProfile
 import org.openstrap.app.ui.device.JournalSheet
 import org.openstrap.app.ui.device.JournalTicks
 import org.openstrap.app.ui.glow.ReportsPage
 
 /**
- * The fork's Reports page (jptorres-emp/openstrap), worked out as it opens and again after the journal is saved there
+ * The fork's Reports page (jptorres-emp/openstrap), worked out as it opens and again after a sync or a save there
  * ([org.openstrap.app.data.ForkReportsSource]). It lives apart from [PagesOverTab], which opens it, so the original's file
  * keeps its own size.
  */
@@ -33,7 +35,11 @@ internal fun ReportsPageHost(
     val dao = container.database.healthDao()
     val source = remember { forkReportsSource(container) }
     var version by remember { mutableIntStateOf(0) }
-    val report by produceState<ForkReports.Report?>(null, version, profile) { value = source.load(profile) }
+    val sync by container.strap.syncRecord.collectAsStateWithLifecycle()
+    val report by produceState<ForkReports.Report?>(null, version, profile, sync.lastSuccess) {
+        // A report that can't be worked out leaves the one on screen.
+        catching { source.load(profile) }.onSuccess { value = it }
+    }
     var journaling by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     ReportsPage(

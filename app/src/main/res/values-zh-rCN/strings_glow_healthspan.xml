@@ -23,8 +23,8 @@
     <string name="glow_healthspan_strength_minutes_aim">每周 %1$d 分钟，常态：无，建议达到 %2$d 分钟</string>
     <string name="glow_healthspan_strength_minutes">每周 %1$d 分钟，常态：无</string>
     <string name="glow_healthspan_vo2max">%1$d ml/kg/min，%2$d 岁常态：%3$s</string>
-    <string name="glow_healthspan_steps_aim">每天 %1$s 步（含运动），常态：%2$s，建议达到 %3$s</string>
-    <string name="glow_healthspan_steps">日均 %1$s 步（含运动），常态：%2$s</string>
+    <string name="glow_healthspan_steps_aim">每天 %1$s 步，常态：%2$s，建议达到 %3$s</string>
+    <string name="glow_healthspan_steps">日均 %1$s 步，常态：%2$s</string>
     <string name="glow_healthspan_regularity">%1$d，常态：%2$s</string>
     <string name="glow_healthspan_resting_hr">睡眠心率 %1$d bpm，常态：约 %2$s</string>
     <string name="glow_healthspan_time_asleep">每晚 %1$s，低于 %2$s 才计入</string>

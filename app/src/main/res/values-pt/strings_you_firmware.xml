@@ -108,7 +108,7 @@
     <string name="you_zepp_use_email">Usar início de sessão com email</string>
     <string name="you_zepp_no_devices">Não foi possível obter os teus dispositivos</string>
     <string name="you_zepp_sign_in_email">Iniciar sessão com email</string>
-    <string name="you_zepp_found">Encontrei a tua Helio Strap</string>
+    <string name="you_zepp_found">A tua Helio Strap foi encontrada</string>
     <string name="you_zepp_not_found">Nenhuma Helio Strap nesta conta</string>
     <string name="you_zepp_account_empty">Esta conta não tem dispositivos. Associa primeiro a strap na app Zepp. Se já estiver associada, inicia sessão com o email da conta que a app Zepp usa.</string>
     <plurals name="you_zepp_account_other_devices">

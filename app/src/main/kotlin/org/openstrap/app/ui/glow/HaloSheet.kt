@@ -128,7 +128,7 @@ internal enum class HaloSheetVariant(val side: Dp, val gap: Dp, val centred: Boo
  * sheet's medal and its group); [accent] puts the metric's colour bar before the title (an info sheet); [action] is a
  * small button at the title's end (Try it). Without a
  * [title] the content starts at the top, for a sheet that heads itself (the calendar's month). [footer] is the sheet's
- * one [HaloButton] or [ButtonPair], last in the column.
+ * one [HaloButton] or [ButtonPair], under the column and always in sight.
  */
 @Composable
 internal fun HaloSheet(
@@ -144,9 +144,10 @@ internal fun HaloSheet(
 ) {
     val maxHeight = with(LocalDensity.current) { (LocalWindowInfo.current.containerSize.height * SheetSpec.MAX_HEIGHT).toDp() }
     GlassSheet(onDismiss) {
+        Column(Modifier.fillMaxWidth().heightIn(max = maxHeight).navigationBarsPadding()) {
         Column(
-            Modifier.fillMaxWidth().heightIn(max = maxHeight).verticalScroll(rememberScrollState())
-                .padding(horizontal = variant.side).navigationBarsPadding().padding(top = SheetSpec.Gap, bottom = SheetSpec.Bottom),
+            Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState())
+                .padding(horizontal = variant.side).padding(top = SheetSpec.Gap, bottom = if (footer == null) SheetSpec.Bottom else 0.dp),
             verticalArrangement = Arrangement.spacedBy(variant.gap),
             horizontalAlignment = if (variant.centred) Alignment.CenterHorizontally else Alignment.Start,
         ) {
@@ -175,7 +176,14 @@ internal fun HaloSheet(
                 }
             }
             content()
-            footer?.invoke()
+        }
+        // Under what scrolls, so Save stays in sight on a long sheet.
+        if (footer != null) {
+            Box(
+                Modifier.fillMaxWidth().padding(start = variant.side, top = variant.gap, end = variant.side, bottom = SheetSpec.Bottom),
+                contentAlignment = if (variant.centred) Alignment.Center else Alignment.TopStart,
+            ) { footer() }
+        }
         }
     }
 }

@@ -1,6 +1,8 @@
 package org.openstrap.app.data
 
 import androidx.annotation.StringRes
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import org.openstrap.app.R
 import org.openstrap.app.data.db.DayTagRow
 import org.openstrap.app.data.db.HealthDao
@@ -54,9 +56,11 @@ object Journal {
     suspend fun yesterday(dao: HealthDao, clock: () -> LocalDate = { LocalDate.now() }): Entry =
         clock().minusDays(1).let { day -> Entry(day, JournalHabit.ofDay(dao.dayTagsOnce(day, day).map { it.tag })) }
 
-    /** [habits] as [date]'s answer, in place of what the journal had for it. */
-    suspend fun save(dao: HealthDao, date: LocalDate, habits: Set<JournalHabit>) {
-        (JournalHabit.entries.map { it.key } + JournalHabit.ANSWERED).forEach { dao.deleteDayTag(date, it) }
-        dao.insertDayTags(JournalHabit.tags(habits).map { DayTagRow(date, it) })
+    /** [habits] as [date]'s answer, in place of what the journal had for it: all of it, even if the page closes meanwhile. */
+    suspend fun save(dao: HealthDao, date: LocalDate, habits: Set<JournalHabit>): Unit = withContext(NonCancellable) {
+        dao.inTransaction {
+            (JournalHabit.entries.map { it.key } + JournalHabit.ANSWERED).forEach { dao.deleteDayTag(date, it) }
+            dao.insertDayTags(JournalHabit.tags(habits).map { DayTagRow(date, it) })
+        }
     }
 }

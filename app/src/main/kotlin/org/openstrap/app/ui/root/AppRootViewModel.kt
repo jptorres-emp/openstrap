@@ -296,7 +296,7 @@ class AppRootViewModel(
     val askToEnd: StateFlow<org.openstrap.app.data.settings.AskToEnd> =
         settings.askToEnd.state(org.openstrap.app.data.settings.AskToEnd())
 
-    val plainNumbers: StateFlow<Boolean> = settings.plainNumbers.state(false)
+    val plainNumbers: StateFlow<Boolean> = settings.plainNumbers.state(true)
 
     /** The app icon's shortcuts in their order ([org.openstrap.app.data.settings.AppShortcuts] ids). */
     val appShortcuts: StateFlow<List<String>> = settings.appShortcuts.state(org.openstrap.app.data.settings.AppShortcuts.DEFAULT)

@@ -42,9 +42,9 @@ class ForkReportsSource(
             .associate { LocalDate.parse(it.day) to it.value.roundToInt() }
         val tags = dao.dayTagsOnce(from, today).groupBy({ it.day }, { it.tag })
         val all = workouts.workouts().first().filter { it.workout.sportType != Workouts.GENERIC_ACTIVITY }
-        val sessions = all.groupBy({ Instant.ofEpochSecond(it.workout.start).atZone(zone).toLocalDate() }) { w ->
-            val late = Instant.ofEpochSecond(w.workout.start).atZone(zone).hour >= LATE_WORKOUT_HOUR
-            ForkReports.Session(w.workout.sportType, (w.end - w.workout.start).coerceAtLeast(0), late, w.startedByYou)
+        val sessions = all.groupBy({ Instant.ofEpochSecond(it.shownStart).atZone(zone).toLocalDate() }) { w ->
+            val late = Instant.ofEpochSecond(w.shownStart).atZone(zone).hour >= LATE_WORKOUT_HOUR
+            ForkReports.Session(w.workout.sportType, w.activeSeconds.coerceAtLeast(0), late, w.startedByYou)
         }
         val kcal = dao.dailyCaloriesOnce(from, today).filter { !it.partial }.associate { it.day to it.totalKcal }
         val days = generateSequence(from) { it.plusDays(1) }.takeWhile { it <= today }.map { date ->
@@ -67,9 +67,15 @@ class ForkReportsSource(
         )
     }
 
-    /** Marks the workout from [start] as a monthly fitness test, or unmarks it ([ForkFitnessTest.Marks]). */
-    suspend fun toggleTest(start: Long, dispatcher: CoroutineDispatcher = Dispatchers.IO) {
-        withContext(dispatcher) { testMarks?.let { ForkFitnessTest.Marks.toggle(it, start) } }
+    /**
+     * Marks the workout from [start] as a monthly fitness test, or unmarks it ([ForkFitnessTest.Marks]); the tests after,
+     * without working the whole report out again.
+     */
+    suspend fun toggleTest(
+        start: Long, today: LocalDate, zone: ZoneId = ZoneId.systemDefault(), dispatcher: CoroutineDispatcher = Dispatchers.IO,
+    ): ForkFitnessTest.Tests = withContext(dispatcher) {
+        testMarks?.let { ForkFitnessTest.Marks.toggle(it, start) }
+        tests(today, zone)
     }
 
     /**

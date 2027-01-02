@@ -358,14 +358,17 @@ private fun YouPageHost(
     val updateWaiting by hooks.rootVm.updateWaiting.collectAsStateWithLifecycle()
     val deletedSleep by hooks.dayVm.deletedSleep.collectAsStateWithLifecycle()
     val youMaxHr by hooks.workoutsVm.maxHeartRate.collectAsStateWithLifecycle()
-    // The fork's journal: yesterday's answer for the Journal row and its sheet, read again after a save.
+    // The fork's journal: yesterday's answer for the Journal row and its sheet, read again after a save and as the day turns.
     val dao = container.database.healthDao()
     val journalScope = androidx.compose.runtime.rememberCoroutineScope()
     var journalRead by remember { androidx.compose.runtime.mutableIntStateOf(0) }
-    val journal by androidx.compose.runtime.produceState<org.openstrap.app.data.Journal.Entry?>(null, journalRead) {
+    val journalToday by remember { org.openstrap.app.data.Today.dates() }
+        .collectAsStateWithLifecycle(initialValue = null as java.time.LocalDate?)
+    val journal by androidx.compose.runtime.produceState<org.openstrap.app.data.Journal.Entry?>(null, journalRead, journalToday) {
         value = org.openstrap.app.data.Journal.yesterday(dao)
     }
-    var journaling by rememberSaveable { mutableStateOf(false) }
+    // The day the sheet was opened for, which midnight doesn't move.
+    var journaling by rememberSaveable { mutableStateOf<java.time.LocalDate?>(null) }
     val askToEnd by hooks.rootVm.askToEnd.collectAsStateWithLifecycle()
     val plainNumbers by hooks.rootVm.plainNumbers.collectAsStateWithLifecycle()
     val appShortcuts by hooks.rootVm.appShortcuts.collectAsStateWithLifecycle()
@@ -410,20 +413,20 @@ private fun YouPageHost(
         selected = selected?.row,
         onReports = { open(Page.Reports) },
         journalDone = journal?.habits?.let { true } ?: journal?.let { false },
-        onJournal = { journaling = true },
+        onJournal = { journaling = journal?.date },
     )
-    val day = journal
-    if (journaling && day != null) {
+    val day = journaling
+    if (day != null) {
         org.openstrap.app.ui.device.JournalSheet(
-            org.openstrap.app.ui.device.JournalTicks(day.habits.orEmpty()),
+            org.openstrap.app.ui.device.JournalTicks(journal?.takeIf { it.date == day }?.habits.orEmpty()),
             onSave = { habits ->
-                journaling = false
+                journaling = null
                 journalScope.launch {
-                    org.openstrap.app.data.Journal.save(dao, day.date, habits)
+                    org.openstrap.app.data.Journal.save(dao, day, habits)
                     journalRead++
                 }
             },
-            onDismiss = { journaling = false },
+            onDismiss = { journaling = null },
         )
     }
     if (sleepGoalOpen) {

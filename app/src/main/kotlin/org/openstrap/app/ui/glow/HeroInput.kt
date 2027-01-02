@@ -96,7 +96,11 @@ internal fun TypedGoalNumber(number: String, unit: String?, size: BigNumber, tin
         field,
         { v ->
             val kept = v.text.filter { it.isDigit() || (input.decimal && (it == '.' || it == ',')) }.take(MAX_FIGURES)
-            if (kept.count { it == '.' || it == ',' } <= 1) field = v.copy(text = kept)
+            if (kept.count { it == '.' || it == ',' } <= 1) {
+                field = v.copy(text = kept)
+                // Set as it's typed: Start doesn't take the focus, so it would begin with the goal from before.
+                if (kept.isNotEmpty()) input.onText(kept.replace(',', '.'))
+            }
         },
         Modifier.fillMaxWidth().focusRequester(focus).onFocusChanged {
             if (focused && !it.isFocused) done()

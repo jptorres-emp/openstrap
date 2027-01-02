@@ -21,8 +21,8 @@ object ForkMirrored {
     /** How far its heart rate must run past its summary before the summary is set aside. */
     const val EXTRA_S = 10 * 60L
 
-    /** The sync's key for the one repair of the mirrored workouts stored before this fix. */
-    const val REPAIR_KEY = "repair_mirrored_v1"
+    /** The sync's key for the one repair of the mirrored workouts stored before this fix; 0 after a restore asks for it again. */
+    const val REPAIR_KEY = "repair_mirrored_v2"
 
     /** Heart rate samples a track needs before it stands for the workout. */
     private const val MIN_SAMPLES = 60

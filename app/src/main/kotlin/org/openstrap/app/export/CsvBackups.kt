@@ -10,6 +10,7 @@ import kotlinx.coroutines.withContext
 import org.openstrap.app.data.BackupRepository
 import org.openstrap.app.data.BackupResult
 import org.openstrap.app.data.DailyCaloriesHistory
+import org.openstrap.app.data.ForkMirrored
 import org.openstrap.app.data.WeightLog
 import org.openstrap.app.data.catching
 import org.openstrap.app.data.db.OpenStrapDatabase
@@ -72,6 +73,7 @@ class CsvBackups(
             DailyCaloriesHistory.rewriteAll(settings)
             // And its workouts may still have a wrong heart rate.
             WorkoutHeartRateRepair.checkAll(settings)
+            settings.setLastSync(ForkMirrored.REPAIR_KEY, 0)
         }
         if (restored > 0) scheduleBackup()
         BackupResult.Restored(result.total, restored > 0 || fork, result.skipped)

@@ -79,8 +79,8 @@ class HistorySync internal constructor(
     /** Syncs every type, or only the codes in [only] (an on-demand sync after a data-available push). */
     suspend fun run(only: Set<Int>? = null) = coroutineScope {
         state.value = SyncState.Running(Strings.app.get(R.string.system_sync_preparing))
-        // The fork's, once: the mirrored workouts stored before its whole-track fix take their whole track.
-        if (cursors.get(ForkMirrored.REPAIR_KEY) == null) {
+        // The fork's, once and after a restore: the mirrored workouts stored before its whole-track fix take their whole track.
+        if ((cursors.get(ForkMirrored.REPAIR_KEY) ?: 0) <= 0) {
             ForkMirrored.repair(dao, dao.workouts().first(), profile(), zone, log)
             cursors.set(ForkMirrored.REPAIR_KEY, Instant.now().epochSecond)
         }

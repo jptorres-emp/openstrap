@@ -198,7 +198,7 @@ class RecoveryEngine(private val dao: HealthDao) {
         zone: ZoneId = ZoneId.systemDefault(),
         now: Long = System.currentTimeMillis() / 1000,
     ): ForkReports.Mornings {
-        val span = Span(date, zone, now)
+        val span = Span(date, zone, now, scored = ForkReports.DAYS.toLong())
         val reads = gather(span)
         val base = basis(span, reads, profile)
         val mornings = base.nights.groupBy { it.day }.map { (day, nights) ->
@@ -221,11 +221,12 @@ class RecoveryEngine(private val dao: HealthDao) {
     }
 
     /** The spans [compute] reads and scores for [date]. */
-    private class Span(val date: LocalDate, val zone: ZoneId, val now: Long) {
+    private class Span(val date: LocalDate, val zone: ZoneId, val now: Long, scored: Long = TREND_DAYS.toLong()) {
         val day = DayWindow.of(date, zone)
 
-        // The nightly baselines, from far enough back that the readiness trend's first day has its whole baseline too.
-        val from = DayWindow.of(date.minusDays(Recovery.BASELINE_NIGHTS.toLong() + TREND_DAYS), zone).from
+        // The nightly baselines, from far enough back that the first of the [scored] mornings (the readiness trend's, or
+        // the fork's reports') has its whole baseline too.
+        val from = DayWindow.of(date.minusDays(Recovery.BASELINE_NIGHTS + scored), zone).from
         val to = day.to
 
         // The sleep summaries are read from a day before [from].

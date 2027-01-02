@@ -28,8 +28,10 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.openstrap.app.data.ForkFitnessTest
 import org.openstrap.app.data.ForkHabits
 import org.openstrap.app.data.ForkPlan
+import org.openstrap.app.data.ForkProgress
 import org.openstrap.app.data.ForkReports
 import org.openstrap.app.data.ForkTally
 import org.openstrap.app.data.ForkTarget
@@ -40,6 +42,7 @@ import org.openstrap.app.testing.ComposeRules
 import org.openstrap.app.ui.device.JournalContent
 import org.openstrap.app.ui.device.JournalTicks
 import org.openstrap.app.ui.glow.DotMatrixText
+import org.openstrap.app.ui.glow.ForkProgressCard
 import org.openstrap.app.ui.glow.GlowType
 import org.openstrap.app.ui.glow.ReportsPage
 import org.openstrap.app.ui.glow.draw.DotSize
@@ -139,6 +142,37 @@ class ForkShotsTest {
         )
     }
 
+    /** Twelve weeks of made-up progress, two of them without the strap, and three fitness tests, the last unread. */
+    private val progress: ForkReports.Report by lazy {
+        val today = report.today
+        val random = Random(5)
+        val nights = (0L until 84L).filter { it !in 36L..49L }.map { back ->
+            val better = if (back < 28) 1f else 0f
+            ForkProgress.Night(today.minusDays(back), 56f - 3f * better + random.nextInt(3), 48f + 7f * better + random.nextInt(6))
+        }.filter { it.date > today.minusDays(28) || it.date < today.minusDays(34) || it.date.dayOfMonth % 2 == 0 }
+        val weeks = ForkProgress.weeks(nights, ForkProgress.FIRST_DAY, { 41f + random.nextInt(20) / 10f }, { 93f - random.nextInt(20) / 10f })
+        val shown = ForkProgress.progress(
+            nights + (36L..49L).map { ForkProgress.Night(today.minusDays(it), 57f, 47f) },
+            today, ForkProgress.Vo2(43.1f, 53f), ForkProgress.Vo2(41.6f, 56f), highLoad = false, weeks,
+        )
+        fun start(back: Long) = today.minusDays(back).toEpochDay() * 86_400
+        fun result(back: Long, effort: Int, fall: Int) =
+            ForkFitnessTest.Result(start(back), today.minusDays(back), ROWING, effort, fall)
+        val candidates = listOf(2L, 9L, 20L).map { ForkFitnessTest.Candidate(start(it), today.minusDays(it), ROWING, 12) }
+        val tests = ForkFitnessTest.Tests(
+            listOf(result(50, 152, 28), result(20, 146, 33)), candidates, setOf(start(50), start(20), start(2)), today.plusDays(8),
+        )
+        report.copy(progress = shown, tests = tests)
+    }
+
+    @Test @Config(qualifiers = "+pt-rPT-h3200dp") fun progressPortuguese() = shot("fork_progress_pt") {
+        Box(Modifier.width(360.dp)) { ReportsPage(progress, PaddingValues(0.dp), {}, {}, atProgress = true) }
+    }
+
+    @Test @Config(qualifiers = "+pt-rPT") fun progressCardPortuguese() = shot("fork_progress_card_pt") {
+        Box(Modifier.width(360.dp)) { ForkProgressCard(progress.progress!!, {}) }
+    }
+
     private val context: Context get() = ApplicationProvider.getApplicationContext()
 
     /** The page, on the segment named [segment] (the week when null). */
@@ -167,5 +201,6 @@ class ForkShotsTest {
     private companion object {
         const val SOCCER = 191
         const val CROSS_TRAINING = 130
+        const val ROWING = 23
     }
 }

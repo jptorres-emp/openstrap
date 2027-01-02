@@ -42,7 +42,7 @@ object ForkBackup {
         return before != ForkFitnessTest.Marks.read(marks) to ForkProgressHistory.read(history)
     }
 
-    /** [restore], where a damaged file costs only the fork's part: it says so through [warn]. */
-    fun restored(json: String, dir: File, warn: (String) -> Unit): Boolean =
-        runCatching { restore(json, dir) }.onFailure { warn("restore: the fork's files not restored: $it") }.getOrDefault(false)
+    /** [restore], where a damaged file costs only the fork's part: [onFailure] takes why. */
+    fun restored(json: String, dir: File, onFailure: (Throwable) -> Unit): Boolean =
+        runCatching { restore(json, dir) }.onFailure(onFailure).getOrDefault(false)
 }

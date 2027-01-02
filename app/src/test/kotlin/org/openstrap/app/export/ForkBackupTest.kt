@@ -45,7 +45,7 @@ class ForkBackupTest {
         ForkProgressHistory.update(history(new), listOf(week))
         ForkBackup.restore(ForkBackup.add(settings, old), new)
         assertEquals(listOf(week), ForkProgressHistory.read(history(new)))
-        val warnings = ArrayList<String>()
+        val warnings = ArrayList<Throwable>()
         assertFalse(ForkBackup.restored("not json", new, warnings::add))
         assertEquals(1, warnings.size)
     }

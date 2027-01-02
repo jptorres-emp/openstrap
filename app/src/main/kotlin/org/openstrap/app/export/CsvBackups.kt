@@ -65,7 +65,9 @@ class CsvBackups(
                 .getOrDefault(0)
         } ?: 0
         // The backup's calories may follow an older rule, so the next sync writes every day again.
-        val fork = result.settings?.let { json -> withContext(io) { ForkBackup.restored(json, context.filesDir, ::warn) } } ?: false
+        val fork = result.settings?.let { json ->
+            withContext(io) { ForkBackup.restored(json, context.filesDir) { warn("restore: fork files not restored: $it") } }
+        } ?: false
         if (result.total > 0) {
             DailyCaloriesHistory.rewriteAll(settings)
             // And its workouts may still have a wrong heart rate.
@@ -85,7 +87,7 @@ class CsvBackups(
 
     override suspend fun importSettings(from: Uri): BackupResult = catching {
         val json = withContext(io) { input(from).use { it.readBytes().toString(Charsets.UTF_8) } }
-        val fork = withContext(io) { ForkBackup.restored(json, context.filesDir, ::warn) }
+        val fork = withContext(io) { ForkBackup.restored(json, context.filesDir) { warn("restore: fork files not restored: $it") } }
         withWeight {
             val restored = settings.restoreValues(SettingsBackup.fromJson(json), SettingsBackup::missing) > 0
             if (restored) scheduleBackup()

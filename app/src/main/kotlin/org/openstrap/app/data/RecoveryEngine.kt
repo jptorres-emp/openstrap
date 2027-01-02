@@ -234,6 +234,9 @@ class RecoveryEngine(private val dao: HealthDao) {
 
         // Load history (CTL, Strain's "vs your usual", max HR) reaches further back than the nightly baselines.
         val loadFrom = DayWindow.of(date.minusDays(LOAD_DAYS.toLong()), zone).from
+
+        // The per-minute tables reach whichever goes further back: the nights need their heart rate too.
+        val minutesFrom = minOf(loadFrom, from)
         val midnight = day.from
 
         // Charge: start a week and a day early, so the starting guess has washed out by the day shown.
@@ -299,14 +302,14 @@ class RecoveryEngine(private val dao: HealthDao) {
         val strapWorkouts = dao.workoutsOnce(span.loadFrom, span.to)
         val phoneWorkouts = dao.appWorkoutsOnce(span.loadFrom, span.to)
         val resolved = sleepSource.resolvedOnce(span.from, span.to)
-        val off = sleepSource.offWristOnce(span.loadFrom, span.readTo)
+        val off = sleepSource.offWristOnce(span.minutesFrom, span.readTo)
         // A past day's Charge runs on past its end, so a sleep that began before then and ended later counts as sleep.
         val after = if (span.simTo > span.to + 1) {
             sleepSource.resolvedOnce(span.to + 1, span.simTo + SleepEdits.SLEEP_MAX_SECONDS).filter { !it.deleted && it.start < span.simTo }
         } else emptyList()
         return Reads(
-            activity = dao.activityOnce(span.loadFrom, span.readTo).activityWorn(off),
-            heartRate = dao.heartRateOnce(span.loadFrom, span.readTo).heartRateWorn(off),
+            activity = dao.activityOnce(span.minutesFrom, span.readTo).activityWorn(off),
+            heartRate = dao.heartRateOnce(span.minutesFrom, span.readTo).heartRateWorn(off),
             stress = dao.stressOnce(minOf(span.simFrom, span.calmFrom), span.readTo),
             strapWorkouts = strapWorkouts,
             phoneWorkouts = phoneWorkouts,
@@ -361,7 +364,11 @@ class RecoveryEngine(private val dao: HealthDao) {
         val to = span.to
         val activityAll = reads.activity.within(loadFrom, to) { it.timestamp }
         val hrAll = minuteHeartRate(reads.heartRate.within(loadFrom, to) { it.timestamp }, activityAll)
-        val hr = hrAll.filter { it.first >= span.from }
+        val hr = if (span.from >= loadFrom) {
+            hrAll.filter { it.first >= span.from }
+        } else {
+            minuteHeartRate(reads.heartRate.within(span.from, to) { it.timestamp }, reads.activity.within(span.from, to) { it.timestamp })
+        }
         val sessions = reads.sessions
         // A night's summary uses the sleep result's day rule: the date of belongTime + 2 h, the strap's day.
         val osaByStrapDay = reads.osa.associateBy {

@@ -68,7 +68,8 @@ class HaloSheetTest {
     @Test fun `a sheet keeps its scrolling, its width cap, its pull and its insets`() {
         val sheet = ui.code("glow/HaloSheet.kt")
         assertEquals(0.88f, SheetSpec.MAX_HEIGHT)
-        assertTrue("scrolls past 88% of the screen", "heightIn(max = maxHeight).verticalScroll(" in sheet && "SheetSpec.MAX_HEIGHT" in sheet)
+        assertTrue("scrolls past 88% of the screen", "heightIn(max = maxHeight)" in sheet && "SheetSpec.MAX_HEIGHT" in sheet)
+        assertTrue("what is over the footer scrolls", "weight(1f, fill = false).verticalScroll(" in sheet)
         assertTrue("clear of the navigation bar", "navigationBarsPadding()" in sheet)
         val glass = ui.code("components/Glass.kt").substringAfter("fun GlassSheet(")
         assertTrue("at most a page wide", "widthIn(max = org.openstrap.app.ui.glow.GlowLayout.PageMaxWidth)" in glass)
@@ -80,7 +81,8 @@ class HaloSheetTest {
 
     @Test fun `the footer is the sheet's last block and the confirm sheet is a pair`() {
         val sheet = ui.code("glow/HaloSheet.kt")
-        assertTrue("content then footer", Regex("""content\(\)\s+footer\?\.invoke\(\)""").containsMatchIn(sheet))
+        // Under the column that scrolls, so Save is in sight on a long sheet.
+        assertTrue("content then footer", Regex("""content\(\)\s+\}\s+if \(footer != null\)""").containsMatchIn(sheet))
         val confirm = sheet.substringAfter("internal fun HaloConfirmSheet(").substringBefore("internal fun SheetSection(")
         assertTrue("Cancel and the confirm are a ButtonPair", "ButtonPair(" in confirm && "HaloButtonVariant.Destructive" in confirm)
     }

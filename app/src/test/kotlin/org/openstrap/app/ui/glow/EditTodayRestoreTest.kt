@@ -58,8 +58,8 @@ class EditTodayRestoreTest {
 
         // The Pinned section's heading and the two pinned cards' chips.
         compose.onAllNodesWithText("Pinned").assertCountEquals(3)
-        // Done sits under the rows, scrolled to as a finger would.
-        compose.onNodeWithText("Done").performScrollTo().performClick()
+        // Done stays in sight under the rows, with nothing to scroll.
+        compose.onNodeWithText("Done").performClick()
         assertEquals(expected, saved)
     }
 

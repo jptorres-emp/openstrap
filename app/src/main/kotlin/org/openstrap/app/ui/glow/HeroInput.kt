@@ -75,13 +75,15 @@ internal fun TypedGoalNumber(number: String, unit: String?, size: BigNumber, tin
         return
     }
     var field by remember { mutableStateOf(TextFieldValue(input.start, TextRange(0, input.start.length))) }
+    // The goal as it was, put back when the field is left empty.
+    val before = remember { input.start }
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     var focused by remember { mutableStateOf(false) }
     fun done() {
         if (!typing) return
         typing = false
-        input.onText(field.text.replace(',', '.'))
+        input.onText(field.text.ifEmpty { before }.replace(',', '.'))
         keyboard?.hide()
     }
     LaunchedEffect(Unit) {
@@ -99,7 +101,7 @@ internal fun TypedGoalNumber(number: String, unit: String?, size: BigNumber, tin
             if (kept.count { it == '.' || it == ',' } <= 1) {
                 field = v.copy(text = kept)
                 // Set as it's typed: Start doesn't take the focus, so it would begin with the goal from before.
-                if (kept.isNotEmpty()) input.onText(kept.replace(',', '.'))
+                input.onText(kept.ifEmpty { before }.replace(',', '.'))
             }
         },
         Modifier.fillMaxWidth().focusRequester(focus).onFocusChanged {

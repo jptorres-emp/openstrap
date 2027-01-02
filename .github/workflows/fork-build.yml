@@ -68,7 +68,7 @@ jobs:
           have=$(gh api "repos/${{ github.repository }}/releases?per_page=100" --jq "[.[].tag_name | select(. == \"v$BASE_VERSION-fork\" or startswith(\"v$BASE_VERSION-fork.\"))] | length")
           if [ -f out/OpenStrap.apk ] && ! gh api "repos/${{ github.repository }}/releases/tags/v$FORK_VERSION" > /dev/null 2>&1 && { [ "${{ github.event_name }}" = push ] || [ "$have" = 0 ]; }; then
             gh release create "v$FORK_VERSION" out/OpenStrap.apk --target "${{ github.sha }}" --title "OpenStrap $FORK_VERSION" \
-              --notes "The original's $BASE_VERSION with the fork's changes (Portuguese, the reports with their Training and Progress views, the fitness trend on Today, the monthly fitness test, Habit Age that counts all your training, the journal, futsal, and the whole track of workouts started in Zepp's app), signed with this fork's own key. Last change: $(git log -1 --no-merges --format=%s)"
+              --notes "The original's $BASE_VERSION with the fork's changes (Portuguese, the reports with their Training and Progress views, the fitness trend on Today, the monthly fitness test, Habit Age that counts CrossFit and the app's own workouts as strength, the journal, futsal, and the whole track of workouts started in Zepp's app), signed with this fork's own key. Last change: $(git log -1 --no-merges --format=%s)"
           fi
           if [ -f out/OpenStrap.apk ]; then
             gh release delete latest --yes --cleanup-tag 2>/dev/null || true
